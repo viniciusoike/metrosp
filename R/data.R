@@ -375,6 +375,59 @@
 #'   by line.
 "line_service_monthly"
 
+#' Metro SP Line Infrastructure Snapshots
+#'
+#' Published station counts and line lengths for METRO-operated Lines 1, 2, 3,
+#' and 15. The dataset contains 38 observed months from October 2017 through
+#' December 2020; March 2018 is absent because the resource labelled as
+#' infrastructure contains demand data. Dates denote published observations,
+#' not values carried forward into unobserved months.
+#'
+#' @format A data frame with the following columns:
+#' \describe{
+#'   \item{date}{First day of the observation month (Date).}
+#'   \item{year}{Calendar year (integer).}
+#'   \item{line_number}{Metro line number: 1, 2, 3, or 15 (integer).}
+#'   \item{line_name}{English name of the metro line (character).}
+#'   \item{line_name_pt}{Portuguese name of the metro line (character).}
+#'   \item{metric}{Metric code: \code{"stations"} or
+#'     \code{"extension_km"} (character).}
+#'   \item{metric_name}{Metric label in English (character).}
+#'   \item{metric_name_pt}{Metric label in Portuguese (character).}
+#'   \item{value}{Station count for \code{stations}, current line length in
+#'     kilometres for \code{extension_km} (numeric).}
+#' }
+#'
+#' @details
+#' \code{stations} is the source's \emph{Estações¹}: stations served by each
+#' line. A transfer station may count once on each line it serves, while the
+#' source's \emph{Rede} total counts it once. The line counts therefore need
+#' not sum to the network total. \code{extension_km} is the source's
+#' \emph{Extensão atual das linhas (Km)}. From June through November 2018,
+#' the source explicitly includes 5.5 km of Line 15 in assisted operation;
+#' this is not a strictly commercial-operation series.
+#'
+#' The source's \emph{Rede} totals are excluded. Early files include Line 5,
+#' which is outside this dataset's four-line scope; Line 4 and CPTM appear
+#' only in separate integration counts. Annual resources
+#' without an exact observation month are excluded, as is an undated 2025 CSV.
+#'
+#' @section Data vintage:
+#' This dataset is a fixed snapshot of the 38 observed months. Fresh builds
+#' are published with the demand and service datasets and read with
+#' [read_metro_infrastructure()].
+#'
+#' @source Companhia do Metropolitano de São Paulo (METRO SP).
+#'   \url{https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es}
+#'   Reused and transformed under the portal's
+#'   \href{https://transparencia.metrosp.com.br/regras-de-utiliza%C3%A7%C3%A3o}{rules of use}.
+#'   “O Metrô-SP não garante a autenticidade, qualidade, integridade e
+#'   atualidade dos dados após terem sido disponibilizados para uso secundário”.
+#'
+#' @seealso [line_service_monthly] for train service by line and [rail_lines]
+#'   for spatial routes, which also include planned and CPTM lines.
+"line_infrastructure_monthly"
+
 #' Metro and Train Line Routes
 #'
 #' Spatial line geometries for São Paulo metro (METRO SP) and commuter train

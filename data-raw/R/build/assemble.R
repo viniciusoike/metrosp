@@ -158,6 +158,36 @@ assemble_service <- function(service_current) {
   line_service_monthly
 }
 
+# --- line_infrastructure_monthly ---------------------------------------------
+
+#' @param infrastructure_monthly Observed snapshots from the committed CSV.
+assemble_infrastructure <- function(infrastructure_monthly) {
+  line_infrastructure_monthly <- infrastructure_monthly |>
+    mutate(
+      year = as.integer(format(date, "%Y")),
+      line_number = as.integer(line_number)
+    ) |>
+    left_join(metro_lines, by = join_by(line_number)) |>
+    left_join(dim_infrastructure_metric, by = join_by(metric)) |>
+    select(all_of(.cols_psg)) |>
+    arrange(date, line_number, metric)
+
+  stopifnot(
+    "NA dates in line_infrastructure_monthly" = !anyNA(
+      line_infrastructure_monthly$date
+    ),
+    "Unlabelled line or metric in line_infrastructure_monthly" = !anyNA(
+      line_infrastructure_monthly[c(
+        "line_name",
+        "metric_name",
+        "metric_name_pt"
+      )]
+    )
+  )
+
+  return(line_infrastructure_monthly)
+}
+
 # --- station_transported_monthly --------------------------------------------------------
 
 #' @param stations_historic Raw historic station-averages tibble (committed CSV).

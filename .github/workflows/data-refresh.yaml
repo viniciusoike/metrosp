@@ -81,14 +81,14 @@ jobs:
       - name: Refresh from upstream sources
         run: |
           set -o pipefail
-          if METROSP_DOWNLOAD=true METROSP_DATAVERSE=true \
+          if METROSP_DOWNLOAD=true METROSP_DATAVERSE=true METROSP_INFRASTRUCTURE=true \
              Rscript -e 'targets::tar_make()'; then
             echo "Full refresh succeeded."
           else
             echo "::warning::Full refresh failed; retrying with METRO only."
             # A dead Dataverse must not block a valid METRO update -- the two
             # sources are independently gated.
-            METROSP_DOWNLOAD=true Rscript -e 'targets::tar_make()'
+            METROSP_DOWNLOAD=true METROSP_INFRASTRUCTURE=true Rscript -e 'targets::tar_make()'
             printf '%s\n' \
               'METROSP_PARTIAL_REFRESH=Lines 4/5 were **not** refreshed (Insper Dataverse unreachable); Lines 1/2/3/15 are current.' \
               >> "$GITHUB_ENV"

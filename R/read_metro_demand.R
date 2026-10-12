@@ -1,6 +1,6 @@
 # Reading published data ------------------------------------------------------
 #
-# The demand and service datasets grow every month and are restated retroactively, so
+# The demand, service, and infrastructure datasets are restated retroactively, so
 # the copies in data/*.rda are a frozen snapshot rather than a live mirror. The
 # pipeline publishes each fresh build to a GitHub release as .rds assets plus a
 # manifest.json carrying row counts, date coverage, and a SHA-256 per asset.
@@ -9,7 +9,7 @@
 # cheap: freshness is a timestamp comparison and integrity is a hash check, so
 # a warm cache re-downloads nothing.
 #
-# read_metro_demand() and read_metro_service() are exported; everything else is
+# The three read_metro_*() functions are exported; everything else is
 # internal. fetch_url()
 # is the single network seam, so the tests mock it and never reach GitHub.
 
@@ -60,8 +60,9 @@ legacy_demand_datasets <- c(
 #'   definitions, which are identical across sources.
 #'
 #' @details
-#' Only the demand datasets and [line_service_monthly] (read with
-#' [read_metro_service()]) are published separately. The reference datasets
+#' Only the demand datasets, [line_service_monthly] (read with
+#' [read_metro_service()]), and [line_infrastructure_monthly] (read with
+#' [read_metro_infrastructure()]) are published separately. The reference datasets
 #' ([rail_lines], [rail_stations], [calendar_spo], and [metro_colors]) do not
 #' change with new months, so read them directly.
 #'
@@ -158,6 +159,46 @@ read_metro_service <- function(
   read_dataset("line_service_monthly", source, vintage, cache, quiet)
 }
 
+#' Read Metro SP infrastructure data
+#'
+#' Reads [line_infrastructure_monthly], the published counts of stations served
+#' and line lengths for METRO-operated Lines 1, 2, 3, and 15. Dates are observed
+#' monthly snapshots, with gaps; they do not imply continuous monthly coverage.
+#' The reader uses the same GitHub releases and cache as [read_metro_demand()].
+#'
+#' @inheritParams read_metro_demand
+#'
+#' @return A data frame. See [line_infrastructure_monthly] for the columns,
+#'   which are identical across sources.
+#'
+#' @details
+#' Vintages published before this dataset was added do not contain it, and
+#' reading one is an error.
+#'
+#' @seealso [read_metro_demand()] for passenger demand,
+#'   [read_metro_service()] for train service, and [metrosp_cache()] for cache
+#'   management.
+#'
+#' @examples
+#' head(read_metro_infrastructure(source = "bundled"))
+#'
+#' \donttest{
+#' old <- options(metrosp.cache_dir = tempfile("metrosp-cache"))
+#' infrastructure <- read_metro_infrastructure()
+#' options(old)
+#' }
+#'
+#' @export
+read_metro_infrastructure <- function(
+  source = c("auto", "cache", "remote", "bundled"),
+  vintage = "latest",
+  cache = TRUE,
+  quiet = FALSE
+) {
+  source <- match.arg(source)
+  read_dataset("line_infrastructure_monthly", source, vintage, cache, quiet)
+}
+
 # Sources ---------------------------------------------------------------------
 
 read_dataset <- function(dataset, source, vintage, cache, quiet) {
@@ -176,6 +217,12 @@ read_dataset <- function(dataset, source, vintage, cache, quiet) {
     out <- tryCatch(
       read_published(dataset, vintage, "auto", cache, quiet),
       error = function(e) {
+        if (
+          inherits(e, "metrosp_missing_dataset") &&
+            vintage_tag(vintage) != "data-latest"
+        ) {
+          stop(e)
+        }
         cli::cli_warn(c(
           "Could not read the published {.val {vintage}} data; using the bundled snapshot.",
           "x" = conditionMessage(e),
@@ -205,12 +252,15 @@ read_published <- function(dataset, vintage, mode, cache, quiet) {
   entry <- release_dataset_entry(manifest, dataset)
   if (is.null(entry)) {
     legacy_name <- unname(legacy_demand_datasets[dataset])
-    cli::cli_abort(c(
-      "Vintage {.val {vintage}} does not contain {.val {dataset}}.",
-      "i" = if (!is.na(legacy_name)) {
-        "Looked for both {.file {dataset}.rds} and the 1.x asset {.file {legacy_name}.rds}."
-      }
-    ))
+    cli::cli_abort(
+      c(
+        "Vintage {.val {vintage}} does not contain {.val {dataset}}.",
+        "i" = if (!is.na(legacy_name)) {
+          "Looked for both {.file {dataset}.rds} and the 1.x asset {.file {legacy_name}.rds}."
+        }
+      ),
+      class = "metrosp_missing_dataset"
+    )
   }
 
   path <- file.path(dir, entry$file)
@@ -478,6 +528,7 @@ match_dataset <- function(dataset) {
     cli::cli_abort(c(
       "{.arg dataset} must be one of {.val {demand_datasets}}.",
       "i" = "Read {.val {service_datasets}} with {.fn read_metro_service}.",
+      "i" = "Read {.val line_infrastructure_monthly} with {.fn read_metro_infrastructure}.",
       "i" = "Reference datasets such as {.code rail_lines} and
              {.code rail_stations} are bundled with the package; use them
              directly."

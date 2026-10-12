@@ -38,7 +38,8 @@ check_built_datasets <- function(datasets) {
   line_transported_monthly = c("date", "line_number", "metric"),
   station_transported_monthly = c("date", "line_number", "station_id"),
   station_entries_daily = c("date", "line_number", "station_id"),
-  line_service_monthly = c("date", "line_number", "metric")
+  line_service_monthly = c("date", "line_number", "metric"),
+  line_infrastructure_monthly = c("date", "line_number", "metric")
 )
 
 .drift_values <- list(
@@ -46,7 +47,13 @@ check_built_datasets <- function(datasets) {
   line_transported_monthly = "value",
   station_transported_monthly = "value",
   station_entries_daily = "value",
-  line_service_monthly = "value"
+  line_service_monthly = "value",
+  line_infrastructure_monthly = "value"
+)
+
+.first_schema_versions <- c(
+  line_service_monthly = "2.1.0",
+  line_infrastructure_monthly = "2.2.0"
 )
 
 # 1.x published each dataset under a different name, so the adapter has to
@@ -179,7 +186,7 @@ validate_refresh <- function(
 
   # --- Freshness (warn only; an irregular upstream is normal) ---------------
   for (nm in names(.drift_keys)) {
-    if (!is.null(new[[nm]])) {
+    if (!is.null(new[[nm]]) && nm != "line_infrastructure_monthly") {
       warnings <- c(warnings, check_freshness(new[[nm]], nm))
     }
   }
@@ -192,6 +199,7 @@ validate_refresh <- function(
     return(validation_result(failures, warnings, notes, list()))
   }
 
+  baseline_version <- attr(baseline, "schema_version")
   baseline <- normalize_baseline_schema(baseline)
 
   drift <- list()
@@ -205,6 +213,24 @@ validate_refresh <- function(
     # it quietly is how a batch reports "validation passed" having compared
     # nothing, so fail instead.
     if (is.null(baseline[[nm]])) {
+      first_version <- .first_schema_versions[nm]
+      if (
+        length(first_version) == 1L &&
+          !is.na(first_version) &&
+          length(baseline_version) == 1L &&
+          !is.na(baseline_version) &&
+          base::package_version(baseline_version) <
+            base::package_version(first_version)
+      ) {
+        notes <- c(
+          notes,
+          paste(
+            sprintf("%s: first publication;", nm),
+            "no earlier asset to compare"
+          )
+        )
+        next
+      }
       failures <- c(
         failures,
         sprintf(
@@ -293,10 +319,12 @@ validate_refresh <- function(
     )
 
     # --- Magnitude outliers (warn) ------------------------------------------
-    warnings <- c(
-      warnings,
-      magnitude_outliers(nw, nm, .drift_values[[nm]], magnitude_tol)
-    )
+    if (nm != "line_infrastructure_monthly") {
+      warnings <- c(
+        warnings,
+        magnitude_outliers(nw, nm, .drift_values[[nm]], magnitude_tol)
+      )
+    }
 
     # --- New rows (informational) -------------------------------------------
     added <- nrow(nw) - nrow(bl)
@@ -549,5 +577,6 @@ load_baseline <- function(dir) {
       cli::cli_abort("Could not read baseline asset {.val {nm}}.", parent = e)
     })
   }
+  attr(out, "schema_version") <- manifest$schema_version
   return(out)
 }

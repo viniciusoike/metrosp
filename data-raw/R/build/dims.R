@@ -127,6 +127,12 @@ dim_service_metric <- tibble(
   )
 )
 
+dim_infrastructure_metric <- tibble(
+  metric = c("stations", "extension_km"),
+  metric_name = c("Stations", "Current Line Extension (km)"),
+  metric_name_pt = c("Estações", "Extensão Atual das Linhas (km)")
+)
+
 # Map the Portuguese metric label printed in the raw files to its abbreviation.
 # Keys are accent-stripped ASCII on purpose. R stores the names of a named
 # vector in the native encoding, so accented keys parsed under a non-UTF-8

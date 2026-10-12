@@ -121,6 +121,16 @@ list(
     },
     force = refresh_flag("METROSP_DATAVERSE")
   ),
+  tar_force(
+    infrastructure_refresh,
+    {
+      if (refresh_flag("METROSP_INFRASTRUCTURE")) {
+        refresh_infrastructure()
+      }
+      TRUE
+    },
+    force = refresh_flag("METROSP_INFRASTRUCTURE")
+  ),
 
   # --- Tracked file inputs (committed CSVs; re-hash after a refresh) ----------
   tar_target(
@@ -212,6 +222,14 @@ list(
     format = "file"
   ),
   tar_target(
+    infrastructure_monthly_csv,
+    {
+      infrastructure_refresh
+      proc("metro_sp_infrastructure.csv")
+    },
+    format = "file"
+  ),
+  tar_target(
     dim_station_csv,
     here::here("data-raw/inputs/dim_station.csv"),
     format = "file"
@@ -255,6 +273,10 @@ list(
   tar_target(
     service_current,
     readr::read_csv(service_current_csv, show_col_types = FALSE)
+  ),
+  tar_target(
+    infrastructure_monthly,
+    readr::read_csv(infrastructure_monthly_csv, show_col_types = FALSE)
   ),
   tar_target(
     psg_historic,
@@ -317,6 +339,10 @@ list(
     )
   ),
   tar_target(line_service_monthly, assemble_service(service_current)),
+  tar_target(
+    line_infrastructure_monthly,
+    assemble_infrastructure(infrastructure_monthly)
+  ),
   # --- Calendar ---------------------------------------------------------------
   tar_target(calendar_spo, build_calendar_spo()),
 
@@ -337,6 +363,7 @@ list(
       station_transported_monthly = station_transported_monthly,
       station_entries_daily = station_entries_daily,
       line_service_monthly = line_service_monthly,
+      line_infrastructure_monthly = line_infrastructure_monthly,
       rail_lines = rail_lines,
       rail_stations = rail_stations,
       metro_colors = metro_colors_out,
@@ -388,6 +415,7 @@ list(
           station_transported_monthly = station_transported_monthly,
           station_entries_daily = station_entries_daily,
           line_service_monthly = line_service_monthly,
+          line_infrastructure_monthly = line_infrastructure_monthly,
           rail_lines = rail_lines,
           rail_stations = rail_stations,
           metro_colors = metro_colors_out,
