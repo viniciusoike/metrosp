@@ -6,9 +6,34 @@
 # target of the graph.
 # -----------------------------------------------------------------------------
 
-#' Write all package datasets to data/*.rda.
+.frozen_datasets <- c(
+  "line_entries_monthly",
+  "line_transported_monthly",
+  "station_transported_monthly",
+  "station_entries_daily",
+  "line_service_monthly",
+  "rail_lines",
+  "rail_stations",
+  "metro_colors",
+  "calendar_spo"
+)
+
+#' Datasets to refreeze, from METROSP_FREEZE_DATASETS.
+#' A comma-separated list of dataset names; unset or empty selects all nine.
+#' write_all_data() validates the names.
+freeze_selection <- function() {
+  value <- Sys.getenv("METROSP_FREEZE_DATASETS")
+  if (!nzchar(trimws(value))) {
+    return(.frozen_datasets)
+  }
+  trimws(strsplit(value, ",", fixed = TRUE)[[1]])
+}
+
+#' Write package datasets to data/*.rda.
 #' Each argument is an assembled dataset; the parameter name becomes the .rda
-#' name. Returns the character vector of dataset names written.
+#' name. `datasets` selects which ones to write (all nine by default); an
+#' unknown name aborts before any file is written. Returns the character
+#' vector of dataset names written.
 write_all_data <- function(
   line_entries_monthly,
   line_transported_monthly,
@@ -18,27 +43,31 @@ write_all_data <- function(
   rail_lines,
   rail_stations,
   metro_colors,
-  calendar_spo
+  calendar_spo,
+  datasets = .frozen_datasets
 ) {
-  usethis::use_data(line_entries_monthly, overwrite = TRUE)
-  usethis::use_data(line_transported_monthly, overwrite = TRUE)
-  usethis::use_data(station_transported_monthly, overwrite = TRUE)
-  usethis::use_data(station_entries_daily, overwrite = TRUE)
-  usethis::use_data(line_service_monthly, overwrite = TRUE)
-  usethis::use_data(rail_lines, overwrite = TRUE)
-  usethis::use_data(rail_stations, overwrite = TRUE)
-  usethis::use_data(metro_colors, overwrite = TRUE)
-  usethis::use_data(calendar_spo, overwrite = TRUE)
+  unknown <- setdiff(datasets, .frozen_datasets)
+  if (length(datasets) == 0 || length(unknown) > 0) {
+    cli::cli_abort(c(
+      "Invalid dataset selection; nothing was written.",
+      "x" = if (length(unknown) > 0) {
+        "Unknown: {.val {unknown}}."
+      } else {
+        "Empty selection."
+      },
+      "i" = "Choose from {.val {(.frozen_datasets)}}."
+    ))
+  }
 
-  c(
-    "line_entries_monthly",
-    "line_transported_monthly",
-    "station_transported_monthly",
-    "station_entries_daily",
-    "line_service_monthly",
-    "rail_lines",
-    "rail_stations",
-    "metro_colors",
-    "calendar_spo"
-  )
+  # Write in the canonical order; unselected arguments are never evaluated.
+  selected <- intersect(.frozen_datasets, datasets)
+  for (name in selected) {
+    do.call(
+      usethis::use_data,
+      list(as.name(name), overwrite = TRUE),
+      envir = environment()
+    )
+  }
+
+  selected
 }

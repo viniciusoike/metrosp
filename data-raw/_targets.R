@@ -376,6 +376,10 @@ list(
   # for a deliberate data-bearing release). Gated so the scheduled pipeline can
   # never move it:
   #   METROSP_FREEZE=true Rscript -e 'targets::tar_make()'
+  # METROSP_FREEZE_DATASETS narrows the write to a comma-separated list of
+  # datasets; unset, all nine are written:
+  #   METROSP_FREEZE=true METROSP_FREEZE_DATASETS=calendar_spo \
+  #     Rscript -e 'targets::tar_make()'
   tar_force(
     write_rda,
     {
@@ -391,7 +395,8 @@ list(
           rail_lines = rail_lines,
           rail_stations = rail_stations,
           metro_colors = metro_colors_out,
-          calendar_spo = calendar_spo
+          calendar_spo = calendar_spo,
+          datasets = freeze_selection()
         )
       } else {
         cli::cli_alert_info(
