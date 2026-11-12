@@ -11,7 +11,8 @@
       "holiday_name": "character",
       "holiday_scope": "character",
       "is_optional_holiday": "logical",
-      "is_long_weekend": "logical"
+      "is_long_weekend": "logical",
+      "is_projected": "logical"
     }
   },
   "line_entries_monthly": {
