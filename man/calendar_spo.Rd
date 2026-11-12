@@ -12,37 +12,53 @@ A data frame with one row per day and the following columns:
 \item{weekday}{Day of week from \code{lubridate::wday()}: 1 = Sunday,
 2 = Monday, \ldots, 7 = Saturday (integer).}
 \item{is_weekend}{\code{TRUE} for Saturdays and Sundays (logical).}
-\item{is_holiday}{\code{TRUE} when the date is a gazetted holiday
-at any scope (logical).}
+\item{is_holiday}{\code{TRUE} when the date is a legal holiday in São
+Paulo at any scope. Holidays moved by law or decree appear on the date
+they were observed (logical).}
 \item{is_business_day}{\code{TRUE} when the date is neither a weekend
-nor a holiday (logical).}
-\item{holiday_name}{Name of the holiday in Portuguese (character).
-\code{NA} on non-holiday dates.}
-\item{holiday_scope}{Scope of the holiday (character).
-One of \code{"national"}, \code{"state"}, or \code{"municipal"};
-\code{NA} on non-holiday dates.}
-\item{is_optional_holiday}{\code{TRUE} for holidays that are technically
-optional at the federal level (Carnaval, Corpus Christi) but observed
-as holidays in São Paulo (logical).}
-\item{is_long_weekend}{\code{TRUE} when a holiday falls on Monday, Tuesday,
-Thursday, or Friday, creating a potential extended weekend with the
-adjacent Saturday/Sunday (logical).}
+nor a holiday. Optional days count as business days (logical).}
+\item{holiday_name}{Name of the holiday or optional day in Portuguese
+(character). \code{NA} on other dates.}
+\item{holiday_scope}{Legal scope of the holiday (character). One of
+\code{"national"}, \code{"state"}, or \code{"municipal"}; \code{NA}
+whenever \code{is_holiday} is \code{FALSE}, including optional days.}
+\item{is_optional_holiday}{\code{TRUE} for optional days (ponto
+facultativo) in the São Paulo city administration: Carnaval Monday and
+Tuesday, Ash Wednesday until noon, Servidor Público, Christmas Eve, New
+Year's Eve, and dates named optional by a decree. These are not holidays
+(logical).}
+\item{is_long_weekend}{\code{TRUE} when a legal holiday falls on Monday,
+Tuesday, Thursday, or Friday, creating a potential extended weekend with
+the adjacent Saturday/Sunday. Optional days do not count (logical).}
+\item{is_projected}{\code{TRUE} for optional days in years without a
+published decree (2027 onward), placed by the usual rule: Carnaval and
+Ash Wednesday from Easter, Servidor Público on October 28, and December
+24 and 31. \code{FALSE} on every other row (logical).}
 }
 }
 \usage{
 calendar_spo
 }
 \description{
-A daily calendar for São Paulo (city) covering 2012–2030, classifying each
-date as a holiday or business day. Includes national, state, and municipal
-holidays in São Paulo, with flags for optional work days
-(\code{is_optional_holiday}) and extended holiday weekends
-(\code{is_long_weekend}).
+A daily calendar for São Paulo (city) covering 2012–2030. It flags national,
+state, and municipal holidays, the optional days (ponto facultativo) granted
+by the city administration, business days, and long weekends.
 }
 \details{
 The calendar covers the full date range of the
 \code{\link{station_entries_daily}} dataset (Lines 4/5 from January 2012) and
 extends through 2030 for forecasting use.
+
+Holidays follow federal, state, and municipal law. Good Friday and Corpus
+Christi are municipal holidays. Dia da Consciência Negra is municipal through
+2022, state in 2023, and national from 2024. In 2020 and 2021, decrees
+anticipated several holidays during the COVID-19 pandemic; the calendar
+shows them on the anticipated dates.
+
+Optional days through 2026 follow the city's annual decrees. Statutory
+holidays after 2026 assume the current law. The calendar does not record
+compensated closures, partial working hours, or other exceptional
+administrative arrangements.
 }
 \seealso{
 \code{\link{station_entries_daily}} for daily passenger data that can be

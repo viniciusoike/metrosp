@@ -245,7 +245,7 @@ Transfer stations such as Sé, Paraíso, and Ana Rosa appear once per line they 
 
 ## `calendar_spo`
 
-Daily calendar for the city of São Paulo, 2012--2030, flagging national, state, and municipal holidays. Join on `date` to build business-day aggregates from `station_entries_daily`.
+Daily calendar for the city of São Paulo, 2012--2030, flagging national, state, and municipal holidays and the city administration's optional days. Join on `date` to build business-day aggregates from `station_entries_daily`.
 
 | Column | Type | Description |
 |------------------------|------------------------|------------------------|
@@ -253,12 +253,13 @@ Daily calendar for the city of São Paulo, 2012--2030, flagging national, state,
 | `year` | integer | Calendar year |
 | `weekday` | integer | Day of week, 1 = Sunday through 7 = Saturday |
 | `is_weekend` | logical | `TRUE` for Saturdays and Sundays |
-| `is_holiday` | logical | `TRUE` when the date is a gazetted holiday |
-| `is_business_day` | logical | `TRUE` when the date is neither a weekend nor a holiday |
-| `holiday_name` | character | Holiday name in Portuguese, `NA` otherwise |
-| `holiday_scope` | character | `"national"`, `"state"`, or `"municipal"` |
-| `is_optional_holiday` | logical | `TRUE` for optional holidays, such as Carnaval Monday |
-| `is_long_weekend` | logical | `TRUE` when a holiday falls on a Monday, Tuesday, Thursday, or Friday |
+| `is_holiday` | logical | `TRUE` on legal holidays, on the date they were observed |
+| `is_business_day` | logical | `TRUE` when the date is neither a weekend nor a holiday; optional days count |
+| `holiday_name` | character | Holiday or optional-day name in Portuguese, `NA` otherwise |
+| `holiday_scope` | character | `"national"`, `"state"`, or `"municipal"` on holidays, `NA` otherwise |
+| `is_optional_holiday` | logical | `TRUE` for optional days in the city administration, such as Carnaval Monday |
+| `is_long_weekend` | logical | `TRUE` when a legal holiday falls on a Monday, Tuesday, Thursday, or Friday |
+| `is_projected` | logical | `TRUE` for optional days from 2027 onward, placed by rule rather than by decree |
 : `calendar_spo` columns
 
 ## `metro_colors`

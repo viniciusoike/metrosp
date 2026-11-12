@@ -1,3 +1,19 @@
+# metrosp 2.1.1
+
+`calendar_spo` now follows the federal, state, and municipal acts that set São Paulo's holidays and the city administration's optional days (#41).
+
+* Reclassified Carnaval Monday and Tuesday as optional days. They are no longer holidays, so they count as business days and no longer create long weekends. Carnaval optional days were cancelled in 2021 and are absent that year.
+
+* Corpus Christi is now a municipal holiday with `is_optional_holiday = FALSE`. Its original dates in 2020 and 2022 are optional days, as the decrees set.
+
+* Changed `holiday_scope` for Good Friday to `"municipal"`, and for Dia da Consciência Negra to `"state"` in 2023. `holiday_scope` is now `NA` on every date that is not a holiday.
+
+* Added the city administration's other optional days: Ash Wednesday until noon, Servidor Público on each year's decreed date, Christmas Eve, New Year's Eve, and extra optional days set by decree in 2018 and 2020.
+
+* Moved the holidays anticipated by decree in 2020 and 2021 to the dates they were observed, and removed the original dates. Added the municipal holiday for the 2014 World Cup opening on June 12, 2014.
+
+* Added the `is_projected` column. It flags optional days from 2027 onward, which follow the usual dates because no decree exists yet.
+
 # metrosp 2.1.0
 
 * Added `line_service_monthly`, the monthly minimum interval between trains and commercial speed for Lines 1, 2, 3, and 15 from January 2021, sourced from METRO's *oferta* tables (#3).
