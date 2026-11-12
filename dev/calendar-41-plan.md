@@ -1,6 +1,6 @@
 # Plan: calendar_spo holiday rules (issue #41, release 2.1.1)
 
-Status: tests written and failing (red). No builder or snapshot changes yet.
+Status: steps 1–8 done on `fix/41-calendar-holidays`. Not pushed.
 
 ## Decisions
 
@@ -50,27 +50,50 @@ Each row there lists its instrument and confidence.
 
 ## Implementation order
 
-1. Tests (done): `tests/testthat/test-calendar-holidays.R`, red.
-2. Builder: rewrite `holidays_for_year()` as a table of dated rules, with year
+1. [x] Tests (done): `tests/testthat/test-calendar-holidays.R`, red.
+2. [x] Builder: rewrite `holidays_for_year()` as a table of dated rules, with year
    overrides for 2020–2022. Compute Carnival, Ash Wednesday, and Corpus Christi
    from Easter.
-3. Recompute `is_holiday`, `holiday_scope`, `is_optional_holiday`,
+3. [x] Recompute `is_holiday`, `holiday_scope`, `is_optional_holiday`,
    `is_business_day`, and `is_long_weekend` from the legal-holiday rows only.
-4. Make the test "the default calendar build matches the frozen snapshot" pass
+4. [x] Make the test "the default calendar build matches the frozen snapshot" pass
    after the refreeze.
-5. Writer: `write_all_data()` accepts a dataset selection. `METROSP_FREEZE`
+5. [x] Writer: `write_all_data()` accepts a dataset selection. `METROSP_FREEZE`
    without a selection still writes all nine. The selector writes only
    `calendar_spo.rda`. Test that the other eight files keep their hashes, and
    that an invalid selection fails before any write.
-6. Refreeze: `METROSP_FREEZE_DATASETS=calendar_spo` through the pipeline.
+6. [x] Refreeze: `METROSP_FREEZE_DATASETS=calendar_spo` through the pipeline.
    Regenerate `schema.json` for `calendar_spo` only, if `is_projected` is added.
-7. Docs: roxygen for `calendar_spo` (is_holiday, holiday_scope,
+7. [x] Docs: roxygen for `calendar_spo` (is_holiday, holiday_scope,
    is_optional_holiday, is_projected), the data dictionary, NEWS 2.1.1, and the
    "current through" line.
-8. Package checks: `devtools::test()`, `R CMD check --as-cran` on the tarball.
+8. [x] Package checks: `devtools::test()`, `R CMD check --as-cran` on the tarball.
 
 ## Not in this plan
 
 - Tests for `write_all_data()` selection and hash checks are step 5. They are
   not written yet.
 - Pushing or opening a PR waits for your go-ahead.
+
+## Deviations recorded during implementation
+
+1. The test for the anticipated 2022 Consciência Negra holiday expected
+   2022-04-01. The audit and Decreto 60.131/2021 place it on 2021-04-01, so the
+   test now expects 2021-04-01 as a municipal holiday and 2022-04-01 as an
+   ordinary day.
+2. The builder follows the full audit table, beyond the summary rules above:
+   June 12, 2014 (World Cup opening, Lei 15.996/2014) is a municipal holiday;
+   June 1, 2018 and May 22, 2020 are decreed optional days; the five 2021
+   anticipated holidays (March 26, 29, 30, 31 and April 1) are all included;
+   December 24 and 31 are optional in every decree year except 2017 and 2023,
+   when they fell on Sundays and no decree lists them.
+3. `is_projected` is the last column, so existing positional code keeps
+   working. It is `TRUE` only for optional days after 2026, the last decree
+   year; statutory holidays after 2026 are `FALSE`.
+4. `schema.json` gained `is_projected` before the refreeze, because the
+   `schema_ok` gate runs ahead of `write_rda`. The entry was edited as text so
+   the other entries stay byte-identical.
+5. The "current through" line in `R/data.R` was left alone: it describes the
+   demand data vintage, which this refreeze does not touch.
+6. `usethis` was added to Suggests for `test-write-data.R`.
+
