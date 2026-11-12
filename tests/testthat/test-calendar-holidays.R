@@ -105,7 +105,9 @@ test_that("Consciencia Negra changes scope in 2023 and 2024", {
   expect_day(calendar, "2020-11-20", holiday = FALSE, optional = TRUE)
   expect_day(calendar, "2021-03-29", TRUE, FALSE, "municipal")
   expect_day(calendar, "2021-11-20", holiday = FALSE, optional = FALSE)
-  expect_day(calendar, "2022-04-01", TRUE, FALSE, "municipal")
+  # Decreto 60.131/2021 anticipates the 2022 holiday into 2021.
+  expect_day(calendar, "2021-04-01", TRUE, FALSE, "municipal")
+  expect_day(calendar, "2022-04-01", holiday = FALSE, optional = FALSE)
   expect_day(calendar, "2022-11-20", holiday = FALSE, optional = FALSE)
 
   # Lei 17.746/2023 makes it a state holiday from 2023.
@@ -144,17 +146,34 @@ test_that("Servidor Publico optional day follows each year's decree", {
   calendar <- env$build_calendar_spo()
 
   observed <- c(
-    "2013-10-28", "2014-10-31", "2015-10-30", "2016-10-24", "2018-10-28",
-    "2019-10-28", "2020-10-30", "2021-11-01", "2022-10-28", "2023-10-28",
-    "2024-10-28", "2025-10-27", "2026-10-30"
+    "2013-10-28",
+    "2014-10-31",
+    "2015-10-30",
+    "2016-10-24",
+    "2018-10-28",
+    "2019-10-28",
+    "2020-10-30",
+    "2021-11-01",
+    "2022-10-28",
+    "2023-10-28",
+    "2024-10-28",
+    "2025-10-27",
+    "2026-10-30"
   )
   for (date in observed) {
     expect_day(calendar, date, holiday = FALSE, optional = TRUE)
   }
 
   # Original dates moved by a decree are not optional days.
-  for (date in c("2014-10-28", "2015-10-28", "2016-10-28", "2020-10-28",
-                 "2021-10-28", "2025-10-28", "2026-10-28")) {
+  for (date in c(
+    "2014-10-28",
+    "2015-10-28",
+    "2016-10-28",
+    "2020-10-28",
+    "2021-10-28",
+    "2025-10-28",
+    "2026-10-28"
+  )) {
     expect_day(calendar, date, holiday = FALSE, optional = FALSE)
   }
 
@@ -225,4 +244,23 @@ test_that("the calendar keeps one row per day with its existing columns", {
     seq(min(calendar$date), max(calendar$date), by = "day")
   )
   expect_equal(names(calendar), names(metrosp::calendar_spo))
+})
+
+test_that("is_projected marks optional days after the last decree year", {
+  env <- local_calendar_env()
+  calendar <- env$build_calendar_spo()
+
+  # Decreed optional day and statutory holiday: not projected.
+  expect_false(calendar_day(calendar, "2026-02-16")$is_projected)
+  expect_false(calendar_day(calendar, "2027-05-27")$is_projected)
+
+  # Optional days from the projection rules.
+  for (date in c("2027-02-08", "2027-10-28", "2030-12-24")) {
+    expect_true(calendar_day(calendar, date)$is_projected)
+  }
+
+  expect_true(all(!calendar$is_projected[!calendar$is_optional_holiday]))
+  expect_true(all(calendar$is_projected[
+    calendar$is_optional_holiday & calendar$year > 2026
+  ]))
 })
