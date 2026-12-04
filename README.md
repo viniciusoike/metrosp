@@ -9,6 +9,8 @@
 status](https://www.r-pkg.org/badges/version/metrosp)](https://CRAN.R-project.org/package=metrosp)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub
+stars](https://img.shields.io/github/stars/viniciusoike/metrosp?style=social)](https://github.com/viniciusoike/metrosp)
 <!-- badges: end -->
 
 This package distributes demand and train service data from the São
@@ -172,3 +174,9 @@ This package is still in development. While the datasets are stable and
 checked on every new release, there may still be errors. If you find
 any, please [open an
 issue](https://github.com/viniciusoike/metrosp/issues/new).
+
+## Support
+
+If metrosp helps your work, give it a star.
+
+<a href="https://github.com/viniciusoike/metrosp"><img src="https://img.shields.io/badge/Star%20on%20GitHub-%E2%98%85-e3b341?style=for-the-badge&logo=github" alt="Star metrosp on GitHub"></a>
