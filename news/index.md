@@ -2,6 +2,8 @@
 
 ## metrosp 2.1.0
 
+CRAN release: 2026-11-30
+
 - Changed the package title from “São Paulo Metro Passenger Demand Data”
   to “São Paulo Metro System Data” and rewrote the `DESCRIPTION`
   `Description` to cover both demand and service data. No data or
