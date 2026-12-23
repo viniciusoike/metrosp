@@ -294,3 +294,43 @@ test_that("service checks accept unpublished months as blanks", {
 
   expect_equal(check_line_service_monthly(rbind(service, blank)), character(0))
 })
+
+test_that("calendar_spo satisfies its structural and legal invariants", {
+  cal <- metrosp::calendar_spo
+  expect_equal(check_calendar_spo(cal), character(0))
+
+  carnaval_2026 <- cal[
+    cal$date %in% as.Date(c("2026-02-16", "2026-02-17")),
+    ,
+    drop = FALSE
+  ]
+  expect_equal(nrow(carnaval_2026), 2L)
+  expect_equal(carnaval_2026$is_holiday, c(FALSE, FALSE))
+  expect_equal(carnaval_2026$is_optional_holiday, c(TRUE, TRUE))
+  expect_equal(carnaval_2026$is_business_day, c(FALSE, FALSE))
+  expect_equal(carnaval_2026$holiday_scope, c(NA_character_, NA_character_))
+
+  corpus_2026 <- cal[cal$date == as.Date("2026-06-04"), , drop = FALSE]
+  expect_equal(corpus_2026$holiday_name, "Corpus Christi")
+  expect_true(corpus_2026$is_holiday)
+  expect_false(corpus_2026$is_optional_holiday)
+  expect_equal(corpus_2026$holiday_scope, "municipal")
+  expect_false(corpus_2026$is_business_day)
+})
+
+test_that("check_calendar_spo reports NA holiday_scope without crashing", {
+  cal <- metrosp::calendar_spo
+
+  bad_corpus <- cal
+  bad_corpus$holiday_scope[bad_corpus$holiday_name %in% "Corpus Christi"] <-
+    NA_character_
+  corpus_problems <- check_calendar_spo(bad_corpus)
+  expect_match(corpus_problems, "Corpus Christi", all = FALSE)
+
+  bad_consciencia <- cal
+  bad_consciencia$holiday_scope[
+    bad_consciencia$holiday_name %in% "Dia da Consciência Negra"
+  ] <- NA_character_
+  consciencia_problems <- check_calendar_spo(bad_consciencia)
+  expect_match(consciencia_problems, "Consciência Negra", all = FALSE)
+})
