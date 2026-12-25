@@ -31,9 +31,10 @@ str_simplify <- function(x) {
 .min_expected_links <- c(demanda = 20L, oferta = 10L)
 
 # The portal serves one title and download per resource, plus a bulk download.
-metro_resource_links <- function(page, url, dataset) {
+# `html` is anything read_html() accepts: an httr response or literal markup.
+metro_resource_links <- function(html, url, dataset) {
   resources <- rvest::html_elements(
-    page,
+    rvest::read_html(html),
     xpath = "//*[@id='data-and-resources']/div/div/ul/li/div"
   )
   links <- resources |>
@@ -98,13 +99,13 @@ download_metro <- function(
   options(timeout = max(600, old_timeout))
   on.exit(options(timeout = old_timeout), add = TRUE)
 
-  # Reading a response keeps the HTTP status in the error; reading the URL
-  # reports every failure as "cannot open the connection".
-  page <- with_retry(
-    rvest::read_html(httr::GET(url)),
+  # httr keeps the HTTP status in the error; read_html(url) reports every
+  # failure as "cannot open the connection".
+  response <- with_retry(
+    httr::stop_for_status(httr::GET(url)),
     what = paste("METRO portal fetch for", url)
   )
-  params <- metro_resource_links(page, url, dataset)
+  params <- metro_resource_links(response, url, dataset)
 
   fld <- here::here("data-raw/metro_sp/metro")
 

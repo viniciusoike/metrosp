@@ -7,7 +7,7 @@ test_that("METRO pairs titles with relative and absolute resource links", {
   suppressWarnings(sys.source(script, env))
   env$.min_expected_links[["demanda"]] <- 2L
   url <- "https://transparencia.metrosp.com.br/dataset/demanda"
-  page <- rvest::read_html(paste0(
+  markup <- paste0(
     "<div id='data-and-resources'><div><div><ul>",
     "<li><div><a title='Entrada'></a><span>",
     "<a href='/sites/default/files/entradas.csv'>Baixar</a></span></div></li>",
@@ -16,9 +16,9 @@ test_that("METRO pairs titles with relative and absolute resource links", {
     "<li><div><a title='Transportados'></a><span>",
     "<a href='https://transparencia.metrosp.com.br/transportados.csv'>Baixar</a>",
     "</span></div></li></ul></div></div></div>"
-  ))
+  )
 
-  links <- env$metro_resource_links(page, url, "demanda")
+  links <- env$metro_resource_links(markup, url, "demanda")
   expect_identical(links$title, c("Entrada", "Transportados"))
   expect_identical(
     links$url,
@@ -29,7 +29,7 @@ test_that("METRO pairs titles with relative and absolute resource links", {
   )
 
   env$.min_expected_links[["demanda"]] <- 3L
-  expect_error(env$metro_resource_links(page, url, "demanda"), "Found only 2")
+  expect_error(env$metro_resource_links(markup, url, "demanda"), "Found only 2")
 })
 
 test_that("METRO rejects missing pairs and CSV URLs shared by different resources", {
@@ -51,10 +51,10 @@ test_that("METRO rejects missing pairs and CSV URLs shared by different resource
   )
 
   expect_error(
-    env$metro_resource_links(rvest::read_html(markup), url, "demanda"),
+    env$metro_resource_links(markup, url, "demanda"),
     "Entrada; Transportados"
   )
-  broken <- rvest::read_html(sub(" title='Transportados'", "", markup))
+  broken <- sub(" title='Transportados'", "", markup)
   expect_error(
     env$metro_resource_links(broken, url, "demanda"),
     "without a title"
