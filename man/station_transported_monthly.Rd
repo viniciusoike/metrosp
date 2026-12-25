@@ -85,16 +85,20 @@ those five months from station-level baselines.
 }
 \section{Data vintage}{
 
-This dataset is a fixed snapshot, current through July 2026. It ships with
-the package so examples, vignettes, and offline analysis always have data
-to hand. The snapshot moves only when the column schema changes or a
-release deliberately carries new data, not when new months are published
-upstream.
+This dataset is a fixed snapshot, current through July 2026. The snapshot
+moves only when the column schema changes or a release deliberately
+carries new data, not when new months are published upstream.
 
 METRO SP publishes on an irregular schedule and revises already-published
 years, so the numbers here will drift from the source over time. Freshly
 rebuilt data is published on every pipeline run at
 \url{https://github.com/viniciusoike/metrosp/releases}.
+
+The coverage described above matches the published data. The bundled
+snapshot predates the rule that drops incomplete Lines 4/5 months, so it
+still has partial Line 5 months: August 2018, May 2019, and April 2026 in
+\code{line_entries_monthly}, and August 2018 in
+\code{line_transported_monthly}.
 }
 
 \seealso{

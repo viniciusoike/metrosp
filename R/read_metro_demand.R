@@ -1,6 +1,6 @@
 # Reading published data ------------------------------------------------------
 #
-# The demand, service, and infrastructure datasets are restated retroactively, so
+# The demand and service datasets grow every month and are restated retroactively, so
 # the copies in data/*.rda are a frozen snapshot rather than a live mirror. The
 # pipeline publishes each fresh build to a GitHub release as .rds assets plus a
 # manifest.json carrying row counts, date coverage, and a SHA-256 per asset.
@@ -9,9 +9,8 @@
 # cheap: freshness is a timestamp comparison and integrity is a hash check, so
 # a warm cache re-downloads nothing.
 #
-# The three read_metro_*() functions are exported; everything else is
-# internal. fetch_url()
-# is the single network seam, so the tests mock it and never reach GitHub.
+# The read_metro_*() functions are exported; everything else is internal.
+# fetch_url() is the single network seam, so the tests mock it and never reach GitHub.
 
 demand_datasets <- c(
   "line_entries_monthly",
@@ -180,13 +179,8 @@ read_metro_service <- function(
 #'   management.
 #'
 #' @examples
+#' # The bundled snapshot, read without touching the network.
 #' head(read_metro_infrastructure(source = "bundled"))
-#'
-#' \donttest{
-#' old <- options(metrosp.cache_dir = tempfile("metrosp-cache"))
-#' infrastructure <- read_metro_infrastructure()
-#' options(old)
-#' }
 #'
 #' @export
 read_metro_infrastructure <- function(
@@ -217,10 +211,10 @@ read_dataset <- function(dataset, source, vintage, cache, quiet) {
     out <- tryCatch(
       read_published(dataset, vintage, "auto", cache, quiet),
       error = function(e) {
-        if (
-          inherits(e, "metrosp_missing_dataset") &&
-            vintage_tag(vintage) != "data-latest"
-        ) {
+        # A manifest that loaded and lacks a dataset added after 1.x is an
+        # answer, not a failed download: the snapshot would hand back newer
+        # data than the vintage asked for.
+        if (inherits(e, "metrosp_dataset_absent")) {
           stop(e)
         }
         cli::cli_warn(c(
@@ -259,7 +253,7 @@ read_published <- function(dataset, vintage, mode, cache, quiet) {
           "Looked for both {.file {dataset}.rds} and the 1.x asset {.file {legacy_name}.rds}."
         }
       ),
-      class = "metrosp_missing_dataset"
+      class = if (is.na(legacy_name)) "metrosp_dataset_absent"
     )
   }
 

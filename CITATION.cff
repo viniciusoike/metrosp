@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
-title: "metrosp: São Paulo Metro Passenger Demand Data"
+title: "metrosp: São Paulo Metro System Data"
 type: software
 authors:
   - family-names: Oike
     given-names: Vinicius
     email: viniciusoike@gmail.com
-version: 2.0.0
+version: 2.1.0
 license: MIT
 url: https://viniciusoike.github.io/metrosp/
 repository-code: https://github.com/viniciusoike/metrosp

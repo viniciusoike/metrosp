@@ -18,6 +18,11 @@ on:
       - "data-raw/inputs/dim_station_alias.csv"
       - "data-raw/R/**"
   workflow_dispatch:
+    inputs:
+      allow_removals:
+        description: "Publish even though published rows are missing or a dataset is new"
+        type: boolean
+        default: false
 
 name: data-publish.yaml
 
@@ -41,58 +46,12 @@ jobs:
       # the runner default.
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      METROSP_ALLOW_REMOVALS: ${{ inputs.allow_removals || false }}
 
     steps:
       - uses: actions/checkout@v6
 
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          # The block below mirrors tar_option_set(packages = ) in
-          # data-raw/_targets.R. Those packages are pipeline-only, so they are
-          # deliberately absent from DESCRIPTION and have to be named here; a
-          # missing one fails tar_make() at load time, before any target runs.
-          extra-packages: >-
-            any::targets,
-            any::tarchetypes,
-            any::devtools,
-            any::data.table,
-            any::fs,
-            any::glue,
-            any::here,
-            any::janitor,
-            any::lubridate,
-            any::purrr,
-            any::readr,
-            any::rlang,
-            any::rvest,
-            any::stringi,
-            any::stringr,
-            any::tibble,
-            any::tidyr,
-            local::.
-
-      # No refresh flags: this rebuilds purely from committed inputs, so the
-      # published assets correspond exactly to the merged commit.
-      - name: Rebuild from committed sources
-        run: Rscript -e 'targets::tar_make()'
-
-      - name: Verify the snapshot did not move
-        run: |
-          # data/*.rda is frozen. If a rebuild from committed CSVs changes it,
-          # the tree and the snapshot disagree and the freeze is a fiction.
-          if [ -n "$(git status --porcelain data/)" ]; then
-            echo "::error::data/*.rda changed during an unflagged rebuild."
-            git status --porcelain data/
-            exit 1
-          fi
-          echo "Snapshot intact."
-
-      - name: Run package tests
-        run: Rscript -e 'devtools::test(stop_on_failure = TRUE)'
+      - uses: ./.github/actions/check-data
 
       - name: Publish to data-latest
         run: Rscript data-raw/ci/ci_publish.R

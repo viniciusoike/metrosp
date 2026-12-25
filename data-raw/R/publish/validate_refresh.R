@@ -6,9 +6,8 @@
 #
 # Structural invariants live in tests/testthat/helper-checks.R and are shared
 # with the package test suite (see the note there). What is here is everything
-# that needs a *baseline* and therefore cannot live in tests/: shrinkage,
-# per-line coverage regressions, retroactive restatements, and magnitude
-# outliers.
+# that needs a *baseline* and therefore cannot live in tests/: published rows
+# that disappeared, retroactive restatements, and magnitude outliers.
 #
 # The retroactive-drift check is the important one. METRO revises
 # already-published years (the 2026-07-29 batch restated "Demanda - 2016"),
@@ -49,11 +48,6 @@ check_built_datasets <- function(datasets) {
   station_entries_daily = "value",
   line_service_monthly = "value",
   line_infrastructure_monthly = "value"
-)
-
-.first_schema_versions <- c(
-  line_service_monthly = "2.1.0",
-  line_infrastructure_monthly = "2.2.0"
 )
 
 # 1.x published each dataset under a different name, so the adapter has to
@@ -163,6 +157,9 @@ add_baseline_station_ids <- function(baseline, dim_station, dim_station_alias) {
 #'   release it failed to load.
 #' @param magnitude_tol Relative deviation from a line's trailing 12-month
 #'   median above which a month is flagged.
+#' @param allow_removals Report published rows missing from the new build, and
+#'   datasets with no published version to compare with, as warnings instead of
+#'   failures. For changes a person has approved.
 #' @return A list with `ok` (logical), `failures`, `warnings`, and `report`
 #'   (markdown).
 validate_refresh <- function(
@@ -170,7 +167,8 @@ validate_refresh <- function(
   baseline = NULL,
   dim_station = NULL,
   dim_station_alias = NULL,
-  magnitude_tol = 0.4
+  magnitude_tol = 0.4,
+  allow_removals = FALSE
 ) {
   source(checks_helper(), local = TRUE)
 
@@ -186,7 +184,7 @@ validate_refresh <- function(
 
   # --- Freshness (warn only; an irregular upstream is normal) ---------------
   for (nm in names(.drift_keys)) {
-    if (!is.null(new[[nm]]) && nm != "line_infrastructure_monthly") {
+    if (!is.null(new[[nm]])) {
       warnings <- c(warnings, check_freshness(new[[nm]], nm))
     }
   }
@@ -199,7 +197,6 @@ validate_refresh <- function(
     return(validation_result(failures, warnings, notes, list()))
   }
 
-  baseline_version <- attr(baseline, "schema_version")
   baseline <- normalize_baseline_schema(baseline)
 
   drift <- list()
@@ -211,33 +208,17 @@ validate_refresh <- function(
     # A baseline that loaded but has nothing under this name means the two
     # contracts disagree -- a rename the adapter above does not cover. Skipping
     # it quietly is how a batch reports "validation passed" having compared
-    # nothing, so fail instead.
+    # nothing, so fail instead. A new dataset looks the same and needs approval.
     if (is.null(baseline[[nm]])) {
-      first_version <- .first_schema_versions[nm]
-      if (
-        length(first_version) == 1L &&
-          !is.na(first_version) &&
-          length(baseline_version) == 1L &&
-          !is.na(baseline_version) &&
-          base::package_version(baseline_version) <
-            base::package_version(first_version)
-      ) {
-        notes <- c(
-          notes,
-          paste(
-            sprintf("%s: first publication;", nm),
-            "no earlier asset to compare"
-          )
-        )
-        next
-      }
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: absent from the baseline; differential checks cannot run",
-          nm
-        )
+      problem <- sprintf(
+        "%s: absent from the baseline; differential checks cannot run",
+        nm
       )
+      if (allow_removals) {
+        warnings <- c(warnings, problem)
+      } else {
+        failures <- c(failures, problem)
+      }
       next
     }
     nw <- new[[nm]]
@@ -267,47 +248,13 @@ validate_refresh <- function(
       }
     }
 
-    # --- Shrinkage (hard fail) ----------------------------------------------
-    if (nrow(nw) < nrow(bl)) {
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: row count shrank %d -> %d (%+d)",
-          nm,
-          nrow(bl),
-          nrow(nw),
-          nrow(nw) - nrow(bl)
-        )
-      )
-    }
-
-    # --- Per-line coverage regression (hard fail) ---------------------------
-    cov_new <- line_coverage(nw)
-    cov_old <- line_coverage(bl)
-    for (ln in intersect(names(cov_old), names(cov_new))) {
-      if (cov_new[[ln]] < cov_old[[ln]]) {
-        failures <- c(
-          failures,
-          sprintf(
-            "%s: line %s lost coverage (%s -> %s)",
-            nm,
-            ln,
-            format(cov_old[[ln]]),
-            format(cov_new[[ln]])
-          )
-        )
-      }
-    }
-    lost_lines <- setdiff(names(cov_old), names(cov_new))
-    if (length(lost_lines) > 0) {
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: line(s) %s disappeared entirely",
-          nm,
-          paste(lost_lines, collapse = ", ")
-        )
-      )
+    # --- Published rows that disappeared (hard fail) -------------------------
+    # Row totals and latest dates are not enough: new rows can hide lost ones.
+    lost <- missing_rows(nw, bl, nm, .drift_keys[[nm]], .drift_values[[nm]])
+    if (allow_removals) {
+      warnings <- c(warnings, lost)
+    } else {
+      failures <- c(failures, lost)
     }
 
     # --- Retroactive drift (report only) ------------------------------------
@@ -319,12 +266,10 @@ validate_refresh <- function(
     )
 
     # --- Magnitude outliers (warn) ------------------------------------------
-    if (nm != "line_infrastructure_monthly") {
-      warnings <- c(
-        warnings,
-        magnitude_outliers(nw, nm, .drift_values[[nm]], magnitude_tol)
-      )
-    }
+    warnings <- c(
+      warnings,
+      magnitude_outliers(nw, nm, .drift_values[[nm]], magnitude_tol)
+    )
 
     # --- New rows (informational) -------------------------------------------
     added <- nrow(nw) - nrow(bl)
@@ -334,6 +279,39 @@ validate_refresh <- function(
   }
 
   validation_result(failures, warnings, notes, drift)
+}
+
+# Describe published values the new build no longer carries, by line. A value
+# that turned missing counts as lost.
+missing_rows <- function(new, baseline, name, keys, value) {
+  lost <- dplyr::anti_join(
+    baseline[!is.na(baseline[[value]]), ],
+    new[!is.na(new[[value]]), ],
+    by = keys
+  )
+  if (nrow(lost) == 0) {
+    return(character(0))
+  }
+
+  by_line <- vapply(
+    split(lost, lost$line_number),
+    \(x) {
+      sprintf(
+        "Line %s (%d, %s to %s)",
+        x$line_number[1],
+        nrow(x),
+        min(x$date),
+        max(x$date)
+      )
+    },
+    character(1)
+  )
+  sprintf(
+    "%s: %d published row(s) missing: %s",
+    name,
+    nrow(lost),
+    paste(by_line, collapse = ", ")
+  )
 }
 
 # Inner-join new against baseline on keys and count value disagreements over the
@@ -577,6 +555,5 @@ load_baseline <- function(dir) {
       cli::cli_abort("Could not read baseline asset {.val {nm}}.", parent = e)
     })
   }
-  attr(out, "schema_version") <- manifest$schema_version
   return(out)
 }

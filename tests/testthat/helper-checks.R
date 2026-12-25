@@ -188,35 +188,40 @@ check_station_names <- function(x, name) {
 
 # --- Freshness ---------------------------------------------------------------
 
-#' Flag a dataset whose coverage has fallen far behind the present.
+# Series that ended for good, so their last date is not a sign of trouble.
+# Line 5's transported counts stop at the August 2018 handover.
+.ended_lines <- list(
+  line_transported_monthly = 5L,
+  station_transported_monthly = 5L
+)
+
+#' Flag lines whose coverage has fallen far behind the present.
 #'
-#' Catches a pipeline that silently stopped ingesting -- the failure mode where
+#' Catches a source that silently stopped arriving -- the failure mode where
 #' every structural check still passes because the stale data is perfectly
-#' well-formed. Lenient by default: METRO publishes irregularly, with observed
-#' gaps of up to two months, so this is meant to catch "months behind", not
-#' "this month is late".
+#' well-formed. Checked per line because the sources fail separately: METRO
+#' keeps a table current while Lines 4/5 stand still. Lenient by default: METRO
+#' publishes irregularly, with observed gaps of up to two months, so this is
+#' meant to catch "months behind", not "this month is late".
 check_freshness <- function(
   df,
   name,
   max_months_behind = 4,
   today = Sys.Date()
 ) {
-  if (!"date" %in% names(df) || nrow(df) == 0) {
-    return(character(0))
-  }
-  months_behind <- as.numeric(
-    difftime(today, max(df$date, na.rm = TRUE), units = "days")
-  ) /
-    30.44
-  if (months_behind <= max_months_behind) {
+  latest <- line_coverage(df)
+  latest <- latest[!names(latest) %in% .ended_lines[[name]]]
+  outdated <- latest[as.numeric(today - latest) / 30.44 > max_months_behind]
+  if (length(outdated) == 0) {
     return(character(0))
   }
   sprintf(
-    "%s: latest date %s is %.1f months behind %s",
+    "%s: outdated: %s",
     name,
-    format(max(df$date, na.rm = TRUE)),
-    months_behind,
-    format(today)
+    paste(
+      sprintf("Line %s (ends %s)", names(outdated), format(outdated)),
+      collapse = ", "
+    )
   )
 }
 
@@ -495,6 +500,35 @@ check_service_ranges <- function(df, name) {
   problems
 }
 
+# A published month carries every line and both metrics. Months METRO has not
+# published yet are all blank and pass.
+check_service_complete <- function(df, name) {
+  if (!all(c("date", "line_number", "metric", "value") %in% names(df))) {
+    return(character(0))
+  }
+  published <- df[!is.na(df$value), ]
+  expected <- length(.service_lines_expected) *
+    length(.service_metrics_expected)
+  counts <- tapply(
+    paste(published$line_number, published$metric),
+    published$date,
+    \(x) length(unique(x))
+  )
+  short <- names(counts)[counts < expected]
+  if (length(short) == 0) {
+    return(character(0))
+  }
+  sprintf(
+    "%s: %d published month(s) incomplete (missing a line or metric), e.g. %s",
+    name,
+    length(short),
+    short[1]
+  )
+}
+
+.service_lines_expected <- c(1L, 2L, 3L, 15L)
+.service_metrics_expected <- c("headway", "speed")
+
 check_line_service_monthly <- function(df, name = "line_service_monthly") {
   c(
     check_columns(
@@ -529,8 +563,9 @@ check_line_service_monthly <- function(df, name = "line_service_monthly") {
       name
     ),
     # METRO publishes service for the lines it operates; Lines 4/5 are absent.
-    check_values(df, "line_number", c(1L, 2L, 3L, 15L), name),
-    check_values(df, "metric", c("headway", "speed"), name),
+    check_values(df, "line_number", .service_lines_expected, name),
+    check_values(df, "metric", .service_metrics_expected, name),
+    check_service_complete(df, name),
     check_service_ranges(df, name),
     check_no_duplicates(df, c("date", "line_number", "metric"), name),
     check_rows(df, 1L, name)
@@ -875,7 +910,8 @@ check_daily_entries_agreement <- function(
 
 # Transported adds transfers to turnstile entries, so it can only run above
 # entries. August 2018 Line 5 transported covers only the days before the
-# ViaMobilidade handover and is excluded.
+# ViaMobilidade handover and is excluded. The pipeline no longer builds that
+# row, but the bundled snapshot keeps it until the next refreeze.
 check_transported_gte_entries <- function(
   entries_df,
   transported_df,

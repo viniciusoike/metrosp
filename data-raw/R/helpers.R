@@ -73,11 +73,26 @@ drop_trailing_na <- function(data, value_col) {
 
 # --- Path helpers ------------------------------------------------------------
 
-#' List years available in the raw CSV directory.
+# Filename stem of each current-era portal file. Each source publishes on its
+# own schedule, so years are discovered per variable, never across the folder.
+.csv_var_pattern <- c(
+  "stations_daily" = "estacao_diaria",
+  "stations" = "estacao_media_dias_uteis",
+  "transport" = "transportados_por_linha",
+  "entrance" = "passageiros_por_linha",
+  "service" = "oferta"
+)
+
+#' List years available in the raw CSV directory for one variable.
 get_available_years <- function(
+  variable,
   datadir = here::here("data-raw/metro_sp/metro/csv")
 ) {
+  if (!variable %in% names(.csv_var_pattern)) {
+    cli::cli_abort("Variable {variable} not available.")
+  }
   files <- list.files(datadir, pattern = "\\.csv$")
+  files <- files[stringr::str_detect(files, .csv_var_pattern[[variable]])]
   years <- suppressWarnings(as.integer(stringr::str_extract(files, "\\d{4}")))
   sort(unique(years[!is.na(years) & years >= 2020]))
 }
@@ -88,21 +103,7 @@ get_path_csv <- function(
   variable = "stations",
   datadir = here::here("data-raw/metro_sp/metro/csv")
 ) {
-  var_pattern <- c(
-    "stations_daily" = "estacao_diaria",
-    "stations" = "estacao_media_dias_uteis",
-    "transport" = "transportados_por_linha",
-    "entrance" = "passageiros_por_linha",
-    "service" = "oferta"
-  )
-
-  available_variables <- names(var_pattern)
-
-  if (!variable %in% available_variables) {
-    cli::cli_abort("Variable {variable} not available.")
-  }
-
-  valid_years <- get_available_years(datadir)
+  valid_years <- get_available_years(variable, datadir)
   if (
     length(year) > 0 && length(valid_years) > 0 && !any(year %in% valid_years)
   ) {
@@ -111,7 +112,7 @@ get_path_csv <- function(
     )
   }
 
-  pat <- var_pattern[variable]
+  pat <- .csv_var_pattern[variable]
   pat <- paste0(pat, "_", as.character(year))
 
   path_csv <- list.files(datadir, pattern = "\\.csv$", full.names = TRUE)
@@ -186,6 +187,49 @@ n_days_in_month <- function(year, month) {
     as.Date(paste(year, month + 1L, 1L, sep = "-"))
   }
   as.integer(next_first - as.Date(paste(year, month, 1L, sep = "-")))
+}
+
+# --- File identity -------------------------------------------------------------
+
+# Table name each annual portal file states above its data, without accents,
+# footnote markers or punctuation.
+.csv_title <- c(
+  "stations_daily" = "ENTRADA DE PASSAGEIROS POR ESTACAO DIARIA",
+  "stations" = "DEMANDA DE PASSAGEIROS POR ESTACAO MEDIA DIAS UTEIS",
+  "transport" = "PASSAGEIROS TRANSPORTADOS POR LINHA",
+  "entrance" = "ENTRADA DE PASSAGEIROS POR LINHA",
+  "service" = "INFORMACOES SOBRE A OFERTA"
+)
+
+#' Check that a raw annual file holds the table and year its name promises.
+#' The portal has linked one table's file under another table's title, and the
+#' demand tables share one layout, so a swapped file parses without errors.
+check_metro_file <- function(path, variable, year) {
+  header <- readLines(path, n = 10L, encoding = "latin1") |>
+    stringi::stri_trans_general("Latin-ASCII") |>
+    stringr::str_to_upper()
+  titles <- stringr::str_squish(stringr::str_replace_all(header, "[^A-Z]", " "))
+  years <- stringr::str_match(header, "INFORMACOES SOBRE A .*\\b(\\d{4})\\b")[,
+    2
+  ]
+  years <- years[!is.na(years)]
+
+  expected <- .csv_title[[variable]]
+  if (!any(startsWith(titles, expected))) {
+    found <- utils::head(titles[nzchar(titles)], 3)
+    cli::cli_abort(c(
+      "File {.path {path}} does not hold the expected table.",
+      "i" = "Expected {.val {expected}}.",
+      "x" = "Its header reads {.val {found}}."
+    ))
+  }
+  if (!identical(years, as.character(year))) {
+    cli::cli_abort(c(
+      "File {.path {path}} should cover {year}.",
+      "x" = "Its header states {.val {years}}."
+    ))
+  }
+  return(invisible(path))
 }
 
 # --- Numeric conversion ------------------------------------------------------

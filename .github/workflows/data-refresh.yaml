@@ -14,12 +14,18 @@ on:
   schedule:
     - cron: "0 11 * * 1" # Mondays 11:00 UTC / 08:00 BRT
   workflow_dispatch:
+    inputs:
+      allow_removals:
+        description: "Open the refresh PR even though published rows are missing"
+        type: boolean
+        default: false
 
 name: data-refresh.yaml
 
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   refresh:
@@ -38,6 +44,8 @@ jobs:
       # the runner default.
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      # The merge then needs data-publish.yaml dispatched with the same input.
+      METROSP_ALLOW_REMOVALS: ${{ inputs.allow_removals || false }}
 
     steps:
       - uses: actions/checkout@v6
@@ -62,6 +70,7 @@ jobs:
             any::fs,
             any::glue,
             any::here,
+            any::httr,
             any::janitor,
             any::lubridate,
             any::purrr,
@@ -79,20 +88,7 @@ jobs:
       # hide the retroactive restatements this job exists to catch. Starting
       # empty every week means every year is re-fetched.
       - name: Refresh from upstream sources
-        run: |
-          set -o pipefail
-          if METROSP_DOWNLOAD=true METROSP_DATAVERSE=true METROSP_INFRASTRUCTURE=true \
-             Rscript -e 'targets::tar_make()'; then
-            echo "Full refresh succeeded."
-          else
-            echo "::warning::Full refresh failed; retrying with METRO only."
-            # A dead Dataverse must not block a valid METRO update -- the two
-            # sources are independently gated.
-            METROSP_DOWNLOAD=true METROSP_INFRASTRUCTURE=true Rscript -e 'targets::tar_make()'
-            printf '%s\n' \
-              'METROSP_PARTIAL_REFRESH=Lines 4/5 were **not** refreshed (Insper Dataverse unreachable); Lines 1/2/3/15 are current.' \
-              >> "$GITHUB_ENV"
-          fi
+        run: bash data-raw/ci/ci_refresh.sh
 
       # The change gate. data-raw/outputs/processed/ is deterministic text, so a
       # byte-identical tree means upstream published nothing new.
@@ -101,7 +97,7 @@ jobs:
         run: |
           if [ -z "$(git status --porcelain data-raw/outputs/processed/)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No upstream change; nothing to publish."
+            echo "No change to publish. ${METROSP_PARTIAL_REFRESH:-}"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             git status --porcelain data-raw/outputs/processed/
@@ -146,3 +142,11 @@ jobs:
             snapshot); only the intermediate CSVs move.
           add-paths: |
             data-raw/outputs/processed/
+
+      # A failed source can leave a green run, so problems go to one issue.
+      - name: Update the tracking issue
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: Rscript data-raw/ci/ci_status.R

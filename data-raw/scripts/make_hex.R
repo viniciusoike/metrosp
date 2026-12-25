@@ -19,8 +19,14 @@ compute_y <- function(x, p0, slope) {
 
 font_text <- "Helvetica"
 
-metro_blue <- "#1D5EA8"
-metro_white <- "#FFFFFF"
+metro_navy <- "#171796"
+
+# Lines 4 and 6 are darkened from the official tones and drawn with a darker
+# casing so they stay visible on the cream background.
+yellow_line <- "#EBB700"
+yellow_casing <- "#9A7400"
+orange_line <- "#F07D00"
+orange_casing <- "#A35400"
 
 dots <- tibble::tribble(
   ~x    , ~y    , ~line     ,
@@ -93,6 +99,8 @@ find_slope(c(0.25, -1), c(2, 0.5))
 compute_y(1, c(-0.5, 3.15), find_slope(c(0, 4.5), c(-1.8, 2.5)))
 
 lwd <- 1.5
+casing_lwd <- 1.7
+inner_lwd <- 1.15
 
 base_plot <- ggplot() +
   stat_connect(
@@ -104,8 +112,15 @@ base_plot <- ggplot() +
   stat_connect(
     data = yellow,
     aes(x, y, group = group),
-    lwd = lwd,
-    color = "#FFD525",
+    lwd = casing_lwd,
+    color = yellow_casing,
+    connection = "linear"
+  ) +
+  stat_connect(
+    data = yellow,
+    aes(x, y, group = group),
+    lwd = inner_lwd,
+    color = yellow_line,
     connection = "linear"
   ) +
   stat_connect(
@@ -118,8 +133,15 @@ base_plot <- ggplot() +
   stat_connect(
     data = laranja,
     aes(x, y, group = group),
-    lwd = lwd,
-    color = "orange",
+    lwd = casing_lwd,
+    color = orange_casing,
+    connection = "linear"
+  ) +
+  stat_connect(
+    data = laranja,
+    aes(x, y, group = group),
+    lwd = inner_lwd,
+    color = orange_line,
     connection = "linear"
   ) +
   stat_connect(
@@ -156,7 +178,19 @@ base_plot <- ggplot() +
     plot.margin = margin(15, 15, 15, 15)
   )
 
+cased_dots <- dots |>
+  dplyr::filter(line %in% c("yellow", "laranja")) |>
+  dplyr::mutate(
+    casing = ifelse(line == "yellow", yellow_casing, orange_casing)
+  )
+
 metro_plot <- base_plot +
+  geom_point(
+    data = cased_dots,
+    aes(x, y),
+    size = 3.3,
+    color = cased_dots$casing
+  ) +
   geom_point(
     data = dots,
     size = 3,
@@ -168,8 +202,8 @@ metro_plot <- base_plot +
       lilac = "#874ABF",
       azul = "#171796",
       vermelha = "#ED2E38",
-      laranja = "orange",
-      yellow = "#FFD525",
+      laranja = orange_line,
+      yellow = yellow_line,
       emerald = "#38aea4",
       brown = "brown"
     )
@@ -178,12 +212,12 @@ metro_plot <- base_plot +
 
 final_plot <- metro_plot +
   geom_label(
-    data = tibble(x = 0, y = -2.15, label = "METROSP"),
+    data = tibble(x = 0, y = -1.95, label = "METROSP"),
     aes(x, y, label = label),
     family = "Helvetica",
     size = 9,
     color = "#ffffff",
-    fill = "#171796"
+    fill = metro_navy
   )
 
 ggsave(
@@ -205,7 +239,7 @@ hexSticker::sticker(
   s_width = 1, # subplot width relative to hex
   s_height = 1,
   h_fill = "#f5f0e8",
-  h_color = "#000000", # darker blue border
+  h_color = "#000000",
   h_size = 1.2,
   spotlight = FALSE,
   filename = "man/figures/logo.png",

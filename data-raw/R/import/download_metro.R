@@ -30,6 +30,56 @@ str_simplify <- function(x) {
 # deleted its data.
 .min_expected_links <- c(demanda = 20L, oferta = 10L)
 
+# The portal serves one title and download per resource, plus a bulk download.
+# `html` is anything read_html() accepts: an httr response or literal markup.
+metro_resource_links <- function(html, url, dataset) {
+  resources <- rvest::html_elements(
+    rvest::read_html(html),
+    xpath = "//*[@id='data-and-resources']/div/div/ul/li/div"
+  )
+  links <- resources |>
+    rvest::html_element(xpath = "./span/a") |>
+    rvest::html_attr("href")
+  titles <- resources |>
+    rvest::html_element(xpath = "./a") |>
+    rvest::html_attr("title")
+
+  bulk <- grepl("/node/[0-9]+/dataset/download/?$", links) & is.na(titles)
+  links <- links[!bulk]
+  titles <- titles[!bulk]
+  urls <- xml2::url_absolute(links, url)
+  if (
+    any(is.na(titles) | !nzchar(trimws(titles))) ||
+      any(is.na(links) | !nzchar(trimws(links)) | !startsWith(urls, "https://"))
+  ) {
+    cli::cli_abort(
+      "METRO portal at {.url {url}} has a resource without a title or HTTPS download URL."
+    )
+  }
+
+  n_links <- length(urls)
+  min_links <- .min_expected_links[[dataset]]
+  if (n_links < min_links) {
+    cli::cli_abort(c(
+      "Found only {n_links} download link{?s} on the METRO portal
+       (expected at least {min_links}).",
+      "i" = "Check the resource listing at {.url {url}}."
+    ))
+  }
+
+  shared <- endsWith(urls, ".csv") &
+    (duplicated(urls) | duplicated(urls, fromLast = TRUE))
+  if (any(shared)) {
+    conflicting_titles <- paste(titles[shared], collapse = "; ")
+    cli::cli_abort(c(
+      "METRO portal at {.url {url}} lists the same CSV for multiple resources.",
+      "x" = "{conflicting_titles}"
+    ))
+  }
+
+  return(tibble(url = urls, title = titles))
+}
+
 #' @param dataset Portal dataset slug: `"demanda"` or `"oferta"`. Both pages
 #'   share one layout and their files land in the same raw directories.
 #' @param force_all Re-download every file, including older years already on
@@ -49,52 +99,13 @@ download_metro <- function(
   options(timeout = max(600, old_timeout))
   on.exit(options(timeout = old_timeout), add = TRUE)
 
-  page <- with_retry(rvest::read_html(url), what = "METRO portal fetch")
-
-  link_download <- page |>
-    rvest::html_elements(
-      xpath = "//*[@id='data-and-resources']/div/div/ul/li/div/span/a"
-    ) |>
-    rvest::html_attr(name = "href")
-
-  link_download <- link_download[str_detect(link_download, "^https")]
-
-  link_title <- page |>
-    rvest::html_elements(
-      xpath = "//*[@id='data-and-resources']/div/div/ul/li/div/a"
-    ) |>
-    rvest::html_attr(name = "title")
-
-  # Fail loudly on a layout change. Without this the scrape returns zero links,
-  # `params` is empty, max(year) is -Inf, nothing downloads, and the run reports
-  # "All files are up to date" while serving stale data -- the worst outcome for
-  # an unattended pipeline.
-  n_links <- length(link_download)
-  # Local copy: cli treats a `{.name}` expression as a style, not a value.
-  min_links <- .min_expected_links[[dataset]]
-
-  if (n_links < min_links) {
-    cli::cli_abort(c(
-      "Found only {n_links} download link{?s} on the METRO portal
-       (expected at least {min_links}).",
-      "i" = "The page layout at {.url {url}} has probably changed; the XPath
-             selectors in this file need updating.",
-      "x" = "Refusing to continue -- a partial scrape would silently publish
-             stale data."
-    ))
-  }
-
-  if (length(link_title) != length(link_download)) {
-    cli::cli_abort(
-      "Scraped {length(link_download)} link{?s} but {length(link_title)}
-       title{?s}; the portal markup no longer pairs them reliably."
-    )
-  }
-
-  params <- tibble(
-    url = link_download,
-    title = link_title
+  # httr keeps the HTTP status in the error; read_html(url) reports every
+  # failure as "cannot open the connection".
+  response <- with_retry(
+    httr::stop_for_status(httr::GET(url)),
+    what = paste("METRO portal fetch for", url)
   )
+  params <- metro_resource_links(response, url, dataset)
 
   fld <- here::here("data-raw/metro_sp/metro")
 

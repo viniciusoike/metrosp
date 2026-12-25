@@ -20,18 +20,21 @@ library(dplyr, warn.conflicts = FALSE)
 
 import_psg_line_current <- function(year, variable) {
   path <- get_path_csv(year, variable)
+  check_metro_file(path, variable, year)
   clean_psg_line(read_psg_line(path), year = year)
 }
 
 #' Build current-era passengers entrance (2020-present).
 #' Schema: date, line_number, metric_abb, metric, value, year.
-build_entrance_current <- function(years = get_available_years()) {
+build_entrance_current <- function(years = get_available_years("entrance")) {
   purrr::map(years, \(y) import_psg_line_current(y, "entrance")) |>
     dplyr::bind_rows()
 }
 
 #' Build current-era passengers transported (2020-present).
-build_transported_current <- function(years = get_available_years()) {
+build_transported_current <- function(
+  years = get_available_years("transport")
+) {
   purrr::map(years, \(y) import_psg_line_current(y, "transport")) |>
     dplyr::bind_rows()
 }
@@ -48,12 +51,13 @@ import_stn_avg_current <- function(
     cli::cli_abort("No station-averages CSV found for {year}.")
   }
 
+  check_metro_file(path, "stations", year)
   clean_stn_avg(read_stn_avg(path), year = year)
 }
 
 #' Build current-era station averages (2020-present), lines 1/2/3/15.
 #' Schema: date, line_number, station_name, avg_passenger, year.
-build_stn_avg_current <- function(years = get_available_years()) {
+build_stn_avg_current <- function(years = get_available_years("stations")) {
   purrr::map(years, import_stn_avg_current) |>
     dplyr::bind_rows()
 }
@@ -128,69 +132,68 @@ clean_stn_daily <- function(parcels, year) {
     dplyr::arrange(date, line_number, station_code)
 }
 
+#' Month number of each daily block, read from its title row
+#' ("ENTRADAS POR ESTAÇÃO - LINHA 1-AZUL - JAN/2024 (MIL);...").
+daily_block_months <- function(titles, year) {
+  stamps <- purrr::map(
+    stringr::str_extract_all(titles, "[A-Z]{3}/\\d{4}"),
+    unique
+  )
+  expected <- paste0(stringr::str_to_upper(dim_month$month_abb), "/", year)
+  months <- match(as.character(stamps), expected)
+
+  if (length(months) == 0L || anyNA(months) || anyDuplicated(months)) {
+    cli::cli_abort(c(
+      "The {year} daily file must hold one block per month of {year}.",
+      "x" = "Its blocks are titled {.val {as.character(stamps)}}."
+    ))
+  }
+  return(months)
+}
+
 import_stn_daily_current <- function(year = 2020) {
   path <- get_path_csv(year = year, variable = "stations_daily")
   if (length(path) == 0) {
     cli::cli_abort("No daily station CSV found for year {year}.")
   }
 
+  check_metro_file(path, "stations_daily", year)
+
   raw_lines <- readLines(path, encoding = "latin1")
   header_rows <- grep("^DIA;", raw_lines)
+  months <- daily_block_months(raw_lines[header_rows - 1L], year)
 
-  parcels <- list()
-
-  for (month in seq_along(header_rows)) {
-    if (month > nrow(dim_month)) {
-      break
-    }
-
-    dat <- tryCatch(
-      readr::read_delim(
-        path,
-        delim = ";",
-        skip = header_rows[month] - 1L,
-        n_max = n_days_in_month(year, month),
-        na = c("- ", "-", " - ", ""),
-        col_types = readr::cols(.default = readr::col_character()),
-        locale = readr::locale(encoding = "ISO-8859-1"),
-        show_col_types = FALSE,
-        name_repair = janitor::make_clean_names
-      ),
-      error = function(e) NULL
+  parcels <- purrr::map2(header_rows, months, \(row, month) {
+    dat <- readr::read_delim(
+      path,
+      delim = ";",
+      skip = row - 1L,
+      n_max = n_days_in_month(year, month),
+      na = c("- ", "-", " - ", ""),
+      col_types = readr::cols(.default = readr::col_character()),
+      locale = readr::locale(encoding = "ISO-8859-1"),
+      show_col_types = FALSE,
+      name_repair = janitor::make_clean_names
     )
-
-    if (is.null(dat) || nrow(dat) == 0) {
-      next
-    }
-
     attr(dat, "month_num") <- month
     attr(dat, "line_numbers") <- label_line_number(
-      split_line_labels(raw_lines[header_rows[month] - 1L])
+      split_line_labels(raw_lines[row - 1L])
     )
-    parcels[[length(parcels) + 1]] <- dat
-  }
+    dat
+  })
+  # A month may be laid out before its days are published.
+  parcels <- purrr::keep(parcels, \(dat) nrow(dat) > 0L)
 
   clean_stn_daily(parcels, year = year)
 }
 
 #' Build current-era daily station entries (2020-present), lines 1/2/3/15.
 #' Schema: date, year, line_number, station_code, station_name, passengers.
-build_stn_daily_current <- function(years = get_available_years()) {
-  safe_import <- purrr::safely(import_stn_daily_current)
-  results <- purrr::map(years, safe_import)
-
-  errors <- purrr::map(results, "error")
-  n_errors <- sum(!sapply(errors, is.null))
-
-  if (n_errors > 0) {
-    for (i in seq_along(errors)) {
-      if (!is.null(errors[[i]])) {
-        cli::cli_warn("Year {years[i]}: {errors[[i]]$message}")
-      }
-    }
-  }
-
-  dplyr::bind_rows(purrr::map(results, "result"))
+build_stn_daily_current <- function(
+  years = get_available_years("stations_daily")
+) {
+  purrr::map(years, import_stn_daily_current) |>
+    dplyr::bind_rows()
 }
 
 # --- Service (oferta) by line -------------------------------------------------
@@ -199,6 +202,11 @@ build_stn_daily_current <- function(years = get_available_years()) {
 # ("Mês;Linha 1-Azul ;...") and twelve month rows. Unpublished months are empty
 # rows. The rows above the first block vary between files, so blocks are found
 # by their titles.
+
+# The lines METRO operates and publishes service for. A file without all of
+# them, or without both metrics, is a layout change, not a data gap.
+.service_lines <- c(1L, 2L, 3L, 15L)
+.service_metrics <- c("headway", "speed")
 
 #' Map a service block title to its metric, checking the unit it states.
 service_metric <- function(title) {
@@ -227,9 +235,22 @@ read_service <- function(path) {
   }
 
   metrics <- service_metric(stringr::str_remove(raw_lines[titles], ";.*$"))
+  if (!setequal(metrics, .service_metrics) || anyDuplicated(metrics)) {
+    cli::cli_abort(c(
+      "Service file {.path {path}} must hold one block per metric.",
+      "i" = "Expected {.val {(.service_metrics)}}.",
+      "x" = "Found {.val {metrics}}."
+    ))
+  }
 
   blocks <- purrr::map2(titles, metrics, \(row, metric) {
     lines <- label_line_number(split_line_labels(raw_lines[row + 1L])[-1])
+    missing <- setdiff(.service_lines, lines)
+    if (length(missing) > 0) {
+      cli::cli_abort(
+        "Service block {.val {metric}} in {.path {path}} lacks line{?s} {.val {missing}}."
+      )
+    }
     body <- raw_lines[row + 1L + seq_len(nrow(dim_month))]
     cells <- stringr::str_split_fixed(body, ";", length(lines) + 2L)
 
@@ -278,12 +299,13 @@ import_service_current <- function(year) {
   if (length(path) != 1L) {
     cli::cli_abort("Expected one service CSV for {year}, found {length(path)}.")
   }
+  check_metro_file(path, "service", year)
   clean_service(read_service(path), year = year)
 }
 
 #' Build current-era service by line (2021-present), lines 1/2/3/15.
 #' Schema: date, year, line_number, metric, value.
-build_service_current <- function(years = 2021:max(get_available_years())) {
+build_service_current <- function(years = get_available_years("service")) {
   purrr::map(years, import_service_current) |>
     dplyr::bind_rows()
 }

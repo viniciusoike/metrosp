@@ -5,16 +5,17 @@
 
 <!-- badges: start -->
 
-[![R-universe](https://viniciusoike.r-universe.dev/badges/metrosp)](https://viniciusoike.r-universe.dev/metrosp)
 [![CRAN
 status](https://www.r-pkg.org/badges/version/metrosp)](https://CRAN.R-project.org/package=metrosp)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub
+stars](https://img.shields.io/github/stars/viniciusoike/metrosp?style=social)](https://github.com/viniciusoike/metrosp)
 <!-- badges: end -->
 
-This package distributes demand data from the São Paulo metro system
-inside R. The data covers 2012 to 2026 and comes from several operators.
-Most of it is already
+This package distributes demand and train service data from the São
+Paulo metro system inside R. The data comes from several operators. Most
+of it is already
 [public](https://transparencia.metrosp.com.br/dataset/demanda), but it
 is scattered across poorly structured CSV and PDF files.
 
@@ -55,10 +56,11 @@ Install the released version from CRAN.
 install.packages("metrosp")
 ```
 
-The development version is on R-universe.
+The development version is on GitHub.
 
 ``` r
-install.packages('metrosp', repos = c('https://viniciusoike.r-universe.dev', 'https://cloud.r-project.org'))
+# install.packages("pak")
+pak::pak("viniciusoike/metrosp")
 ```
 
 ## Datasets
@@ -151,6 +153,9 @@ line_entries_monthly
 # Station-level weekday averages
 station_transported_monthly
 
+# Minimum train interval and commercial speed by line
+line_service_monthly
+
 # Spatial line routes
 rail_lines
 ```
@@ -164,7 +169,9 @@ lives in a separate repository:
 ## Data sources
 
 - METRÔ: [Companhia do Metropolitano de São Paulo
-  (METRO)](https://transparencia.metrosp.com.br/dataset/demanda).
+  (METRO)](https://transparencia.metrosp.com.br/dataset/demanda), demand
+  and [train
+  service](https://transparencia.metrosp.com.br/dataset/oferta).
 - Lines 4/5 data: [Insper
   Dataverse](https://doi.org/10.60873/FK2/UTGQ0I) (ViaQuatro /
   ViaMobilidade).
@@ -177,3 +184,9 @@ This package is still in development. While the datasets are stable and
 checked on every new release, there may still be errors. If you find
 any, please [open an
 issue](https://github.com/viniciusoike/metrosp/issues/new).
+
+## Support
+
+If metrosp helps your work, give it a star.
+
+<a href="https://github.com/viniciusoike/metrosp"><img src="https://img.shields.io/badge/Star%20on%20GitHub-%E2%98%85-e3b341?style=for-the-badge&logo=github" alt="Star metrosp on GitHub"></a>
