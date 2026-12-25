@@ -1,6 +1,8 @@
 load_infrastructure_reader <- function() {
   pipeline_dir <- test_path("..", "..", "data-raw", "R")
   skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")
+  skip_if_not_installed("stringr")
+  skip_if_not_installed("rvest")
   env <- new.env(parent = globalenv())
   suppressWarnings(sys.source(file.path(pipeline_dir, "helpers.R"), env))
   sys.source(file.path(pipeline_dir, "import", "import_infrastructure.R"), env)
