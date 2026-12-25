@@ -78,6 +78,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
   for (scenario in c(
     "both-ok",
     "dataverse-down",
+    "metro-down",
     "both-down",
     "build-error",
     "dirty"
@@ -125,7 +126,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         'elif [[ "$METROSP_DOWNLOAD" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"metro_current_refresh\")' ]]",
         sprintf("  echo candidate > %s", metro),
-        '  [[ "$SCENARIO" != both-down ]]',
+        '  [[ "$SCENARIO" != metro-down && "$SCENARIO" != both-down ]]',
         'else',
         "  [[ $2 == 'targets::tar_make()' ]]",
         '  [[ "$SCENARIO" != build-error ]]',
@@ -160,7 +161,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       next
     }
     expected_calls <- c("true/false/false", "false/true/false")
-    if (scenario != "both-down") {
+    if (!scenario %in% c("metro-down", "both-down")) {
       expected_calls <- c(expected_calls, "false/false/false")
     }
     expect_identical(readLines("calls"), expected_calls)
@@ -186,7 +187,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         "Dataverse source refresh failed"
       )
     }
-    if (scenario == "both-down") {
+    if (scenario %in% c("metro-down", "both-down")) {
       expect_match(
         paste(output, collapse = "\n"),
         "METRO source refresh failed"
@@ -201,4 +202,23 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       as.integer(scenario == "dataverse-down")
     )
   }
+})
+
+test_that("a blocked METRO page reports its HTTP status", {
+  script <- test_path("..", "..", "data-raw", "R", "import", "download_metro.R")
+  skip_if_not(file.exists(script), "data-raw pipeline code not available")
+  skip_if_not_installed("rvest")
+  skip_if_not_installed("httr")
+
+  env <- new.env(parent = globalenv())
+  suppressWarnings(sys.source(script, env))
+  env$with_retry <- function(expr, ...) expr
+  local_mocked_bindings(
+    GET = function(url, ...) {
+      structure(list(url = url, status_code = 403L), class = "response")
+    },
+    .package = "httr"
+  )
+
+  expect_error(env$download_metro("demanda"), "HTTP 403")
 })

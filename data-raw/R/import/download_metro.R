@@ -98,8 +98,10 @@ download_metro <- function(
   options(timeout = max(600, old_timeout))
   on.exit(options(timeout = old_timeout), add = TRUE)
 
+  # Reading a response keeps the HTTP status in the error; reading the URL
+  # reports every failure as "cannot open the connection".
   page <- with_retry(
-    rvest::read_html(url),
+    rvest::read_html(httr::GET(url)),
     what = paste("METRO portal fetch for", url)
   )
   params <- metro_resource_links(page, url, dataset)
