@@ -197,9 +197,18 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     if (scenario == "build-error") {
       expect_match(paste(output, collapse = "\n"), "Offline build failed")
     }
+    flags <- readLines("github-env")
     expect_identical(
-      length(readLines("github-env")),
-      as.integer(scenario == "dataverse-down")
+      "METROSP_DATAVERSE_FAILED=true" %in% flags,
+      scenario %in% c("dataverse-down", "both-down")
+    )
+    expect_identical(
+      "METROSP_METRO_FAILED=true" %in% flags,
+      scenario %in% c("metro-down", "both-down")
+    )
+    expect_identical(
+      any(grepl("^METROSP_PARTIAL_REFRESH=", flags)),
+      scenario == "dataverse-down"
     )
   }
 })

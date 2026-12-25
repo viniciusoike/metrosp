@@ -15,6 +15,7 @@ if METROSP_DATAVERSE=true Rscript -e 'targets::tar_make(names = "dataverse_refre
   echo "Dataverse source refresh succeeded."
 else
   dataverse_failed=true
+  echo "METROSP_DATAVERSE_FAILED=true" >> "$GITHUB_ENV"
   echo "::warning::Dataverse source refresh failed. Keeping the checked-in Lines 4/5 data."
 fi
 
@@ -23,6 +24,7 @@ if METROSP_DOWNLOAD=true Rscript -e 'targets::tar_make(names = "metro_current_re
   echo "METRO source refresh succeeded."
 else
   metro_failed=true
+  echo "METROSP_METRO_FAILED=true" >> "$GITHUB_ENV"
   echo "::error::METRO source refresh failed. Stopping before change detection and publication."
 fi
 

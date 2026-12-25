@@ -14,12 +14,18 @@ on:
   schedule:
     - cron: "0 11 * * 1" # Mondays 11:00 UTC / 08:00 BRT
   workflow_dispatch:
+    inputs:
+      allow_removals:
+        description: "Open the refresh PR even though published rows are missing"
+        type: boolean
+        default: false
 
 name: data-refresh.yaml
 
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   refresh:
@@ -38,6 +44,8 @@ jobs:
       # the runner default.
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      # The merge then needs data-publish.yaml dispatched with the same input.
+      METROSP_ALLOW_REMOVALS: ${{ inputs.allow_removals || false }}
 
     steps:
       - uses: actions/checkout@v6
@@ -134,3 +142,11 @@ jobs:
             snapshot); only the intermediate CSVs move.
           add-paths: |
             data-raw/outputs/processed/
+
+      # A failed source can leave a green run, so problems go to one issue.
+      - name: Update the tracking issue
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: Rscript data-raw/ci/ci_status.R
