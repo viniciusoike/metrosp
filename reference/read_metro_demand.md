@@ -119,7 +119,7 @@ old <- options(metrosp.cache_dir = tempfile("metrosp-cache"))
 
 # The most recently published data, cached between calls.
 entrance <- read_metro_demand("line_entries_monthly")
-#> ℹ Downloading line_entries_monthly.rds (12.1 KB).
+#> ℹ Downloading line_entries_monthly.rds (12.2 KB).
 
 # A monthly vintage, so an analysis can name the batch it used.
 entrance_sep <- read_metro_demand(
