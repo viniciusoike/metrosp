@@ -48,13 +48,8 @@ Vintages published before this dataset was added do not contain it, and
 reading one is an error.
 }
 \examples{
+# The bundled snapshot, read without touching the network.
 head(read_metro_infrastructure(source = "bundled"))
-
-\donttest{
-old <- options(metrosp.cache_dir = tempfile("metrosp-cache"))
-infrastructure <- read_metro_infrastructure()
-options(old)
-}
 
 }
 \seealso{

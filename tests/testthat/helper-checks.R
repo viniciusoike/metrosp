@@ -189,10 +189,12 @@ check_station_names <- function(x, name) {
 # --- Freshness ---------------------------------------------------------------
 
 # Series that ended for good, so their last date is not a sign of trouble.
-# Line 5's transported counts stop at the August 2018 handover.
+# Line 5's transported counts stop at the August 2018 handover. METRO's dated
+# monthly infrastructure files stop at December 2020.
 .ended_lines <- list(
   line_transported_monthly = 5L,
-  station_transported_monthly = 5L
+  station_transported_monthly = 5L,
+  line_infrastructure_monthly = c(1L, 2L, 3L, 15L)
 )
 
 #' Flag lines whose coverage has fallen far behind the present.

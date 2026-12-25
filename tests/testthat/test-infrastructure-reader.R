@@ -130,6 +130,9 @@ test_that("new monthly portal links require inventory review", {
     paste(known, annual),
     inventory
   ))
+  relative <- resource("Infraestrutura - Janeiro/2020", "/opaque.csv")
+  portal <- data.frame(url = "https://transparencia.metrosp.com.br/opaque.csv")
+  expect_invisible(reader$check_infrastructure_links(relative, portal))
   expect_error(
     reader$check_infrastructure_links(paste(known, unknown), inventory),
     "inventory review"

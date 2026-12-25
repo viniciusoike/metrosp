@@ -74,23 +74,28 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     "metro_sp_passengers_entrance_lines_4_5.csv"
   )
   metro <- file.path(processed, "metro_sp_passengers_entrance_current.csv")
+  infrastructure <- file.path(processed, "metro_sp_infrastructure.csv")
 
   for (scenario in c(
     "both-ok",
     "dataverse-down",
     "metro-down",
     "both-down",
+    "infrastructure-down",
     "build-error",
     "dirty"
   )) {
     repo <- withr::local_tempdir()
     withr::local_dir(repo)
     dir.create(processed, recursive = TRUE)
-    for (path in c(dataverse, metro)) {
+    for (path in c(dataverse, metro, infrastructure)) {
       writeLines("last valid", path)
     }
     expect_identical(system2("git", c("init", "--quiet")), 0L)
-    expect_identical(system2("git", c("add", dataverse, metro)), 0L)
+    expect_identical(
+      system2("git", c("add", dataverse, metro, infrastructure)),
+      0L
+    )
     expect_identical(
       system2(
         "git",
@@ -118,7 +123,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       c(
         "#!/usr/bin/env bash",
         "set -eu",
-        'echo "$METROSP_DATAVERSE/$METROSP_DOWNLOAD/$METROSP_FREEZE" >> calls',
+        'echo "$METROSP_DATAVERSE/$METROSP_DOWNLOAD/$METROSP_INFRASTRUCTURE/$METROSP_FREEZE" >> calls',
         'if [[ "$METROSP_DATAVERSE" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"dataverse_refresh\")' ]]",
         sprintf("  echo candidate > %s", dataverse),
@@ -127,6 +132,10 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         "  [[ $2 == 'targets::tar_make(names = \"metro_current_refresh\")' ]]",
         sprintf("  echo candidate > %s", metro),
         '  [[ "$SCENARIO" != metro-down && "$SCENARIO" != both-down ]]',
+        'elif [[ "$METROSP_INFRASTRUCTURE" == true ]]; then',
+        "  [[ $2 == 'targets::tar_make(names = \"infrastructure_refresh\")' ]]",
+        sprintf("  echo candidate > %s", infrastructure),
+        '  [[ "$SCENARIO" != infrastructure-down ]]',
         'else',
         "  [[ $2 == 'targets::tar_make()' ]]",
         '  [[ "$SCENARIO" != build-error ]]',
@@ -160,18 +169,22 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       expect_identical(readLines(dataverse), "uncommitted edits")
       next
     }
-    expected_calls <- c("true/false/false", "false/true/false")
+    expected_calls <- c("true/false/false/false", "false/true/false/false")
     if (!scenario %in% c("metro-down", "both-down")) {
-      expected_calls <- c(expected_calls, "false/false/false")
+      expected_calls <- c(
+        expected_calls,
+        "false/false/true/false",
+        "false/false/false/false"
+      )
     }
     expect_identical(readLines("calls"), expected_calls)
     expect_identical(
       is.null(attr(output, "status")),
-      scenario %in% c("both-ok", "dataverse-down")
+      scenario %in% c("both-ok", "dataverse-down", "infrastructure-down")
     )
     expect_identical(
       file.exists("build"),
-      scenario %in% c("both-ok", "dataverse-down")
+      scenario %in% c("both-ok", "dataverse-down", "infrastructure-down")
     )
     expect_identical(
       readLines(dataverse),
@@ -194,6 +207,9 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       )
       expect_identical(readLines(metro), "last valid")
     }
+    if (scenario == "infrastructure-down") {
+      expect_identical(readLines(infrastructure), "last valid")
+    }
     if (scenario == "build-error") {
       expect_match(paste(output, collapse = "\n"), "Offline build failed")
     }
@@ -205,6 +221,10 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     expect_identical(
       "METROSP_METRO_FAILED=true" %in% flags,
       scenario %in% c("metro-down", "both-down")
+    )
+    expect_identical(
+      "METROSP_INFRASTRUCTURE_FAILED=true" %in% flags,
+      scenario == "infrastructure-down"
     )
     expect_identical(
       any(grepl("^METROSP_PARTIAL_REFRESH=", flags)),

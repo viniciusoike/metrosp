@@ -8,7 +8,7 @@ if [[ -n "$processed_status" ]]; then
 fi
 
 export METROSP_DATAVERSE=false METROSP_DOWNLOAD=false
-export METROSP_HISTORICAL=false METROSP_FREEZE=false
+export METROSP_HISTORICAL=false METROSP_FREEZE=false METROSP_INFRASTRUCTURE=false
 
 dataverse_failed=false
 if METROSP_DATAVERSE=true Rscript -e 'targets::tar_make(names = "dataverse_refresh")'; then
@@ -35,6 +35,14 @@ fi
 if [[ "$metro_failed" == true ]]; then
   git restore --source=HEAD --worktree -- 'data-raw/outputs/processed/*_current.csv'
   exit 1
+fi
+
+if METROSP_INFRASTRUCTURE=true Rscript -e 'targets::tar_make(names = "infrastructure_refresh")'; then
+  echo "Infrastructure source refresh succeeded."
+else
+  echo "METROSP_INFRASTRUCTURE_FAILED=true" >> "$GITHUB_ENV"
+  echo "::warning::Infrastructure source refresh failed. Keeping the checked-in infrastructure data."
+  git restore --source=HEAD --worktree -- data-raw/outputs/processed/metro_sp_infrastructure.csv
 fi
 
 if ! Rscript -e 'targets::tar_make()'; then

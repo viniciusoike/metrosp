@@ -45,7 +45,9 @@ source's \emph{Rede} total counts it once. The line counts therefore need
 not sum to the network total. \code{extension_km} is the source's
 \emph{Extensão atual das linhas (Km)}. From June through November 2018,
 the source explicitly includes 5.5 km of Line 15 in assisted operation;
-this is not a strictly commercial-operation series.
+this is not a strictly commercial-operation series. The station count leaves
+that stretch out until December 2018, so do not divide one metric by the
+other in those months.
 
 The source's \emph{Rede} totals are excluded. Early files include Line 5,
 which is outside this dataset's four-line scope; Line 4 and CPTM appear

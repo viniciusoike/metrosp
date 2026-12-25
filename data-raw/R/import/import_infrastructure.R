@@ -15,6 +15,13 @@
   dezembro = 12L
 )
 
+.infrastructure_page <- paste0(
+  "https://transparencia.metrosp.com.br/dataset/",
+  "infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es"
+)
+
+# Stop when the portal lists a monthly file the inventory does not have.
+# `html` is anything read_html() accepts: an httr response or literal markup.
 # shortcut: watch the dataset listing; expand to site search if monthly resources move to separate pages.
 check_infrastructure_links <- function(html, inventory) {
   resources <- rvest::read_html(html) |>
@@ -22,7 +29,8 @@ check_infrastructure_links <- function(html, inventory) {
   headings <- rvest::html_element(resources, "a.heading")
   titles <- rvest::html_attr(headings, "title")
   urls <- rvest::html_element(resources, "a.data-link") |>
-    rvest::html_attr("href")
+    rvest::html_attr("href") |>
+    xml2::url_absolute(.infrastructure_page)
   month_names <- paste(names(.infrastructure_months), collapse = "|")
   infrastructure <- grepl("^Infraestrutura", titles, ignore.case = TRUE)
   monthly <- infrastructure &
@@ -192,21 +200,11 @@ refresh_infrastructure <- function(
   }
   dir.create(raw_dir, recursive = TRUE, showWarnings = FALSE)
   if (download) {
-    page <- tempfile(fileext = ".html")
-    on.exit(unlink(page), add = TRUE)
-    with_retry(
-      utils::download.file(
-        "https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es",
-        page,
-        mode = "wb",
-        quiet = TRUE
-      ),
+    response <- with_retry(
+      httr::stop_for_status(httr::GET(.infrastructure_page)),
       what = "infrastructure resource page"
     )
-    check_infrastructure_links(
-      paste(readLines(page, warn = FALSE), collapse = "\n"),
-      inventory
-    )
+    check_infrastructure_links(response, inventory)
   }
   urls <- unique(included$url)
   for (url in urls) {
