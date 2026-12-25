@@ -38,13 +38,15 @@ All four datasets count individual passengers. `line_transported_monthly` covers
 
 `line_service_monthly` describes the supply side: the minimum interval between trains and the commercial speed of each METRO-operated line, from 2021. `read_metro_service()` reads its published version.
 
+`line_infrastructure_monthly` records reported station counts and line lengths for METRO-operated Lines 1, 2, 3, and 15. `read_metro_infrastructure()` reads its published version.
+
 Four further datasets support analysis. `rail_lines` and `rail_stations` carry
 route and station geometries; `calendar_spo` and `metro_colors` are lookup
 tables.
 
 ## Data vintage
 
-The bundled demand datasets are a fixed snapshot through July 2026; bundled service data reaches August 2026. The snapshot moves when the column schema changes or a release deliberately carries new data, not on routine monthly refreshes.
+The bundled demand datasets are a fixed snapshot through July 2026; bundled service data reaches August 2026. Infrastructure contains 38 observed months from October 2017 through December 2020, with March 2018 absent. No values are carried into missing months. The snapshot moves when the column schema changes or a release deliberately carries new data, not on routine monthly refreshes.
 
 `read_metro_demand()` reads the most recently published data instead, from the rolling `data-latest` GitHub release the pipeline writes on every run.
 
@@ -74,6 +76,7 @@ Three producers stand behind these datasets.
 | `station_transported_monthly` | station $\times$ month | METRO + Dataverse | Lines 1, 2, 3, 4, 5 (to Jul 2018), and 15 |
 | `station_entries_daily` | station $\times$ day | METRO + Dataverse | All |
 | `line_service_monthly` | line $\times$ month $\times$ metric | METRO | Lines 1, 2, 3, and 15 |
+| `line_infrastructure_monthly` | line $\times$ observed month $\times$ metric | METRO | Lines 1, 2, 3, and 15 |
 | `rail_lines` | line (spatial) | GeoSampa | All |
 | `rail_stations` | station (spatial) | GeoSampa | All |
 : Producer and granularity by dataset
@@ -205,6 +208,29 @@ Monthly train service by METRO-operated line, from METRO's [*oferta* tables](htt
 | `headway` | Minimum interval between trains (seconds) | Intervalo mínimo entre trens (segundos) |
 | `speed` | Commercial speed (km/h) | Velocidade comercial (km/h) |
 : Service metrics
+
+# Infrastructure dataset
+
+## `line_infrastructure_monthly`
+
+This table contains 38 monthly observations published in METRO's [line and station infrastructure resources](https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es), from October 2017 through December 2020. March 2018 is absent because the resource labelled as infrastructure actually contains demand data. From 2021 METRO publishes one file per year. The 2021 file is dated December 2021 and the later ones state only a year; none is included. Missing months are not interpolated or carried forward.
+
+| Column | Type | Description |
+|------------------------|------------------------|------------------------|
+| `date` | Date | First day of the published observation month |
+| `year` | integer | Calendar year |
+| `line_number` | integer | METRO-operated line: 1, 2, 3, or 15 |
+| `line_name` | character | Line color in English |
+| `line_name_pt` | character | Line color in Portuguese |
+| `metric` | character | `stations` or `extension_km` |
+| `metric_name` | character | `Stations` or `Current Line Extension (km)` |
+| `metric_name_pt` | character | `Estações` or `Extensão Atual das Linhas (km)` |
+| `value` | numeric | Reported station count or current line length in kilometres |
+: `line_infrastructure_monthly` columns
+
+`stations` corresponds to the source's *Estações¹*. It does not measure service: Line 15 keeps its 10 stations in March--May 2020, when the line was closed. A transfer station is counted on every line it serves, but only once in the source's *Rede* total. Summing line station counts therefore overstates the distinct network station count. `extension_km` corresponds to *Extensão atual das linhas (Km)*. The June–November 2018 source explicitly includes 5.5 km of Line 15 in assisted operation, so this is not strictly a commercial-operation series. `stations` leaves that stretch out until December 2018, so do not divide one metric by the other in those months. *Rede* totals are not included. Early source files also include Line 5, while Line 4 and CPTM appear only in separate integration counts; this dataset retains the four METRO-operated lines. [Spatial stations](#spatial-datasets) have a different coverage.
+
+Source: Companhia do Metropolitano de São Paulo (METRO SP). This dataset is transformed for secondary use under the portal's [rules of use](https://transparencia.metrosp.com.br/regras-de-utiliza%C3%A7%C3%A3o): “O Metrô-SP não garante a autenticidade, qualidade, integridade e atualidade dos dados após terem sido disponibilizados para uso secundário”.
 
 # Spatial datasets
 

@@ -189,10 +189,12 @@ check_station_names <- function(x, name) {
 # --- Freshness ---------------------------------------------------------------
 
 # Series that ended for good, so their last date is not a sign of trouble.
-# Line 5's transported counts stop at the August 2018 handover.
+# Line 5's transported counts stop at the August 2018 handover. METRO's dated
+# monthly infrastructure files stop at December 2020.
 .ended_lines <- list(
   line_transported_monthly = 5L,
-  station_transported_monthly = 5L
+  station_transported_monthly = 5L,
+  line_infrastructure_monthly = c(1L, 2L, 3L, 15L)
 )
 
 #' Flag lines whose coverage has fallen far behind the present.
@@ -572,6 +574,100 @@ check_line_service_monthly <- function(df, name = "line_service_monthly") {
   )
 }
 
+check_line_infrastructure_monthly <- function(
+  df,
+  name = "line_infrastructure_monthly"
+) {
+  required <- c(
+    "date",
+    "year",
+    "line_number",
+    "line_name",
+    "line_name_pt",
+    "metric",
+    "metric_name",
+    "metric_name_pt",
+    "value"
+  )
+  problems <- c(
+    check_columns(df, required, name),
+    check_types(
+      df,
+      list(
+        date = function(x) inherits(x, "Date"),
+        year = is.integer,
+        line_number = is.integer,
+        metric = is.character,
+        value = is.double
+      ),
+      name
+    ),
+    check_no_na(
+      df,
+      c(
+        "date",
+        "year",
+        "line_number",
+        "line_name",
+        "line_name_pt",
+        "metric",
+        "metric_name",
+        "metric_name_pt"
+      ),
+      name
+    ),
+    check_values(df, "line_number", c(1L, 2L, 3L, 15L), name),
+    check_values(df, "metric", c("stations", "extension_km"), name),
+    check_non_negative(df, "value", name),
+    check_no_duplicates(df, c("date", "line_number", "metric"), name),
+    check_rows(df, 1L, name)
+  )
+
+  if (all(c("date", "year") %in% names(df)) && inherits(df$date, "Date")) {
+    if (any(format(df$date, "%d") != "01", na.rm = TRUE)) {
+      problems <- c(
+        problems,
+        sprintf("%s: dates must index calendar months", name)
+      )
+    }
+    if (any(df$year != as.integer(format(df$date, "%Y")), na.rm = TRUE)) {
+      problems <- c(problems, sprintf("%s: year does not match date", name))
+    }
+  }
+  if (all(c("metric", "value") %in% names(df))) {
+    stations <- df$value[df$metric == "stations"]
+    if (any(stations != floor(stations), na.rm = TRUE)) {
+      problems <- c(problems, sprintf("%s: station count must be whole", name))
+    }
+  }
+  if (all(c("date", "line_number", "metric") %in% names(df))) {
+    observed <- split(df, df$date)
+    expected <- expand.grid(
+      line_number = c(1L, 2L, 3L, 15L),
+      metric = c("stations", "extension_km"),
+      stringsAsFactors = FALSE
+    )
+    complete <- vapply(
+      observed,
+      function(month) {
+        nrow(month) == 8L &&
+          all(
+            paste(expected$line_number, expected$metric) %in%
+              paste(month$line_number, month$metric)
+          )
+      },
+      logical(1)
+    )
+    if (any(!complete)) {
+      problems <- c(
+        problems,
+        sprintf("%s: incomplete line/metric roster", name)
+      )
+    }
+  }
+  return(problems)
+}
+
 check_line_5_operator <- function(df, name) {
   needed <- c("type", "line_number", "company_name")
   if (!all(needed %in% names(df))) {
@@ -605,6 +701,7 @@ check_all_datasets <- function(datasets) {
     station_transported_monthly = check_station_transported_monthly,
     station_entries_daily = check_station_entries_daily,
     line_service_monthly = check_line_service_monthly,
+    line_infrastructure_monthly = check_line_infrastructure_monthly,
     rail_lines = check_rail_lines,
     rail_stations = check_rail_stations
   )

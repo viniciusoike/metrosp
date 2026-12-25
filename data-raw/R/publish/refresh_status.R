@@ -13,12 +13,14 @@ STATUS_ISSUE_TITLE <- "Weekly data refresh needs attention"
 #' List what is wrong with the refresh, one string per problem.
 #'
 #' @param stale Output of check_freshness() for the published datasets.
-#' @param dataverse_failed,metro_failed Whether each source refresh failed.
+#' @param dataverse_failed,metro_failed,infrastructure_failed Whether each
+#'   source refresh failed.
 #' @param job_failed Whether any earlier step of the job failed.
 refresh_problems <- function(
   stale,
   dataverse_failed = FALSE,
   metro_failed = FALSE,
+  infrastructure_failed = FALSE,
   job_failed = FALSE
 ) {
   return(c(
@@ -27,6 +29,9 @@ refresh_problems <- function(
     },
     if (dataverse_failed) {
       "The Insper Dataverse files could not be downloaded or read, so Lines 4/5 keep the last committed data."
+    },
+    if (infrastructure_failed) {
+      "The METRO infrastructure files could not be read, or the portal lists a new one to add to infrastructure_sources.csv. The dataset keeps the last committed data."
     },
     if (job_failed && !metro_failed) {
       "The refresh stopped after the download. The run log has the failing step."
