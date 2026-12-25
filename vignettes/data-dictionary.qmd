@@ -245,7 +245,7 @@ Transfer stations such as Sé, Paraíso, and Ana Rosa appear once per line they 
 
 ## `calendar_spo`
 
-Daily calendar for the city of São Paulo, 2012--2030, flagging national, state, and municipal holidays. Join on `date` to build business-day aggregates from `station_entries_daily`.
+Daily calendar for the city of São Paulo, 2012--2030, flagging national, state, and municipal holidays as well as recurring optional days. Join on `date` to build business-day aggregates from `station_entries_daily`.
 
 | Column | Type | Description |
 |------------------------|------------------------|------------------------|
@@ -253,12 +253,12 @@ Daily calendar for the city of São Paulo, 2012--2030, flagging national, state,
 | `year` | integer | Calendar year |
 | `weekday` | integer | Day of week, 1 = Sunday through 7 = Saturday |
 | `is_weekend` | logical | `TRUE` for Saturdays and Sundays |
-| `is_holiday` | logical | `TRUE` when the date is a gazetted holiday |
-| `is_business_day` | logical | `TRUE` when the date is neither a weekend nor a holiday |
-| `holiday_name` | character | Holiday name in Portuguese, `NA` otherwise |
-| `holiday_scope` | character | `"national"`, `"state"`, or `"municipal"` |
-| `is_optional_holiday` | logical | `TRUE` for optional holidays, such as Carnaval Monday |
-| `is_long_weekend` | logical | `TRUE` when a holiday falls on a Monday, Tuesday, Thursday, or Friday |
+| `is_holiday` | logical | `TRUE` when the date is a gazetted holiday (`FALSE` for optional days) |
+| `is_business_day` | logical | `TRUE` when the date is neither a weekend, a gazetted holiday, nor an optional day (convention) |
+| `holiday_name` | character | Holiday or optional-day name in Portuguese, `NA` otherwise |
+| `holiday_scope` | character | `"national"`, `"state"`, or `"municipal"` for gazetted holidays, `NA` otherwise |
+| `is_optional_holiday` | logical | `TRUE` for optional work days (*pontos facultativos*), such as Carnaval Monday and Tuesday |
+| `is_long_weekend` | logical | `TRUE` when a gazetted holiday falls on a Monday, Tuesday, Thursday, or Friday |
 : `calendar_spo` columns
 
 ## `metro_colors`

@@ -8,6 +8,8 @@
 
 * Lines 4 and 5 monthly data now keep only months the Insper Dataverse feed covers day by day. The feed's latest month is often incomplete, and Line 5 misses days in August 2018 and May 2019; those months are dropped from `line_entries_monthly` rather than published as partial totals, and `station_transported_monthly` now withholds Line 4's latest month until the feed completes it. Line 5 in `line_transported_monthly` now ends in July 2018, because METRO's August 2018 figures cover only the days before the handover. The bundled snapshot keeps these months until the next refreeze (#56).
 
+* Corrected holiday and optional-day classifications in `calendar_spo` and refroze `calendar_spo` (#41). Carnaval Monday and Tuesday are now classified as optional days (`is_holiday = FALSE`, `holiday_scope = NA`, `is_optional_holiday = TRUE`) rather than national holidays, and Corpus Christi is classified as a gazetted municipal holiday (`holiday_scope = "municipal"`, `is_optional_holiday = FALSE`) across 2012–2030. Documented that `is_business_day` excludes optional days by convention (`!is_weekend & !is_holiday & !is_optional_holiday`). Demand and spatial snapshots are unchanged.
+
 # metrosp 2.0.0
 
 ## Breaking changes

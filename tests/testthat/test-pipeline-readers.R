@@ -590,6 +590,35 @@ test_that("the default calendar build matches the frozen snapshot", {
   )
 })
 
+test_that("calendar distinguishes Carnaval optional days from Corpus Christi", {
+  env <- local_calendar_env()
+  cal <- env$build_calendar_spo("2012-01-01", "2030-12-31")
+
+  carnaval <- cal[grepl("^Carnaval ", cal$holiday_name), , drop = FALSE]
+  expect_equal(nrow(carnaval), 19L * 2L)
+  expect_true(all(!carnaval$is_holiday))
+  expect_true(all(carnaval$is_optional_holiday))
+  expect_true(all(!carnaval$is_business_day))
+  expect_true(all(is.na(carnaval$holiday_scope)))
+  expect_true(all(!carnaval$is_long_weekend))
+
+  corpus <- cal[cal$holiday_name %in% "Corpus Christi", , drop = FALSE]
+  expect_equal(nrow(corpus), 19L)
+  expect_true(all(corpus$is_holiday))
+  expect_true(all(!corpus$is_optional_holiday))
+  expect_true(all(corpus$holiday_scope == "municipal"))
+  expect_true(all(!corpus$is_business_day))
+  expect_true(all(corpus$is_long_weekend))
+
+  consciencia <- cal[
+    cal$holiday_name %in% "Dia da Consciência Negra",
+    ,
+    drop = FALSE
+  ]
+  expect_true(all(consciencia$holiday_scope[consciencia$year < 2024L] == "municipal"))
+  expect_true(all(consciencia$holiday_scope[consciencia$year >= 2024L] == "national"))
+})
+
 # Service (oferta) -------------------------------------------------------------
 
 local_service_env <- function() {

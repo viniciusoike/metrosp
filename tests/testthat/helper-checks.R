@@ -596,6 +596,157 @@ check_rail_stations <- function(df, name = "rail_stations") {
   check_line_5_operator(df, name)
 }
 
+check_calendar_spo <- function(df, name = "calendar_spo") {
+  req <- c(
+    "date",
+    "year",
+    "weekday",
+    "is_weekend",
+    "is_holiday",
+    "is_business_day",
+    "holiday_name",
+    "holiday_scope",
+    "is_optional_holiday",
+    "is_long_weekend"
+  )
+  problems <- c(
+    check_columns(df, req, name),
+    check_types(
+      df,
+      list(
+        date = function(x) inherits(x, "Date"),
+        year = is.integer,
+        weekday = is.integer,
+        is_weekend = is.logical,
+        is_holiday = is.logical,
+        is_business_day = is.logical,
+        holiday_name = is.character,
+        holiday_scope = is.character,
+        is_optional_holiday = is.logical,
+        is_long_weekend = is.logical
+      ),
+      name
+    ),
+    check_no_na(
+      df,
+      c(
+        "date",
+        "year",
+        "weekday",
+        "is_weekend",
+        "is_holiday",
+        "is_business_day",
+        "is_optional_holiday",
+        "is_long_weekend"
+      ),
+      name
+    ),
+    check_no_duplicates(df, "date", name),
+    check_rows(df, 1L, name)
+  )
+
+  if (!all(req %in% names(df))) {
+    return(problems)
+  }
+
+  scoped <- df[!is.na(df$holiday_scope), , drop = FALSE]
+  problems <- c(
+    problems,
+    check_values(
+      scoped,
+      "holiday_scope",
+      c("national", "state", "municipal"),
+      name
+    )
+  )
+
+  if (any(df$is_holiday & df$is_optional_holiday, na.rm = TRUE)) {
+    problems <- c(
+      problems,
+      sprintf("%s: optional days must not be flagged as is_holiday", name)
+    )
+  }
+
+  if (any(df$is_holiday != !is.na(df$holiday_scope), na.rm = TRUE)) {
+    problems <- c(
+      problems,
+      sprintf("%s: holiday_scope must be present iff is_holiday is TRUE", name)
+    )
+  }
+
+  expected_bday <- !df$is_weekend & !df$is_holiday & !df$is_optional_holiday
+  if (!identical(df$is_business_day, expected_bday)) {
+    problems <- c(
+      problems,
+      sprintf(
+        "%s: is_business_day must equal !is_weekend & !is_holiday & !is_optional_holiday",
+        name
+      )
+    )
+  }
+
+  carnaval <- grepl("^Carnaval ", df$holiday_name)
+  if (
+    any(
+      !df$is_optional_holiday[carnaval] |
+        df$is_holiday[carnaval] |
+        df$is_business_day[carnaval] |
+        !is.na(df$holiday_scope[carnaval]),
+      na.rm = TRUE
+    )
+  ) {
+    problems <- c(
+      problems,
+      sprintf(
+        "%s: Carnaval rows must be optional non-holiday non-business days with NA scope",
+        name
+      )
+    )
+  }
+
+  corpus <- df$holiday_name %in% "Corpus Christi"
+  if (
+    any(
+      !df$is_holiday[corpus] |
+        df$is_optional_holiday[corpus] |
+        is.na(df$holiday_scope[corpus]) |
+        df$holiday_scope[corpus] != "municipal" |
+        df$is_business_day[corpus],
+      na.rm = TRUE
+    )
+  ) {
+    problems <- c(
+      problems,
+      sprintf(
+        "%s: Corpus Christi must be a non-optional municipal holiday",
+        name
+      )
+    )
+  }
+
+  consciencia <- df$holiday_name %in% "Dia da Consciência Negra"
+  expected_scope <- ifelse(df$year[consciencia] >= 2024L, "national", "municipal")
+  if (
+    any(
+      !df$is_holiday[consciencia] |
+        df$is_optional_holiday[consciencia] |
+        is.na(df$holiday_scope[consciencia]) |
+        df$holiday_scope[consciencia] != expected_scope,
+      na.rm = TRUE
+    )
+  ) {
+    problems <- c(
+      problems,
+      sprintf(
+        "%s: Dia da Consciência Negra must be municipal before 2024 and national from 2024",
+        name
+      )
+    )
+  }
+
+  problems
+}
+
 #' Run every dataset check over a named list of built datasets.
 #' Returns a named list of character vectors (empty ones included).
 check_all_datasets <- function(datasets) {
@@ -606,7 +757,8 @@ check_all_datasets <- function(datasets) {
     station_entries_daily = check_station_entries_daily,
     line_service_monthly = check_line_service_monthly,
     rail_lines = check_rail_lines,
-    rail_stations = check_rail_stations
+    rail_stations = check_rail_stations,
+    calendar_spo = check_calendar_spo
   )
 
   out <- list()
