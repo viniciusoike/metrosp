@@ -1,0 +1,204 @@
+test_that("METRO pairs titles with relative and absolute resource links", {
+  script <- test_path("..", "..", "data-raw", "R", "import", "download_metro.R")
+  skip_if_not(file.exists(script), "data-raw pipeline code not available")
+  skip_if_not_installed("rvest")
+
+  env <- new.env(parent = globalenv())
+  suppressWarnings(sys.source(script, env))
+  env$.min_expected_links[["demanda"]] <- 2L
+  url <- "https://transparencia.metrosp.com.br/dataset/demanda"
+  page <- rvest::read_html(paste0(
+    "<div id='data-and-resources'><div><div><ul>",
+    "<li><div><a title='Entrada'></a><span>",
+    "<a href='/sites/default/files/entradas.csv'>Baixar</a></span></div></li>",
+    "<li><div><span><a href='/node/143/dataset/download'>Download All</a>",
+    "</span></div></li>",
+    "<li><div><a title='Transportados'></a><span>",
+    "<a href='https://transparencia.metrosp.com.br/transportados.csv'>Baixar</a>",
+    "</span></div></li></ul></div></div></div>"
+  ))
+
+  links <- env$metro_resource_links(page, url, "demanda")
+  expect_identical(links$title, c("Entrada", "Transportados"))
+  expect_identical(
+    links$url,
+    c(
+      "https://transparencia.metrosp.com.br/sites/default/files/entradas.csv",
+      "https://transparencia.metrosp.com.br/transportados.csv"
+    )
+  )
+
+  env$.min_expected_links[["demanda"]] <- 3L
+  expect_error(env$metro_resource_links(page, url, "demanda"), "Found only 2")
+})
+
+test_that("METRO rejects missing pairs and CSV URLs shared by different resources", {
+  script <- test_path("..", "..", "data-raw", "R", "import", "download_metro.R")
+  skip_if_not(file.exists(script), "data-raw pipeline code not available")
+  skip_if_not_installed("rvest")
+
+  env <- new.env(parent = globalenv())
+  suppressWarnings(sys.source(script, env))
+  env$.min_expected_links[["demanda"]] <- 2L
+  url <- "https://transparencia.metrosp.com.br/dataset/demanda"
+  markup <- paste0(
+    "<div id='data-and-resources'><div><div><ul>",
+    "<li><div><a title='Entrada'></a><span>",
+    "<a href='/sites/default/files/entradas.csv'>Baixar</a></span></div></li>",
+    "<li><div><a title='Transportados'></a><span>",
+    "<a href='https://transparencia.metrosp.com.br/sites/default/files/entradas.csv'>",
+    "Baixar</a></span></div></li></ul></div></div></div>"
+  )
+
+  expect_error(
+    env$metro_resource_links(rvest::read_html(markup), url, "demanda"),
+    "Entrada; Transportados"
+  )
+  broken <- rvest::read_html(sub(" title='Transportados'", "", markup))
+  expect_error(
+    env$metro_resource_links(broken, url, "demanda"),
+    "without a title"
+  )
+})
+
+test_that("refresh builds only after METRO succeeds and keeps the Dataverse baseline", {
+  ci_dir <- test_path("..", "..", "data-raw", "ci")
+  skip_if_not(dir.exists(ci_dir), "data-raw pipeline code not available")
+  skip_if(.Platform$OS.type == "windows", "Ubuntu workflow uses Bash")
+  skip_if(Sys.which("git") == "" || Sys.which("bash") == "")
+
+  script <- normalizePath(file.path(ci_dir, "ci_refresh.sh"), mustWork = TRUE)
+  processed <- "data-raw/outputs/processed"
+  dataverse <- file.path(
+    processed,
+    "metro_sp_passengers_entrance_lines_4_5.csv"
+  )
+  metro <- file.path(processed, "metro_sp_passengers_entrance_current.csv")
+
+  for (scenario in c(
+    "both-ok",
+    "dataverse-down",
+    "both-down",
+    "build-error",
+    "dirty"
+  )) {
+    repo <- withr::local_tempdir()
+    withr::local_dir(repo)
+    dir.create(processed, recursive = TRUE)
+    for (path in c(dataverse, metro)) {
+      writeLines("last valid", path)
+    }
+    expect_identical(system2("git", c("init", "--quiet")), 0L)
+    expect_identical(system2("git", c("add", dataverse, metro)), 0L)
+    expect_identical(
+      system2(
+        "git",
+        c(
+          "-c",
+          "user.name=Test",
+          "-c",
+          "user.email=test@example.org",
+          "-c",
+          "commit.gpgsign=false",
+          "commit",
+          "--quiet",
+          "-m",
+          "baseline"
+        )
+      ),
+      0L
+    )
+
+    if (scenario == "dirty") {
+      writeLines("uncommitted edits", dataverse)
+    }
+
+    writeLines(
+      c(
+        "#!/usr/bin/env bash",
+        "set -eu",
+        'echo "$METROSP_DATAVERSE/$METROSP_DOWNLOAD/$METROSP_FREEZE" >> calls',
+        'if [[ "$METROSP_DATAVERSE" == true ]]; then',
+        "  [[ $2 == 'targets::tar_make(names = \"dataverse_refresh\")' ]]",
+        sprintf("  echo candidate > %s", dataverse),
+        '  [[ "$SCENARIO" != dataverse-down && "$SCENARIO" != both-down ]]',
+        'elif [[ "$METROSP_DOWNLOAD" == true ]]; then',
+        "  [[ $2 == 'targets::tar_make(names = \"metro_current_refresh\")' ]]",
+        sprintf("  echo candidate > %s", metro),
+        '  [[ "$SCENARIO" != both-down ]]',
+        'else',
+        "  [[ $2 == 'targets::tar_make()' ]]",
+        '  [[ "$SCENARIO" != build-error ]]',
+        '  echo passed > build',
+        'fi'
+      ),
+      "Rscript"
+    )
+    Sys.chmod("Rscript", "0755")
+    writeLines(character(), "github-env")
+    output <- suppressWarnings(system2(
+      "bash",
+      shQuote(script),
+      stdout = TRUE,
+      stderr = TRUE,
+      env = c(
+        paste0("PATH=", shQuote(paste(repo, Sys.getenv("PATH"), sep = ":"))),
+        paste0("SCENARIO=", scenario),
+        "METROSP_FREEZE=true",
+        "GITHUB_ENV=github-env"
+      )
+    ))
+
+    if (scenario == "dirty") {
+      expect_identical(attr(output, "status"), 1L)
+      expect_match(
+        paste(output, collapse = "\n"),
+        "Processed inputs already contain edits"
+      )
+      expect_false(file.exists("calls"))
+      expect_identical(readLines(dataverse), "uncommitted edits")
+      next
+    }
+    expected_calls <- c("true/false/false", "false/true/false")
+    if (scenario != "both-down") {
+      expected_calls <- c(expected_calls, "false/false/false")
+    }
+    expect_identical(readLines("calls"), expected_calls)
+    expect_identical(
+      is.null(attr(output, "status")),
+      scenario %in% c("both-ok", "dataverse-down")
+    )
+    expect_identical(
+      file.exists("build"),
+      scenario %in% c("both-ok", "dataverse-down")
+    )
+    expect_identical(
+      readLines(dataverse),
+      if (scenario %in% c("dataverse-down", "both-down")) {
+        "last valid"
+      } else {
+        "candidate"
+      }
+    )
+    if (scenario %in% c("dataverse-down", "both-down")) {
+      expect_match(
+        paste(output, collapse = "\n"),
+        "Dataverse source refresh failed"
+      )
+    }
+    if (scenario == "both-down") {
+      expect_match(
+        paste(output, collapse = "\n"),
+        "METRO source refresh failed"
+      )
+      expect_identical(readLines(metro), "last valid")
+    }
+    if (scenario == "build-error") {
+      expect_match(paste(output, collapse = "\n"), "Offline build failed")
+    }
+    expect_identical(
+      length(readLines("github-env")),
+      as.integer(scenario == "dataverse-down")
+    )
+  }
+})

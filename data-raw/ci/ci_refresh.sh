@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+processed_status=$(git status --porcelain --untracked-files=all -- data-raw/outputs/processed/)
+if [[ -n "$processed_status" ]]; then
+  echo "::error::Processed inputs already contain edits. Use a clean checkout for the refresh."
+  exit 1
+fi
+
+export METROSP_DATAVERSE=false METROSP_DOWNLOAD=false
+export METROSP_HISTORICAL=false METROSP_FREEZE=false
+
+dataverse_failed=false
+if METROSP_DATAVERSE=true Rscript -e 'targets::tar_make(names = "dataverse_refresh")'; then
+  echo "Dataverse source refresh succeeded."
+else
+  dataverse_failed=true
+  echo "::warning::Dataverse source refresh failed. Keeping the checked-in Lines 4/5 data."
+fi
+
+metro_failed=false
+if METROSP_DOWNLOAD=true Rscript -e 'targets::tar_make(names = "metro_current_refresh")'; then
+  echo "METRO source refresh succeeded."
+else
+  metro_failed=true
+  echo "::error::METRO source refresh failed. Stopping before change detection and publication."
+fi
+
+# The workflow starts from a clean checkout. Discard any partial source writes.
+if [[ "$dataverse_failed" == true ]]; then
+  git restore --source=HEAD --worktree -- 'data-raw/outputs/processed/*_lines_4_5.csv'
+fi
+if [[ "$metro_failed" == true ]]; then
+  git restore --source=HEAD --worktree -- 'data-raw/outputs/processed/*_current.csv'
+  exit 1
+fi
+
+if ! Rscript -e 'targets::tar_make()'; then
+  echo "::error::Offline build failed. Stopping before change detection and publication."
+  exit 1
+fi
+
+if [[ "$dataverse_failed" == true ]]; then
+  echo 'METROSP_PARTIAL_REFRESH=The METRO source refresh succeeded. The Insper Dataverse refresh failed, so the Lines 4/5 source files come from the last checked-in batch.' >> "$GITHUB_ENV"
+fi
