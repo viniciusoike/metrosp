@@ -110,6 +110,27 @@ test_that("an approved removal is reported without blocking", {
   expect_match(result$report, "Line 5")
 })
 
+test_that("a dataset without a published version needs approval", {
+  env <- local_validator()
+  published <- monthly_batch("2026-01-01", "2026-06-01", 1L)
+  new <- list(
+    line_entries_monthly = published,
+    line_service_monthly = published
+  )
+  baseline <- list(line_entries_monthly = published)
+
+  blocked <- env$validate_refresh(new, baseline)
+  expect_false(blocked$ok)
+  expect_match(blocked$failures, "line_service_monthly: absent")
+
+  approved <- env$validate_refresh(new, baseline, allow_removals = TRUE)
+  expect_true(approved$ok)
+  expect_match(
+    paste(approved$warnings, collapse = "\n"),
+    "line_service_monthly: absent"
+  )
+})
+
 # Freshness --------------------------------------------------------------------
 
 test_that("freshness names the outdated lines of an otherwise current table", {
@@ -194,6 +215,11 @@ test_that("each METRO file has to state its own table and year", {
     expect_error(env$check_metro_file(path, variable, 2025), "2026")
   }
 
+  # The separator before the year is not a reason to refuse a file.
+  tight <- sub("DEMANDA - 2026", "DEMANDA-2026", metro_header(titles[[1]]))
+  write_latin1(tight, path)
+  expect_no_error(env$check_metro_file(path, "entrance", 2026))
+
   write_latin1(metro_header("Intervalo", topic = "OFERTA"), path)
   expect_no_error(env$check_metro_file(path, "service", 2026))
   expect_error(env$check_metro_file(path, "entrance", 2026), "table")
@@ -224,6 +250,22 @@ test_that("the entries file is rejected as the transported table", {
     nrow(env$import_psg_line_current(2026, "entrance")),
     60L
   )
+})
+
+test_that("every importer rejects a file that holds another table", {
+  env <- local_pipeline(c(
+    "build/dims.R",
+    "helpers.R",
+    "import/import_metro_current.R"
+  ))
+  skip_if_not_installed("stringi")
+  path <- withr::local_tempfile(fileext = ".csv")
+  write_latin1(metro_header("Entrada de Passageiros por Linha"), path)
+  env$get_path_csv <- function(...) path
+
+  expect_error(env$import_stn_avg_current(2026), "table")
+  expect_error(env$import_stn_daily_current(2026), "table")
+  expect_error(env$import_service_current(2026), "table")
 })
 
 # Daily station files ----------------------------------------------------------
@@ -281,6 +323,16 @@ test_that("a daily block with the wrong year or a repeated month fails", {
   expect_error(env$import_stn_daily_current(2026), "JAN")
 })
 
+test_that("a daily block without day rows yet is left out", {
+  env <- daily_env()
+  daily_file(env, daily_block("JAN"), "", daily_block("FEV", days = integer(0)))
+
+  out <- env$import_stn_daily_current(2026)
+
+  expect_identical(unique(format(out$date, "%m")), "01")
+  expect_identical(nrow(out), 28L)
+})
+
 test_that("a year that cannot be read stops the daily build", {
   env <- daily_env()
   env$import_stn_daily_current <- function(year) {
@@ -298,7 +350,10 @@ status_env <- function(open_issue = NULL, body = "") {
   env$run_gh <- function(args, ...) {
     action <- args[[2]]
     if (action == "list") {
-      return(as.character(open_issue))
+      # GitHub matches the bot only under this login; `--app` finds nothing.
+      by_bot <- any(grepl("github-actions[bot]", args, fixed = TRUE)) &&
+        "--author" %in% args
+      return(if (by_bot) as.character(open_issue) else character(0))
     }
     if (action == "view") {
       return(strsplit(body, "\n")[[1]])
@@ -360,6 +415,16 @@ test_that("problems open one issue and only news adds a comment", {
   )
   expect_setequal(names(env$calls), c("edit", "comment"))
   expect_match(env$calls$comment, "METRO failed", fixed = TRUE)
+})
+
+test_that("an issue edited on the web is compared by its problems", {
+  env <- status_env()
+  env$sync_status_issue("Dataverse failed", "https://run/1", repo = "o/r")
+  web_body <- gsub("\n", "\r\n", env$calls$create, fixed = TRUE)
+
+  env <- status_env(12, web_body)
+  env$sync_status_issue("Dataverse failed", "https://run/2", repo = "o/r")
+  expect_named(env$calls, "edit")
 })
 
 test_that("the issue closes once nothing is wrong", {

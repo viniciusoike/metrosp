@@ -155,8 +155,9 @@ add_baseline_station_ids <- function(baseline, dim_station, dim_station_alias) {
 #'   release it failed to load.
 #' @param magnitude_tol Relative deviation from a line's trailing 12-month
 #'   median above which a month is flagged.
-#' @param allow_removals Report published rows missing from the new build as
-#'   warnings instead of failures. For removals a person has approved.
+#' @param allow_removals Report published rows missing from the new build, and
+#'   datasets with no published version to compare with, as warnings instead of
+#'   failures. For changes a person has approved.
 #' @return A list with `ok` (logical), `failures`, `warnings`, and `report`
 #'   (markdown).
 validate_refresh <- function(
@@ -205,15 +206,17 @@ validate_refresh <- function(
     # A baseline that loaded but has nothing under this name means the two
     # contracts disagree -- a rename the adapter above does not cover. Skipping
     # it quietly is how a batch reports "validation passed" having compared
-    # nothing, so fail instead.
+    # nothing, so fail instead. A new dataset looks the same and needs approval.
     if (is.null(baseline[[nm]])) {
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: absent from the baseline; differential checks cannot run",
-          nm
-        )
+      problem <- sprintf(
+        "%s: absent from the baseline; differential checks cannot run",
+        nm
       )
+      if (allow_removals) {
+        warnings <- c(warnings, problem)
+      } else {
+        failures <- c(failures, problem)
+      }
       next
     }
     nw <- new[[nm]]

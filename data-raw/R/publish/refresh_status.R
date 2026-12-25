@@ -23,10 +23,10 @@ refresh_problems <- function(
 ) {
   return(c(
     if (metro_failed) {
-      "The METRO download failed, so no table was updated. The run log has the reason."
+      "The METRO files could not be downloaded or read, so no table was updated. The run log has the reason."
     },
     if (dataverse_failed) {
-      "The Insper Dataverse download failed, so Lines 4/5 keep the last committed data."
+      "The Insper Dataverse files could not be downloaded or read, so Lines 4/5 keep the last committed data."
     },
     if (job_failed && !metro_failed) {
       "The refresh stopped after the download. The run log has the failing step."
@@ -41,13 +41,14 @@ refresh_problems <- function(
 #' A comment does notify, so it is posted only when the problems change.
 sync_status_issue <- function(problems, run_url, repo = github_repo()) {
   repo_args <- c("--repo", shQuote(repo))
-  # Only the workflow's own issue, whatever else carries the same title.
+  # Only the workflow's own issue, whatever else carries the same title. The
+  # `--app` filter finds no issue the Actions bot opened; its login does.
   number <- run_gh(c(
     "issue",
     "list",
     repo_args,
-    "--app",
-    "github-actions",
+    "--author",
+    shQuote("github-actions[bot]"),
     "--state",
     "open",
     "--limit",
@@ -119,7 +120,9 @@ sync_status_issue <- function(problems, run_url, repo = github_repo()) {
     ".body"
   ))
   # Compare the listed problems, not the whole body: the run link always moves.
-  old_status <- paste(grep("^- ", old_body, value = TRUE), collapse = "\n")
+  # GitHub returns CRLF line ends once someone edits the issue on the web.
+  old_status <- grep("^- ", sub("\r$", "", old_body), value = TRUE) |>
+    paste(collapse = "\n")
   run_gh(c("issue", "edit", number, repo_args, body_args))
 
   if (!identical(trimws(old_status), status)) {

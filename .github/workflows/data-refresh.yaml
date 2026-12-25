@@ -14,6 +14,11 @@ on:
   schedule:
     - cron: "0 11 * * 1" # Mondays 11:00 UTC / 08:00 BRT
   workflow_dispatch:
+    inputs:
+      allow_removals:
+        description: "Open the refresh PR even though published rows are missing"
+        type: boolean
+        default: false
 
 name: data-refresh.yaml
 
@@ -39,6 +44,8 @@ jobs:
       # the runner default.
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
+      # The merge then needs data-publish.yaml dispatched with the same input.
+      METROSP_ALLOW_REMOVALS: ${{ inputs.allow_removals || false }}
 
     steps:
       - uses: actions/checkout@v6

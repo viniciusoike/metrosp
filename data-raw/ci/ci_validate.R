@@ -10,7 +10,8 @@
 # compares it against the fresh build, writes the markdown report that becomes
 # the PR body and the run summary, and exits non-zero if any blocking check
 # failed. METROSP_ALLOW_REMOVALS=true lets an approved removal of published rows
-# through; it is an input of data-publish.yaml.
+# or a new dataset through; it is an input of data-refresh.yaml and
+# data-publish.yaml.
 #
 # Structural + schema checks already ran inside the graph (values_ok and
 # schema_ok targets);

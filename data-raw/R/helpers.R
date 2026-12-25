@@ -209,7 +209,9 @@ check_metro_file <- function(path, variable, year) {
     stringi::stri_trans_general("Latin-ASCII") |>
     stringr::str_to_upper()
   titles <- stringr::str_squish(stringr::str_replace_all(header, "[^A-Z]", " "))
-  years <- stringr::str_match(header, "INFORMACOES SOBRE A .* (\\d{4})")[, 2]
+  years <- stringr::str_match(header, "INFORMACOES SOBRE A .*\\b(\\d{4})\\b")[,
+    2
+  ]
   years <- years[!is.na(years)]
 
   expected <- .csv_title[[variable]]

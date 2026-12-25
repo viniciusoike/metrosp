@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       allow_removals:
-        description: "Publish even though published rows are missing"
+        description: "Publish even though published rows are missing or a dataset is new"
         type: boolean
         default: false
 

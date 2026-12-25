@@ -181,6 +181,8 @@ import_stn_daily_current <- function(year = 2020) {
     )
     dat
   })
+  # A month may be laid out before its days are published.
+  parcels <- purrr::keep(parcels, \(dat) nrow(dat) > 0L)
 
   clean_stn_daily(parcels, year = year)
 }
