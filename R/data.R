@@ -403,14 +403,15 @@
 #'     \code{"extension_km"} (character).}
 #'   \item{metric_name}{Metric label in English (character).}
 #'   \item{metric_name_pt}{Metric label in Portuguese (character).}
-#'   \item{value}{Station count for \code{stations}, current line length in
-#'     kilometres for \code{extension_km} (numeric).}
+#'   \item{value}{Reported station count for \code{stations}, current line
+#'     length in kilometres for \code{extension_km} (numeric).}
 #' }
 #'
 #' @details
-#' \code{stations} is the source's \emph{Estações¹}: stations served by each
-#' line. A transfer station may count once on each line it serves, while the
-#' source's \emph{Rede} total counts it once. The line counts therefore need
+#' \code{stations} is the source's \emph{Estações¹}, the number of stations
+#' reported for each line. It does not measure service: Line 15 keeps its 10
+#' stations in March--May 2020, when the line was closed. A transfer station
+#' may count once on each line it serves, while the source's \emph{Rede} total counts it once. The line counts therefore need
 #' not sum to the network total. \code{extension_km} is the source's
 #' \emph{Extensão atual das linhas (Km)}. From June through November 2018,
 #' the source explicitly includes 5.5 km of Line 15 in assisted operation;
@@ -420,8 +421,9 @@
 #'
 #' The source's \emph{Rede} totals are excluded. Early files include Line 5,
 #' which is outside this dataset's four-line scope; Line 4 and CPTM appear
-#' only in separate integration counts. Annual resources
-#' without an exact observation month are excluded, as is an undated 2025 CSV.
+#' only in separate integration counts. From 2021 METRO publishes one file per
+#' year. The 2021 file is dated December 2021 and the later ones state only a
+#' year; none is included.
 #'
 #' @section Data vintage:
 #' This dataset is a fixed snapshot of the 38 observed months. Fresh builds

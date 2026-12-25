@@ -160,8 +160,8 @@ read_metro_service <- function(
 
 #' Read Metro SP infrastructure data
 #'
-#' Reads [line_infrastructure_monthly], the published counts of stations served
-#' and line lengths for METRO-operated Lines 1, 2, 3, and 15. Dates are observed
+#' Reads [line_infrastructure_monthly], the reported station counts and
+#' line lengths for METRO-operated Lines 1, 2, 3, and 15. Dates are observed
 #' monthly snapshots, with gaps; they do not imply continuous monthly coverage.
 #' The reader uses the same GitHub releases and cache as [read_metro_demand()].
 #'

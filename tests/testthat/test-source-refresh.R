@@ -82,6 +82,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     "metro-down",
     "both-down",
     "infrastructure-down",
+    "dataverse-infrastructure-down",
     "build-error",
     "dirty"
   )) {
@@ -127,7 +128,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         'if [[ "$METROSP_DATAVERSE" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"dataverse_refresh\")' ]]",
         sprintf("  echo candidate > %s", dataverse),
-        '  [[ "$SCENARIO" != dataverse-down && "$SCENARIO" != both-down ]]',
+        '  [[ "$SCENARIO" != dataverse-* && "$SCENARIO" != both-down ]]',
         'elif [[ "$METROSP_DOWNLOAD" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"metro_current_refresh\")' ]]",
         sprintf("  echo candidate > %s", metro),
@@ -135,7 +136,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         'elif [[ "$METROSP_INFRASTRUCTURE" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"infrastructure_refresh\")' ]]",
         sprintf("  echo candidate > %s", infrastructure),
-        '  [[ "$SCENARIO" != infrastructure-down ]]',
+        '  [[ "$SCENARIO" != *infrastructure-down ]]',
         'else',
         "  [[ $2 == 'targets::tar_make()' ]]",
         '  [[ "$SCENARIO" != build-error ]]',
@@ -180,21 +181,21 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     expect_identical(readLines("calls"), expected_calls)
     expect_identical(
       is.null(attr(output, "status")),
-      scenario %in% c("both-ok", "dataverse-down", "infrastructure-down")
+      !scenario %in% c("metro-down", "both-down", "build-error")
     )
     expect_identical(
       file.exists("build"),
-      scenario %in% c("both-ok", "dataverse-down", "infrastructure-down")
+      !scenario %in% c("metro-down", "both-down", "build-error")
     )
     expect_identical(
       readLines(dataverse),
-      if (scenario %in% c("dataverse-down", "both-down")) {
+      if (grepl("^dataverse|^both-down", scenario)) {
         "last valid"
       } else {
         "candidate"
       }
     )
-    if (scenario %in% c("dataverse-down", "both-down")) {
+    if (grepl("^dataverse|^both-down", scenario)) {
       expect_match(
         paste(output, collapse = "\n"),
         "Dataverse source refresh failed"
@@ -207,7 +208,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
       )
       expect_identical(readLines(metro), "last valid")
     }
-    if (scenario == "infrastructure-down") {
+    if (grepl("infrastructure-down", scenario)) {
       expect_identical(readLines(infrastructure), "last valid")
     }
     if (scenario == "build-error") {
@@ -216,7 +217,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     flags <- readLines("github-env")
     expect_identical(
       "METROSP_DATAVERSE_FAILED=true" %in% flags,
-      scenario %in% c("dataverse-down", "both-down")
+      grepl("^dataverse|^both-down", scenario)
     )
     expect_identical(
       "METROSP_METRO_FAILED=true" %in% flags,
@@ -224,12 +225,18 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     )
     expect_identical(
       "METROSP_INFRASTRUCTURE_FAILED=true" %in% flags,
-      scenario == "infrastructure-down"
+      grepl("infrastructure-down", scenario)
     )
-    expect_identical(
-      any(grepl("^METROSP_PARTIAL_REFRESH=", flags)),
-      scenario == "dataverse-down"
+    # The refresh PR names every source that kept its committed data.
+    partial <- grep("^METROSP_PARTIAL_REFRESH=", flags, value = TRUE)
+    kept <- c(
+      Dataverse = grepl("^dataverse", scenario),
+      infrastructure = grepl("infrastructure-down", scenario)
     )
+    expect_length(partial, as.integer(any(kept)))
+    for (source in names(kept)) {
+      expect_identical(any(grepl(source, partial)), kept[[source]])
+    }
   }
 })
 

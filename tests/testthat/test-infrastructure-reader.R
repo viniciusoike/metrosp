@@ -49,6 +49,25 @@ test_that("infrastructure reader rejects mismatched date, labels and bad numbers
     8L
   )
 
+  # Blank lines and a preamble move the title without changing the table.
+  writeLines(c("", "METR\u00d4 DE S\u00c3O PAULO;;;;;", source_lines), changed)
+  expect_equal(
+    reader$read_infrastructure(changed, as.Date("2020-12-01")),
+    reader$read_infrastructure(path, as.Date("2020-12-01"))
+  )
+
+  writeLines(character(), changed)
+  expect_error(
+    reader$read_infrastructure(changed, as.Date("2020-12-01")),
+    "no dated system title"
+  )
+
+  writeLines(sub("DEZEMBRO", "DEZEMBR", source_lines, fixed = TRUE), changed)
+  expect_error(
+    reader$read_infrastructure(changed, as.Date("2020-12-01")),
+    "unknown month"
+  )
+
   writeLines(
     sub("Linha 15-Prata", "Linha 99-Prata", source_lines, fixed = TRUE),
     changed
@@ -137,6 +156,14 @@ test_that("new monthly portal links require inventory review", {
     reader$check_infrastructure_links(paste(known, unknown), inventory),
     "inventory review"
   )
+  abbreviated <- resource("Infraestrutura - Fev/2020", "/new.csv")
+  with_query <- resource("Infraestrutura - Fevereiro/2020", "/new.csv?dl=1")
+  for (new in c(abbreviated, with_query)) {
+    expect_error(
+      reader$check_infrastructure_links(paste(known, new), inventory),
+      "inventory review"
+    )
+  }
   expect_error(
     reader$check_infrastructure_links(paste(known, new_archive), inventory),
     "inventory review"

@@ -38,8 +38,8 @@ A data frame. See \link{line_infrastructure_monthly} for the columns,
 which are identical across sources.
 }
 \description{
-Reads \link{line_infrastructure_monthly}, the published counts of stations served
-and line lengths for METRO-operated Lines 1, 2, 3, and 15. Dates are observed
+Reads \link{line_infrastructure_monthly}, the reported station counts and
+line lengths for METRO-operated Lines 1, 2, 3, and 15. Dates are observed
 monthly snapshots, with gaps; they do not imply continuous monthly coverage.
 The reader uses the same GitHub releases and cache as \code{\link[=read_metro_demand]{read_metro_demand()}}.
 }

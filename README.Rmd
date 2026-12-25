@@ -68,7 +68,7 @@ Four datasets carry the demand data: `line_entries_monthly`, `line_transported_m
 | `station_transported_monthly`       | Average weekday passengers transported by station     | Monthly   | No      |
 | `station_entries_daily`          | Daily passenger entries by station                    | Daily     | No      |
 | `line_service_monthly`   | Minimum interval between trains and commercial speed by line | Monthly | No |
-| `line_infrastructure_monthly` | Stations served and current length by METRO-operated line | Observed months | No |
+| `line_infrastructure_monthly` | Station count and length by METRO-operated line | Observed months | No |
 | `calendar_spo`           | São Paulo holiday and business-day calendar           | Daily     | No      |
 | `metro_colors`           | Named vector of official metro line colors            | —         | No      |
 | `rail_lines`                  | Metro and train line routes (current + planned)       | —         | Yes     |

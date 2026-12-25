@@ -23,8 +23,8 @@ beyond the current `demanda`/`oferta` feed are worth considering.
 - **Status:** BUILT for 2.2.0 as `line_infrastructure_monthly` (#4), with
   station counts and line length for Lines 1, 2, 3, and 15.
 - **Coverage:** 38 dated months, October 2017 to December 2020, without March
-  2018. The 2021-2025 CSVs and the 2026 PDF are annual and state no observation
-  month, so they are left out. See `data-raw/inputs/infrastructure_audit.md`.
+  2018. From 2021 the files are annual and left out. Only the 2021 one states a
+  month (December). See `data-raw/inputs/infrastructure_audit.md`.
 - **Not extracted:** transfer and integration stations, bus terminals, fleet
   cars, headway, maximum speed, and commercial speed. The same files hold them.
 - **Inauguration dates (#2):** published only as a PDF on the same page. They

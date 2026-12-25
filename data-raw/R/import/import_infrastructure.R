@@ -31,13 +31,18 @@ check_infrastructure_links <- function(html, inventory) {
   urls <- rvest::html_element(resources, "a.data-link") |>
     rvest::html_attr("href") |>
     xml2::url_absolute(.infrastructure_page)
-  month_names <- paste(names(.infrastructure_months), collapse = "|")
+  # The first three letters match both "Fevereiro" and "Fev".
+  month_names <- paste0(
+    "\\b(",
+    paste(substr(names(.infrastructure_months), 1, 3), collapse = "|"),
+    ")"
+  )
   infrastructure <- grepl("^Infraestrutura", titles, ignore.case = TRUE)
   monthly <- infrastructure &
     grepl(month_names, titles, ignore.case = TRUE) &
     grepl("20[0-9]{2}", titles)
-  csv <- grepl("\\.csv$", urls, ignore.case = TRUE)
-  archive <- infrastructure & grepl("\\.zip$", urls, ignore.case = TRUE)
+  csv <- grepl("\\.csv([?#]|$)", urls, ignore.case = TRUE)
+  archive <- infrastructure & grepl("\\.zip([?#]|$)", urls, ignore.case = TRUE)
   if (!any(monthly & csv)) {
     cli::cli_abort("Infrastructure resource page has no monthly CSV links.")
   }
@@ -62,21 +67,24 @@ read_infrastructure <- function(path, expected_date) {
     )
   }
 
-  title <- strsplit(lines[[1L]], ";", fixed = TRUE)[[1L]][[1L]]
-  match <- regmatches(
-    title,
-    regexec("Situação em\\s+([^/]+)/([0-9]{4})", title, ignore.case = TRUE)
-  )[[1L]]
-  if (
-    length(match) != 3L ||
-      !grepl("INFORMAÇÕES SOBRE O SISTEMA", title, fixed = TRUE)
-  ) {
+  lines <- lines[nzchar(trimws(lines))]
+
+  title_pattern <- paste0(
+    "INFORMAÇÕES SOBRE O SISTEMA.*",
+    "Situação em\\s+([^/;]+)/([0-9]{4})"
+  )
+  title <- grep(title_pattern, lines, ignore.case = TRUE, value = TRUE)
+  if (length(title) != 1L) {
     cli::cli_abort(
       "Infrastructure source has no dated system title: {.path {path}}."
     )
   }
-  month <- .infrastructure_months[[tolower(trimws(match[[2L]]))]]
-  if (is.null(month)) {
+  match <- regmatches(
+    title,
+    regexec(title_pattern, title, ignore.case = TRUE)
+  )[[1L]]
+  month <- unname(.infrastructure_months[tolower(trimws(match[[2L]]))])
+  if (is.na(month)) {
     cli::cli_abort(
       "Infrastructure source has an unknown month: {.path {path}}."
     )
@@ -201,7 +209,9 @@ refresh_infrastructure <- function(
   dir.create(raw_dir, recursive = TRUE, showWarnings = FALSE)
   if (download) {
     response <- with_retry(
-      httr::stop_for_status(httr::GET(.infrastructure_page)),
+      httr::stop_for_status(
+        httr::GET(.infrastructure_page, httr::timeout(60))
+      ),
       what = "infrastructure resource page"
     )
     check_infrastructure_links(response, inventory)
