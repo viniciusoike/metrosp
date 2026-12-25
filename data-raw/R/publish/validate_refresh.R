@@ -6,9 +6,8 @@
 #
 # Structural invariants live in tests/testthat/helper-checks.R and are shared
 # with the package test suite (see the note there). What is here is everything
-# that needs a *baseline* and therefore cannot live in tests/: shrinkage,
-# per-line coverage regressions, retroactive restatements, and magnitude
-# outliers.
+# that needs a *baseline* and therefore cannot live in tests/: published rows
+# that disappeared, retroactive restatements, and magnitude outliers.
 #
 # The retroactive-drift check is the important one. METRO revises
 # already-published years (the 2026-07-29 batch restated "Demanda - 2016"),
@@ -156,6 +155,8 @@ add_baseline_station_ids <- function(baseline, dim_station, dim_station_alias) {
 #'   release it failed to load.
 #' @param magnitude_tol Relative deviation from a line's trailing 12-month
 #'   median above which a month is flagged.
+#' @param allow_removals Report published rows missing from the new build as
+#'   warnings instead of failures. For removals a person has approved.
 #' @return A list with `ok` (logical), `failures`, `warnings`, and `report`
 #'   (markdown).
 validate_refresh <- function(
@@ -163,7 +164,8 @@ validate_refresh <- function(
   baseline = NULL,
   dim_station = NULL,
   dim_station_alias = NULL,
-  magnitude_tol = 0.4
+  magnitude_tol = 0.4,
+  allow_removals = FALSE
 ) {
   source(checks_helper(), local = TRUE)
 
@@ -241,47 +243,13 @@ validate_refresh <- function(
       }
     }
 
-    # --- Shrinkage (hard fail) ----------------------------------------------
-    if (nrow(nw) < nrow(bl)) {
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: row count shrank %d -> %d (%+d)",
-          nm,
-          nrow(bl),
-          nrow(nw),
-          nrow(nw) - nrow(bl)
-        )
-      )
-    }
-
-    # --- Per-line coverage regression (hard fail) ---------------------------
-    cov_new <- line_coverage(nw)
-    cov_old <- line_coverage(bl)
-    for (ln in intersect(names(cov_old), names(cov_new))) {
-      if (cov_new[[ln]] < cov_old[[ln]]) {
-        failures <- c(
-          failures,
-          sprintf(
-            "%s: line %s lost coverage (%s -> %s)",
-            nm,
-            ln,
-            format(cov_old[[ln]]),
-            format(cov_new[[ln]])
-          )
-        )
-      }
-    }
-    lost_lines <- setdiff(names(cov_old), names(cov_new))
-    if (length(lost_lines) > 0) {
-      failures <- c(
-        failures,
-        sprintf(
-          "%s: line(s) %s disappeared entirely",
-          nm,
-          paste(lost_lines, collapse = ", ")
-        )
-      )
+    # --- Published rows that disappeared (hard fail) -------------------------
+    # Row totals and latest dates are not enough: new rows can hide lost ones.
+    lost <- missing_rows(nw, bl, nm, .drift_keys[[nm]], .drift_values[[nm]])
+    if (allow_removals) {
+      warnings <- c(warnings, lost)
+    } else {
+      failures <- c(failures, lost)
     }
 
     # --- Retroactive drift (report only) ------------------------------------
@@ -306,6 +274,39 @@ validate_refresh <- function(
   }
 
   validation_result(failures, warnings, notes, drift)
+}
+
+# Describe published values the new build no longer carries, by line. A value
+# that turned missing counts as lost.
+missing_rows <- function(new, baseline, name, keys, value) {
+  lost <- dplyr::anti_join(
+    baseline[!is.na(baseline[[value]]), ],
+    new[!is.na(new[[value]]), ],
+    by = keys
+  )
+  if (nrow(lost) == 0) {
+    return(character(0))
+  }
+
+  by_line <- vapply(
+    split(lost, lost$line_number),
+    \(x) {
+      sprintf(
+        "Line %s (%d, %s to %s)",
+        x$line_number[1],
+        nrow(x),
+        min(x$date),
+        max(x$date)
+      )
+    },
+    character(1)
+  )
+  sprintf(
+    "%s: %d published row(s) missing: %s",
+    name,
+    nrow(lost),
+    paste(by_line, collapse = ", ")
+  )
 }
 
 # Inner-join new against baseline on keys and count value disagreements over the

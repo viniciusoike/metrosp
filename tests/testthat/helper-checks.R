@@ -188,35 +188,40 @@ check_station_names <- function(x, name) {
 
 # --- Freshness ---------------------------------------------------------------
 
-#' Flag a dataset whose coverage has fallen far behind the present.
+# Series that ended for good, so their last date is not a sign of trouble.
+# Line 5's transported counts stop at the August 2018 handover.
+.ended_lines <- list(
+  line_transported_monthly = 5L,
+  station_transported_monthly = 5L
+)
+
+#' Flag lines whose coverage has fallen far behind the present.
 #'
-#' Catches a pipeline that silently stopped ingesting -- the failure mode where
+#' Catches a source that silently stopped arriving -- the failure mode where
 #' every structural check still passes because the stale data is perfectly
-#' well-formed. Lenient by default: METRO publishes irregularly, with observed
-#' gaps of up to two months, so this is meant to catch "months behind", not
-#' "this month is late".
+#' well-formed. Checked per line because the sources fail separately: METRO
+#' keeps a table current while Lines 4/5 stand still. Lenient by default: METRO
+#' publishes irregularly, with observed gaps of up to two months, so this is
+#' meant to catch "months behind", not "this month is late".
 check_freshness <- function(
   df,
   name,
   max_months_behind = 4,
   today = Sys.Date()
 ) {
-  if (!"date" %in% names(df) || nrow(df) == 0) {
-    return(character(0))
-  }
-  months_behind <- as.numeric(
-    difftime(today, max(df$date, na.rm = TRUE), units = "days")
-  ) /
-    30.44
-  if (months_behind <= max_months_behind) {
+  latest <- line_coverage(df)
+  latest <- latest[!names(latest) %in% .ended_lines[[name]]]
+  outdated <- latest[as.numeric(today - latest) / 30.44 > max_months_behind]
+  if (length(outdated) == 0) {
     return(character(0))
   }
   sprintf(
-    "%s: latest date %s is %.1f months behind %s",
+    "%s: outdated: %s",
     name,
-    format(max(df$date, na.rm = TRUE)),
-    months_behind,
-    format(today)
+    paste(
+      sprintf("Line %s (ends %s)", names(outdated), format(outdated)),
+      collapse = ", "
+    )
   )
 }
 

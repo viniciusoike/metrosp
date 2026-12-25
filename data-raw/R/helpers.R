@@ -189,6 +189,47 @@ n_days_in_month <- function(year, month) {
   as.integer(next_first - as.Date(paste(year, month, 1L, sep = "-")))
 }
 
+# --- File identity -------------------------------------------------------------
+
+# Table name each annual portal file states above its data, without accents,
+# footnote markers or punctuation.
+.csv_title <- c(
+  "stations_daily" = "ENTRADA DE PASSAGEIROS POR ESTACAO DIARIA",
+  "stations" = "DEMANDA DE PASSAGEIROS POR ESTACAO MEDIA DIAS UTEIS",
+  "transport" = "PASSAGEIROS TRANSPORTADOS POR LINHA",
+  "entrance" = "ENTRADA DE PASSAGEIROS POR LINHA",
+  "service" = "INFORMACOES SOBRE A OFERTA"
+)
+
+#' Check that a raw annual file holds the table and year its name promises.
+#' The portal has linked one table's file under another table's title, and the
+#' demand tables share one layout, so a swapped file parses without errors.
+check_metro_file <- function(path, variable, year) {
+  header <- readLines(path, n = 10L, encoding = "latin1") |>
+    stringi::stri_trans_general("Latin-ASCII") |>
+    stringr::str_to_upper()
+  titles <- stringr::str_squish(stringr::str_replace_all(header, "[^A-Z]", " "))
+  years <- stringr::str_match(header, "INFORMACOES SOBRE A .* (\\d{4})")[, 2]
+  years <- years[!is.na(years)]
+
+  expected <- .csv_title[[variable]]
+  if (!any(startsWith(titles, expected))) {
+    found <- utils::head(titles[nzchar(titles)], 3)
+    cli::cli_abort(c(
+      "File {.path {path}} does not hold the expected table.",
+      "i" = "Expected {.val {expected}}.",
+      "x" = "Its header reads {.val {found}}."
+    ))
+  }
+  if (!identical(years, as.character(year))) {
+    cli::cli_abort(c(
+      "File {.path {path}} should cover {year}.",
+      "x" = "Its header states {.val {years}}."
+    ))
+  }
+  return(invisible(path))
+}
+
 # --- Numeric conversion ------------------------------------------------------
 
 #' Convert Portuguese-formatted numbers to numeric ("1.234" = 1234).

@@ -1,13 +1,16 @@
 # ci_validate.R
 # -----------------------------------------------------------------------------
-# Validation step of the scheduled refresh workflow. Run after tar_make() has
+# Compare a rebuilt batch with the published one. Runs in the scheduled refresh,
+# on data pull requests and before every publication, after tar_make() has
 # rebuilt the datasets and staged data-raw/cache/.
 #
 #   Rscript data-raw/ci/ci_validate.R
 #
 # Downloads the previously published batch from the `data-latest` release,
 # compares it against the fresh build, writes the markdown report that becomes
-# the PR body, and exits non-zero if any blocking check failed.
+# the PR body and the run summary, and exits non-zero if any blocking check
+# failed. METROSP_ALLOW_REMOVALS=true lets an approved removal of published rows
+# through; it is an input of data-publish.yaml.
 #
 # Structural + schema checks already ran inside the graph (values_ok and
 # schema_ok targets);
@@ -53,7 +56,8 @@ result <- validate_refresh(
   datasets,
   baseline,
   dim_station = dim_station,
-  dim_station_alias = dim_station_alias
+  dim_station_alias = dim_station_alias,
+  allow_removals = Sys.getenv("METROSP_ALLOW_REMOVALS") == "true"
 )
 
 # A partial refresh (e.g. Dataverse unreachable) is recorded by the workflow so
@@ -72,6 +76,11 @@ if (nzchar(partial)) {
 writeLines(report, REPORT_PATH)
 cli::cli_alert_info("Report written to {.path {REPORT_PATH}}.")
 cat("\n", report, "\n", sep = "")
+
+summary_path <- Sys.getenv("GITHUB_STEP_SUMMARY")
+if (nzchar(summary_path)) {
+  write(report, summary_path, append = TRUE)
+}
 
 if (!result$ok) {
   cli::cli_abort("Validation failed; refusing to publish.")

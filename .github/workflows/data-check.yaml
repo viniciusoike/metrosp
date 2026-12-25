@@ -1,0 +1,40 @@
+# Check data changes on pull requests.
+#
+# R CMD check builds the package without data-raw/, so it skips the pipeline
+# tests and never sees the processed CSVs. This runs them, and puts the
+# comparison with the published batch in the run summary.
+#
+# PRs opened by data-refresh.yaml do not trigger it: GitHub starts no workflow
+# for events made with GITHUB_TOKEN. Those were validated before being opened.
+
+on:
+  pull_request:
+    paths:
+      - "data-raw/**"
+      - "tests/**"
+      - "_targets.yaml"
+      - ".github/actions/check-data/**"
+      - ".github/workflows/data-*.yaml"
+
+name: data-check.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Same runner as data-publish.yaml.
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: data-check-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/check-data

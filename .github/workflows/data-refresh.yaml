@@ -20,6 +20,7 @@ name: data-refresh.yaml
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   refresh:
@@ -134,3 +135,11 @@ jobs:
             snapshot); only the intermediate CSVs move.
           add-paths: |
             data-raw/outputs/processed/
+
+      # A failed source can leave a green run, so problems go to one issue.
+      - name: Update the tracking issue
+        if: ${{ !cancelled() }}
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: Rscript data-raw/ci/ci_status.R

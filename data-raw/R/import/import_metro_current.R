@@ -20,6 +20,7 @@ library(dplyr, warn.conflicts = FALSE)
 
 import_psg_line_current <- function(year, variable) {
   path <- get_path_csv(year, variable)
+  check_metro_file(path, variable, year)
   clean_psg_line(read_psg_line(path), year = year)
 }
 
@@ -50,6 +51,7 @@ import_stn_avg_current <- function(
     cli::cli_abort("No station-averages CSV found for {year}.")
   }
 
+  check_metro_file(path, "stations", year)
   clean_stn_avg(read_stn_avg(path), year = year)
 }
 
@@ -130,47 +132,55 @@ clean_stn_daily <- function(parcels, year) {
     dplyr::arrange(date, line_number, station_code)
 }
 
+#' Month number of each daily block, read from its title row
+#' ("ENTRADAS POR ESTAÇÃO - LINHA 1-AZUL - JAN/2024 (MIL);...").
+daily_block_months <- function(titles, year) {
+  stamps <- purrr::map(
+    stringr::str_extract_all(titles, "[A-Z]{3}/\\d{4}"),
+    unique
+  )
+  expected <- paste0(stringr::str_to_upper(dim_month$month_abb), "/", year)
+  months <- match(as.character(stamps), expected)
+
+  if (length(months) == 0L || anyNA(months) || anyDuplicated(months)) {
+    cli::cli_abort(c(
+      "The {year} daily file must hold one block per month of {year}.",
+      "x" = "Its blocks are titled {.val {as.character(stamps)}}."
+    ))
+  }
+  return(months)
+}
+
 import_stn_daily_current <- function(year = 2020) {
   path <- get_path_csv(year = year, variable = "stations_daily")
   if (length(path) == 0) {
     cli::cli_abort("No daily station CSV found for year {year}.")
   }
 
+  check_metro_file(path, "stations_daily", year)
+
   raw_lines <- readLines(path, encoding = "latin1")
   header_rows <- grep("^DIA;", raw_lines)
+  months <- daily_block_months(raw_lines[header_rows - 1L], year)
 
-  parcels <- list()
-
-  for (month in seq_along(header_rows)) {
-    if (month > nrow(dim_month)) {
-      break
-    }
-
-    dat <- tryCatch(
-      readr::read_delim(
-        path,
-        delim = ";",
-        skip = header_rows[month] - 1L,
-        n_max = n_days_in_month(year, month),
-        na = c("- ", "-", " - ", ""),
-        col_types = readr::cols(.default = readr::col_character()),
-        locale = readr::locale(encoding = "ISO-8859-1"),
-        show_col_types = FALSE,
-        name_repair = janitor::make_clean_names
-      ),
-      error = function(e) NULL
+  parcels <- purrr::map2(header_rows, months, \(row, month) {
+    dat <- readr::read_delim(
+      path,
+      delim = ";",
+      skip = row - 1L,
+      n_max = n_days_in_month(year, month),
+      na = c("- ", "-", " - ", ""),
+      col_types = readr::cols(.default = readr::col_character()),
+      locale = readr::locale(encoding = "ISO-8859-1"),
+      show_col_types = FALSE,
+      name_repair = janitor::make_clean_names
     )
-
-    if (is.null(dat) || nrow(dat) == 0) {
-      next
-    }
-
     attr(dat, "month_num") <- month
     attr(dat, "line_numbers") <- label_line_number(
-      split_line_labels(raw_lines[header_rows[month] - 1L])
+      split_line_labels(raw_lines[row - 1L])
     )
-    parcels[[length(parcels) + 1]] <- dat
-  }
+    dat
+  })
 
   clean_stn_daily(parcels, year = year)
 }
@@ -180,21 +190,8 @@ import_stn_daily_current <- function(year = 2020) {
 build_stn_daily_current <- function(
   years = get_available_years("stations_daily")
 ) {
-  safe_import <- purrr::safely(import_stn_daily_current)
-  results <- purrr::map(years, safe_import)
-
-  errors <- purrr::map(results, "error")
-  n_errors <- sum(!sapply(errors, is.null))
-
-  if (n_errors > 0) {
-    for (i in seq_along(errors)) {
-      if (!is.null(errors[[i]])) {
-        cli::cli_warn("Year {years[i]}: {errors[[i]]$message}")
-      }
-    }
-  }
-
-  dplyr::bind_rows(purrr::map(results, "result"))
+  purrr::map(years, import_stn_daily_current) |>
+    dplyr::bind_rows()
 }
 
 # --- Service (oferta) by line -------------------------------------------------
@@ -300,6 +297,7 @@ import_service_current <- function(year) {
   if (length(path) != 1L) {
     cli::cli_abort("Expected one service CSV for {year}, found {length(path)}.")
   }
+  check_metro_file(path, "service", year)
   clean_service(read_service(path), year = year)
 }
 
