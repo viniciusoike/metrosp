@@ -74,9 +74,12 @@ files; set `cache = FALSE` to keep a download only for the current
 session. Columns are identical across sources, so the definitions below
 hold for both.
 
-The four demand datasets and `line_service_monthly` are published
-separately. Read service data with
-[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md).
+The four demand datasets, `line_service_monthly`, and
+`line_infrastructure_monthly` are published separately. Read service
+data with
+[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md)
+and infrastructure observations with
+[`read_metro_infrastructure()`](https://viniciusoike.github.io/metrosp/reference/read_metro_infrastructure.md).
 The spatial and reference datasets do not change with new months, so
 read them from the package.
 
@@ -99,6 +102,7 @@ repository](https://github.com/viniciusoike/metrosp/tree/main/data-raw).
 | `station_transported_monthly` | station $`\times`$ month | METRO + Dataverse | 2012–2026 | Lines 1, 2, 3, 4, 5 (to Jul 2018), and 15 |
 | `station_entries_daily` | station $`\times`$ day | METRO + Dataverse | 2012–2026 | All |
 | `line_service_monthly` | line $`\times`$ month $`\times`$ metric | METRO | 2021–2026 | Lines 1, 2, 3, and 15 |
+| `line_infrastructure_monthly` | line $`\times`$ observed month $`\times`$ metric | METRO | Oct 2017–Dec 2020, excluding Mar 2018 | Lines 1, 2, 3, and 15 |
 | `rail_lines` | line (spatial) | GeoSampa | Last updated: 2026/04/10 | All |
 | `rail_stations` | station (spatial) | GeoSampa | Last updated: 2026/04/10 | All |
 
@@ -133,6 +137,16 @@ tables](https://transparencia.metrosp.com.br/dataset/oferta).
 `line_service_monthly` covers Lines 1, 2, 3, and 15 from 2021; the [Data
 Dictionary](https://viniciusoike.github.io/metrosp/articles/data-dictionary.html#line_service_monthly)
 defines its columns and units.
+
+METRO also publishes [line and station infrastructure
+snapshots](https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es).
+`line_infrastructure_monthly` keeps the 38 dated observations that could
+be verified from October 2017 through December 2020. March 2018 is
+absent because its resource contains demand data. The station metric
+counts a transfer station on each line it serves; June–November 2018
+lengths include 5.5 km of Line 15 in assisted operation. The [Data
+Dictionary](https://viniciusoike.github.io/metrosp/articles/data-dictionary.html#line_infrastructure_monthly)
+gives the full contract and source attribution.
 
 Both the PDF and `csv` files are poorly structured, which is part of why
 `metrosp` exists. The data is public but hard to use: the format,

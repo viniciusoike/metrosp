@@ -69,10 +69,14 @@ for the column definitions, which are identical across sources.
 
 ## Details
 
-Only the demand datasets and
+Only the demand datasets,
 [line_service_monthly](https://viniciusoike.github.io/metrosp/reference/line_service_monthly.md)
 (read with
-[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md))
+[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md)),
+and
+[line_infrastructure_monthly](https://viniciusoike.github.io/metrosp/reference/line_infrastructure_monthly.md)
+(read with
+[`read_metro_infrastructure()`](https://viniciusoike.github.io/metrosp/reference/read_metro_infrastructure.md))
 are published separately. The reference datasets
 ([rail_lines](https://viniciusoike.github.io/metrosp/reference/rail_lines.md),
 [rail_stations](https://viniciusoike.github.io/metrosp/reference/rail_stations.md),

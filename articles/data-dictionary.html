@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">metrosp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,10 +137,11 @@ table {
 <p>A <strong>passenger entry</strong> (<em>entrada de passageiros</em>) includes a turnstile entry; METRO also counts transfers arriving from other operators, while Lines 4 and 5 count turnstiles only. A <strong>transported passenger</strong> (<em>passageiro transportado</em>) boarded a train on that line, whether through a turnstile or by transferring from another line.</p>
 <p>All four datasets count individual passengers. <code>line_transported_monthly</code> covers Line 4 from 2012 and Line 5 only through July 2018; <code>station_transported_monthly</code> covers Line 5 only through July 2018.</p>
 <p><code>line_service_monthly</code> describes the supply side: the minimum interval between trains and the commercial speed of each METRO-operated line, from 2021. <code><a href="../reference/read_metro_service.html">read_metro_service()</a></code> reads its published version.</p>
+<p><code>line_infrastructure_monthly</code> records reported station counts and line lengths for METRO-operated Lines 1, 2, 3, and 15. <code><a href="../reference/read_metro_infrastructure.html">read_metro_infrastructure()</a></code> reads its published version.</p>
 <p>Four further datasets support analysis. <code>rail_lines</code> and <code>rail_stations</code> carry route and station geometries; <code>calendar_spo</code> and <code>metro_colors</code> are lookup tables.</p>
 <section class="level2"><h3 id="data-vintage">Data vintage<a class="anchor" aria-label="anchor" href="#data-vintage"></a>
 </h3>
-<p>The bundled demand datasets are a fixed snapshot through July 2026; bundled service data reaches August 2026. The snapshot moves when the column schema changes or a release deliberately carries new data, not on routine monthly refreshes.</p>
+<p>The bundled demand datasets are a fixed snapshot through July 2026; bundled service data reaches August 2026. Infrastructure contains 38 observed months from October 2017 through December 2020, with March 2018 absent. No values are carried into missing months. The snapshot moves when the column schema changes or a release deliberately carries new data, not on routine monthly refreshes.</p>
 <p><code><a href="../reference/read_metro_demand.html">read_metro_demand()</a></code> reads the most recently published data instead, from the rolling <code>data-latest</code> GitHub release the pipeline writes on every run.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/viniciusoike/metrosp" class="external-link">metrosp</a></span><span class="op">)</span></span>
@@ -203,12 +204,18 @@ table {
 <td>Lines 1, 2, 3, and 15</td>
 </tr>
 <tr class="even">
+<td><code>line_infrastructure_monthly</code></td>
+<td>line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> observed month <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> metric</td>
+<td>METRO</td>
+<td>Lines 1, 2, 3, and 15</td>
+</tr>
+<tr class="odd">
 <td><code>rail_lines</code></td>
 <td>line (spatial)</td>
 <td>GeoSampa</td>
 <td>All</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>rail_stations</code></td>
 <td>station (spatial)</td>
 <td>GeoSampa</td>
@@ -626,7 +633,82 @@ table {
 <td>Velocidade comercial (km/h)</td>
 </tr>
 </tbody>
-</table></section></section><section class="section level2"><h2 id="spatial-datasets">Spatial datasets<a class="anchor" aria-label="anchor" href="#spatial-datasets"></a>
+</table></section></section><section class="section level2"><h2 id="infrastructure-dataset">Infrastructure dataset<a class="anchor" aria-label="anchor" href="#infrastructure-dataset"></a>
+</h2>
+<section class="level2"><h3 id="line_infrastructure_monthly">
+<code>line_infrastructure_monthly</code><a class="anchor" aria-label="anchor" href="#line_infrastructure_monthly"></a>
+</h3>
+<p>This table contains 38 monthly observations published in METRO’s <a href="https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es" class="external-link">line and station infrastructure resources</a>, from October 2017 through December 2020. March 2018 is absent because the resource labelled as infrastructure actually contains demand data. From 2021 METRO publishes one file per year. The 2021 file is dated December 2021 and the later ones state only a year; none is included. Missing months are not interpolated or carried forward.</p>
+<table class="table caption-top">
+<caption>
+<code>line_infrastructure_monthly</code> columns</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>date</code></td>
+<td>Date</td>
+<td>First day of the published observation month</td>
+</tr>
+<tr class="even">
+<td><code>year</code></td>
+<td>integer</td>
+<td>Calendar year</td>
+</tr>
+<tr class="odd">
+<td><code>line_number</code></td>
+<td>integer</td>
+<td>METRO-operated line: 1, 2, 3, or 15</td>
+</tr>
+<tr class="even">
+<td><code>line_name</code></td>
+<td>character</td>
+<td>Line color in English</td>
+</tr>
+<tr class="odd">
+<td><code>line_name_pt</code></td>
+<td>character</td>
+<td>Line color in Portuguese</td>
+</tr>
+<tr class="even">
+<td><code>metric</code></td>
+<td>character</td>
+<td>
+<code>stations</code> or <code>extension_km</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>metric_name</code></td>
+<td>character</td>
+<td>
+<code>Stations</code> or <code>Current Line Extension (km)</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>metric_name_pt</code></td>
+<td>character</td>
+<td>
+<code>Estações</code> or <code>Extensão Atual das Linhas (km)</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>value</code></td>
+<td>numeric</td>
+<td>Reported station count or current line length in kilometres</td>
+</tr>
+</tbody>
+</table>
+<p><code>stations</code> corresponds to the source’s <em>Estações¹</em>. It does not measure service: Line 15 keeps its 10 stations in March–May 2020, when the line was closed. A transfer station is counted on every line it serves, but only once in the source’s <em>Rede</em> total. Summing line station counts therefore overstates the distinct network station count. <code>extension_km</code> corresponds to <em>Extensão atual das linhas (Km)</em>. The June–November 2018 source explicitly includes 5.5 km of Line 15 in assisted operation, so this is not strictly a commercial-operation series. <code>stations</code> leaves that stretch out until December 2018, so do not divide one metric by the other in those months. <em>Rede</em> totals are not included. Early source files also include Line 5, while Line 4 and CPTM appear only in separate integration counts; this dataset retains the four METRO-operated lines. <a href="#spatial-datasets">Spatial stations</a> have a different coverage.</p>
+<p>Source: Companhia do Metropolitano de São Paulo (METRO SP). This dataset is transformed for secondary use under the portal’s <a href="https://transparencia.metrosp.com.br/regras-de-utiliza%C3%A7%C3%A3o" class="external-link">rules of use</a>: “O Metrô-SP não garante a autenticidade, qualidade, integridade e atualidade dos dados após terem sido disponibilizados para uso secundário”.</p>
+</section></section><section class="section level2"><h2 id="spatial-datasets">Spatial datasets<a class="anchor" aria-label="anchor" href="#spatial-datasets"></a>
 </h2>
 <p><code>rail_lines</code> and <code>rail_stations</code> are <code>sf</code> objects in WGS 84 (EPSG:4326). Both cover METRO SP and CPTM commuter rail, operating and planned.</p>
 <section class="level2"><h3 id="rail_lines">

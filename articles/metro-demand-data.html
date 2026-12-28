@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">metrosp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -158,7 +158,7 @@ table {
 <span><span class="va">entrance_bundled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_metro_demand.html">read_metro_demand</a></span><span class="op">(</span><span class="st">"line_entries_monthly"</span>, source <span class="op">=</span> <span class="st">"bundled"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Downloads use the platform-specific user cache returned by <code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code>. <code><a href="../reference/metrosp_cache.html">metrosp_cache()</a></code> shows what is on disk and <code><a href="../reference/metrosp_cache_clear.html">metrosp_cache_clear()</a></code> removes package-managed vintage directories without deleting unrelated files; set <code>cache = FALSE</code> to keep a download only for the current session. Columns are identical across sources, so the definitions below hold for both.</p>
-<p>The four demand datasets and <code>line_service_monthly</code> are published separately. Read service data with <code><a href="../reference/read_metro_service.html">read_metro_service()</a></code>. The spatial and reference datasets do not change with new months, so read them from the package.</p>
+<p>The four demand datasets, <code>line_service_monthly</code>, and <code>line_infrastructure_monthly</code> are published separately. Read service data with <code><a href="../reference/read_metro_service.html">read_metro_service()</a></code> and infrastructure observations with <code><a href="../reference/read_metro_infrastructure.html">read_metro_infrastructure()</a></code>. The spatial and reference datasets do not change with new months, so read them from the package.</p>
 </section></section><section class="section level2"><h2 id="data-producers">Data producers<a class="anchor" aria-label="anchor" href="#data-producers"></a>
 </h2>
 <p>This package aggregates and harmonizes data from three different data producers: 1) the METRO transparency website; 2) Insper’s Dataverse; and 3) São Paulo’s public geodata repository, GeoSampa.</p>
@@ -215,13 +215,20 @@ table {
 <td>Lines 1, 2, 3, and 15</td>
 </tr>
 <tr class="even">
+<td><code>line_infrastructure_monthly</code></td>
+<td>line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> observed month <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> metric</td>
+<td>METRO</td>
+<td>Oct 2017–Dec 2020, excluding Mar 2018</td>
+<td>Lines 1, 2, 3, and 15</td>
+</tr>
+<tr class="odd">
 <td><code>rail_lines</code></td>
 <td>line (spatial)</td>
 <td>GeoSampa</td>
 <td>Last updated: 2026/04/10</td>
 <td>All</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>rail_stations</code></td>
 <td>station (spatial)</td>
 <td>GeoSampa</td>
@@ -236,6 +243,7 @@ table {
 <p>Before 2020, these monthly reports were published as monthly PDF and <code>csv</code> files. The <code>csv</code> files start in October 2017; the first nine months of 2017 exist only as PDFs and were transcribed by hand for this package (see <a href="#source-formats-2017">2017 source formats</a>). Each individual file contains a table (metric) from a specific year-month. There were three pieces of information available for each month: 1) the average number of transported passengers in each station, on business days (<code>station_transported_monthly</code>); 2) the number of passenger entries per line (<code>line_entries_monthly</code>); and 3) the number of transported passengers per line (<code>line_transported_monthly</code>).</p>
 <p>From 2020 onwards, the monthly reports started to be published in annual PDF and <code>csv</code> files that are updated monthly. Also, a new report was published that contained the daily number of entrances per station (<code>station_entries_daily</code>).</p>
 <p>METRO publishes minimum train interval and commercial speed separately in its <a href="https://transparencia.metrosp.com.br/dataset/oferta" class="external-link">service supply tables</a>. <code>line_service_monthly</code> covers Lines 1, 2, 3, and 15 from 2021; the <a href="https://viniciusoike.github.io/metrosp/articles/data-dictionary.html#line_service_monthly">Data Dictionary</a> defines its columns and units.</p>
+<p>METRO also publishes <a href="https://transparencia.metrosp.com.br/dataset/infraestrutura-dados-de-linhas-e-esta%C3%A7%C3%B5es" class="external-link">line and station infrastructure snapshots</a>. <code>line_infrastructure_monthly</code> keeps the 38 dated observations that could be verified from October 2017 through December 2020. March 2018 is absent because its resource contains demand data. The station metric counts a transfer station on each line it serves; June–November 2018 lengths include 5.5 km of Line 15 in assisted operation. The <a href="https://viniciusoike.github.io/metrosp/articles/data-dictionary.html#line_infrastructure_monthly">Data Dictionary</a> gives the full contract and source attribution.</p>
 <p>Both the PDF and <code>csv</code> files are poorly structured, which is part of why <code>metrosp</code> exists. The data is public but hard to use: the format, encoding, and layout of the <code>csv</code> files shift from release to release, so each year and report needs its own import strategy. That fragility has produced processing errors in the past. The pipeline now runs a set of checks on every build, but errors may still slip through — if you find one, please open an issue on the <a href="https://github.com/viniciusoike/metrosp/issues" class="external-link">GitHub repository</a>.</p>
 <p>Going back to the datasets, it’s important to note that each monthly passenger report breaks demand into five day-type metrics: total (monthly aggregate), average on business days, average on Saturdays, average on Sundays, and daily peak (maximum within the month). These are aggregated by METRO.</p>
 <p>Daily station-level data (one row per station per day) is available from 2020 onwards. It counts turnstile entries plus transfers arriving from other operators, such as CPTM, Line 4, and Line 5. It excludes transfers between METRO lines, such as Lines 1 and 2 at Paraíso.</p>

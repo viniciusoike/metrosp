@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">metrosp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,11 @@
       <small>Source: <a href="https://github.com/viniciusoike/metrosp/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.2.0" id="metrosp-220">metrosp 2.2.0<a class="anchor" aria-label="anchor" href="#metrosp-220"></a></h2>
+<ul><li><p>Added <code>line_infrastructure_monthly</code>, with 38 observed months of METRO-operated line station counts and lengths from October 2017 through December 2020. The source’s March 2018 resource contains demand data, so that observation is absent. Station counts include each transfer station on each line it serves; June–November 2018 lengths include 5.5 km of Line 15 in assisted operation.</p></li>
+<li><p>Added <code><a href="../reference/read_metro_infrastructure.html">read_metro_infrastructure()</a></code> for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.0" id="metrosp-210">metrosp 2.1.0<a class="anchor" aria-label="anchor" href="#metrosp-210"></a></h2><p class="text-muted">CRAN release: 2026-11-30</p>
 <ul><li><p>Changed the package title from “São Paulo Metro Passenger Demand Data” to “São Paulo Metro System Data” and rewrote the <code>DESCRIPTION</code> <code>Description</code> to cover both demand and service data. No data or behavior changed.</p></li>

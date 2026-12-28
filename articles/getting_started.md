@@ -9,12 +9,14 @@ the package ships the data in a “lazy” format. All data comes
 prepackaged and is called directly, with no download or import step.
 
 The bundled demand data is a fixed snapshot through July 2026; bundled
-service data reaches August 2026.
-[`read_metro_demand()`](https://viniciusoike.github.io/metrosp/reference/read_metro_demand.md)
+service data reaches August 2026. Infrastructure has 38 published
+observations from October 2017 through December 2020, with March 2018
+absent.
+[`read_metro_demand()`](https://viniciusoike.github.io/metrosp/reference/read_metro_demand.md),
+[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md),
 and
-[`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md)
-read newer data published separately on every pipeline run (see [Newer
-data](#newer-data)).
+[`read_metro_infrastructure()`](https://viniciusoike.github.io/metrosp/reference/read_metro_infrastructure.md)
+read published data separately (see [Newer data](#newer-data)).
 
 ``` r
 
@@ -74,7 +76,8 @@ rail_lines
 ```
 
 The package also provides monthly train service for METRO-operated lines
-(`line_service_monthly`), a named vector of line colors
+(`line_service_monthly`), observed station counts and line lengths
+(`line_infrastructure_monthly`), a named vector of line colors
 (`metro_colors`), and a São Paulo holiday and business-day calendar
 (`calendar_spo`).
 
@@ -95,6 +98,18 @@ glimpse(line_service_monthly)
 #> $ metric_name    <chr> "Minimum Interval Between Trains (seconds)", "Commercia…
 #> $ metric_name_pt <chr> "Intervalo Mínimo entre Trens (segundos)", "Velocidade …
 #> $ value          <dbl> 125, 33, 174, 32, 120, 38, 235, 33, 125, 33, 174, 32, 1…
+glimpse(line_infrastructure_monthly)
+#> Rows: 304
+#> Columns: 9
+#> $ date           <date> 2017-10-01, 2017-10-01, 2017-10-01, 2017-10-01, 2017-1…
+#> $ year           <int> 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2…
+#> $ line_number    <int> 1, 1, 2, 2, 3, 3, 15, 15, 1, 1, 2, 2, 3, 3, 15, 15, 1, …
+#> $ line_name      <chr> "Blue", "Blue", "Green", "Green", "Red", "Red", "Silver…
+#> $ line_name_pt   <chr> "Azul", "Azul", "Verde", "Verde", "Vermelha", "Vermelha…
+#> $ metric         <chr> "extension_km", "stations", "extension_km", "stations",…
+#> $ metric_name    <chr> "Current Line Extension (km)", "Stations", "Current Lin…
+#> $ metric_name_pt <chr> "Extensão Atual das Linhas (km)", "Estações", "Extensão…
+#> $ value          <dbl> 20.2, 23.0, 14.7, 14.0, 22.0, 18.0, 2.3, 2.0, 20.2, 23.…
 ```
 
 Using the datasets is straightforward, just call the dataset name.
@@ -115,18 +130,20 @@ glimpse(line_entries_monthly)
 #> $ value          <dbl> 122637.00, 24663.40, 99339.64, 48876.25, 2504294.00, 13…
 ```
 
-Demand, service, and calendar datasets are tibbles. The spatial datasets
-are `sf` objects, and `metro_colors` is a named vector.
+Demand, service, infrastructure, and calendar datasets are tibbles. The
+spatial datasets are `sf` objects, and `metro_colors` is a named vector.
 
 ### Newer data
 
 Routine refreshes leave the bundled snapshot unchanged. Every pipeline
-run publishes the four demand datasets and `line_service_monthly` to a
-GitHub release. Use
+run publishes the four demand datasets, `line_service_monthly`, and
+`line_infrastructure_monthly` to a GitHub release. Use
 [`read_metro_demand()`](https://viniciusoike.github.io/metrosp/reference/read_metro_demand.md)
-for demand and
+for demand,
 [`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md)
-for service.
+for service, and
+[`read_metro_infrastructure()`](https://viniciusoike.github.io/metrosp/reference/read_metro_infrastructure.md)
+for infrastructure.
 
 ``` r
 
@@ -138,6 +155,9 @@ entrance_sep <- read_metro_demand("line_entries_monthly", vintage = "2026-09")
 
 # Latest train service
 service <- read_metro_service()
+
+# Published infrastructure observations
+infrastructure <- read_metro_infrastructure()
 ```
 
 Downloads use the platform-specific user cache returned by

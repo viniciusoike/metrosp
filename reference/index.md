@@ -20,6 +20,13 @@ Train frequency and speed by line.
 - [`line_service_monthly`](https://viniciusoike.github.io/metrosp/reference/line_service_monthly.md)
   : Train Service by Metro SP Line
 
+## Infrastructure datasets
+
+Observed station counts and line lengths by METRO-operated line.
+
+- [`line_infrastructure_monthly`](https://viniciusoike.github.io/metrosp/reference/line_infrastructure_monthly.md)
+  : Metro SP Line Infrastructure Snapshots
+
 ## Spatial and reference datasets
 
 Geometries and lookup tables.
@@ -42,6 +49,8 @@ cache.
   : Read Metro SP demand data
 - [`read_metro_service()`](https://viniciusoike.github.io/metrosp/reference/read_metro_service.md)
   : Read Metro SP service data
+- [`read_metro_infrastructure()`](https://viniciusoike.github.io/metrosp/reference/read_metro_infrastructure.md)
+  : Read Metro SP infrastructure data
 - [`metrosp_cache()`](https://viniciusoike.github.io/metrosp/reference/metrosp_cache.md)
   [`print(`*`<metrosp_cache>`*`)`](https://viniciusoike.github.io/metrosp/reference/metrosp_cache.md)
   : Inspect cached Metro SP data

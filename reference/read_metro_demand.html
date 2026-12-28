@@ -13,7 +13,7 @@ rebuilt from the upstream sources on every pipeline run."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">metrosp</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,8 +109,9 @@ definitions, which are identical across sources.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Only the demand datasets and <a href="line_service_monthly.html">line_service_monthly</a> (read with
-<code><a href="read_metro_service.html">read_metro_service()</a></code>) are published separately. The reference datasets
+    <p>Only the demand datasets, <a href="line_service_monthly.html">line_service_monthly</a> (read with
+<code><a href="read_metro_service.html">read_metro_service()</a></code>), and <a href="line_infrastructure_monthly.html">line_infrastructure_monthly</a> (read with
+<code><a href="read_metro_infrastructure.html">read_metro_infrastructure()</a></code>) are published separately. The reference datasets
 (<a href="rail_lines.html">rail_lines</a>, <a href="rail_stations.html">rail_stations</a>, <a href="calendar_spo.html">calendar_spo</a>, and <a href="metro_colors.html">metro_colors</a>) do not
 change with new months, so read them directly.</p>
 <p>Each vintage's <code>manifest.json</code> is cached and checked again once it is older
