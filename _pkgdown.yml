@@ -27,6 +27,11 @@ reference:
   contents:
   - line_service_monthly
 
+- title: Infrastructure datasets
+  desc: Observed station counts and line lengths by METRO-operated line.
+  contents:
+  - line_infrastructure_monthly
+
 - title: Spatial and reference datasets
   desc: Geometries and lookup tables.
   contents:
@@ -40,6 +45,7 @@ reference:
   contents:
   - read_metro_demand
   - read_metro_service
+  - read_metro_infrastructure
   - metrosp_cache
   - metrosp_cache_clear
 

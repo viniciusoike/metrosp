@@ -8,7 +8,7 @@ if [[ -n "$processed_status" ]]; then
 fi
 
 export METROSP_DATAVERSE=false METROSP_DOWNLOAD=false
-export METROSP_HISTORICAL=false METROSP_FREEZE=false
+export METROSP_HISTORICAL=false METROSP_FREEZE=false METROSP_INFRASTRUCTURE=false
 
 dataverse_failed=false
 if METROSP_DATAVERSE=true Rscript -e 'targets::tar_make(names = "dataverse_refresh")'; then
@@ -37,11 +37,28 @@ if [[ "$metro_failed" == true ]]; then
   exit 1
 fi
 
+infrastructure_failed=false
+if METROSP_INFRASTRUCTURE=true Rscript -e 'targets::tar_make(names = "infrastructure_refresh")'; then
+  echo "Infrastructure source refresh succeeded."
+else
+  infrastructure_failed=true
+  echo "METROSP_INFRASTRUCTURE_FAILED=true" >> "$GITHUB_ENV"
+  echo "::warning::Infrastructure source refresh failed. Keeping the checked-in infrastructure data."
+  git restore --source=HEAD --worktree -- data-raw/outputs/processed/metro_sp_infrastructure.csv
+fi
+
 if ! Rscript -e 'targets::tar_make()'; then
   echo "::error::Offline build failed. Stopping before change detection and publication."
   exit 1
 fi
 
+partial="The METRO source refresh succeeded."
 if [[ "$dataverse_failed" == true ]]; then
-  echo 'METROSP_PARTIAL_REFRESH=The METRO source refresh succeeded. The Insper Dataverse refresh failed, so the Lines 4/5 source files come from the last checked-in batch.' >> "$GITHUB_ENV"
+  partial+=" The Insper Dataverse refresh failed, so the Lines 4/5 source files come from the last checked-in batch."
+fi
+if [[ "$infrastructure_failed" == true ]]; then
+  partial+=" The METRO infrastructure refresh failed, so that source file comes from the last checked-in batch."
+fi
+if [[ "$dataverse_failed" == true || "$infrastructure_failed" == true ]]; then
+  echo "METROSP_PARTIAL_REFRESH=$partial" >> "$GITHUB_ENV"
 fi

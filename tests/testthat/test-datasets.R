@@ -249,6 +249,17 @@ test_that("line_service_monthly satisfies its structural invariants", {
   )
 })
 
+test_that("line_infrastructure_monthly contains only audited observations", {
+  infrastructure <- metrosp::line_infrastructure_monthly
+  observed <- sort(unique(infrastructure$date))
+  expected <- seq(as.Date("2017-10-01"), as.Date("2020-12-01"), by = "month")
+  expected <- expected[expected != as.Date("2018-03-01")]
+
+  expect_equal(observed, expected)
+  expect_equal(nrow(infrastructure), 304L)
+  expect_equal(check_line_infrastructure_monthly(infrastructure), character(0))
+})
+
 test_that("service checks catch a unit change and a foreign line", {
   service <- metrosp::line_service_monthly
 

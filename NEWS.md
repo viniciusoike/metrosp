@@ -1,3 +1,9 @@
+# metrosp 2.2.0
+
+* Added `line_infrastructure_monthly`, with 38 observed months of METRO-operated line station counts and lengths from October 2017 through December 2020. The source's March 2018 resource contains demand data, so that observation is absent. Station counts include each transfer station on each line it serves; June–November 2018 lengths include 5.5 km of Line 15 in assisted operation.
+
+* Added `read_metro_infrastructure()` for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.
+
 # metrosp 2.1.0
 
 * Changed the package title from "São Paulo Metro Passenger Demand Data" to "São Paulo Metro System Data" and rewrote the `DESCRIPTION` `Description` to cover both demand and service data. No data or behavior changed.

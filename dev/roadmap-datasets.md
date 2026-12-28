@@ -9,7 +9,7 @@ The portal hosts 156 datasets. Most are contracts, governance PDFs, and
 COVID-era procurement docs with no transit-analytics value. Six candidates
 beyond the current `demanda`/`oferta` feed are worth considering.
 
-## Tier 1 — Build next
+## Tier 1 — Built
 
 ### Infraestrutura - Dados de linhas e estações
 
@@ -20,25 +20,15 @@ beyond the current `demanda`/`oferta` feed are worth considering.
 - **Why it fits:** Structured, monthly frequency, complements existing demand and
   service data. Adds supply-side infrastructure metrics (network length, station
   count over time).
-- **Status:** FEASIBLE. Inspected CSVs from 2019, 2020, 2021, 2022, 2024.
-- **Findings:**
-  - Schema is stable across all years: same 14 rows of characteristics, 5 columns
-    (Lines 1/2/3/15 + Rede).
-  - Rows include: stations, extension (km), transfer stations, integration with
-    Lines 4/5/CPTM, bus terminals, fleet cars, headway (s), max speed, commercial
-    speed.
-  - Files are latin1/cp1252 encoded (mojibake when read as UTF-8). Must specify
-    encoding.
-  - Brazilian decimal comma (e.g. `20,2`).
-  - Footnote markers (`*`, `-` for N/A, `-------------------------` in 2024 fleet row).
-  - One CSV per month, but only December snapshots are consistently named.
-    Other months exist with varying filename patterns.
-  - Latest available CSV is 2024; 2025-2026 are PDF-only.
-- **Challenges remaining:**
-  - Need to handle encoding + decimal comma + footnote markers.
-  - Must discover/parse all monthly filenames (inconsistent naming).
-  - 2025-2026 data is PDF-only — may need to skip or do one-time extraction.
-- **Recommendation:** Proceed. This is the most tractable candidate.
+- **Status:** BUILT for 2.2.0 as `line_infrastructure_monthly` (#4), with
+  station counts and line length for Lines 1, 2, 3, and 15.
+- **Coverage:** 38 dated months, October 2017 to December 2020, without March
+  2018. From 2021 the files are annual and left out. Only the 2021 one states a
+  month (December). See `data-raw/inputs/infrastructure_audit.md`.
+- **Not extracted:** transfer and integration stations, bus terminals, fleet
+  cars, headway, maximum speed, and commercial speed. The same files hold them.
+- **Inauguration dates (#2):** published only as a PDF on the same page. They
+  still need checking before they ship as a column of `rail_stations`.
 
 ## Tier 2 — Conditional (inspect PDFs first)
 

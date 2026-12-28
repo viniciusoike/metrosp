@@ -378,6 +378,10 @@ test_that("a source failure or an outdated line becomes a problem", {
     env$refresh_problems(character(0), dataverse_failed = TRUE),
     "Dataverse"
   )
+  expect_match(
+    env$refresh_problems(character(0), infrastructure_failed = TRUE),
+    "infrastructure"
+  )
   # A METRO failure fails the job, so it is reported once.
   expect_match(
     env$refresh_problems(character(0), metro_failed = TRUE, job_failed = TRUE),

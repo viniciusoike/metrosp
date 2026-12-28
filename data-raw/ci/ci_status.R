@@ -25,6 +25,7 @@ problems <- refresh_problems(
   stale,
   dataverse_failed = Sys.getenv("METROSP_DATAVERSE_FAILED") == "true",
   metro_failed = Sys.getenv("METROSP_METRO_FAILED") == "true",
+  infrastructure_failed = Sys.getenv("METROSP_INFRASTRUCTURE_FAILED") == "true",
   job_failed = Sys.getenv("JOB_STATUS") == "failure"
 )
 
