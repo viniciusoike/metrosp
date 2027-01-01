@@ -53,11 +53,16 @@
 #' therefore carry no value for that month; Line 4 comes from the Dataverse
 #' and is unaffected.
 #'
-#' Summing across lines does not give a clean network total. METRO line entries
-#' include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count
-#' turnstiles only, so a Line 4 → Line 1 journey counts twice. Do not sum
-#' `max`: individual lines may peak on different days. See the Metro Demand
-#' Data article for details:
+#' Entries on the METRO lines and on Line 5 include transfers arriving from
+#' other operators. Line 4 entries count turnstiles only. The Dataverse feed
+#' does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
+#' Klabin include passengers arriving from Lines 1 and 2.
+#'
+#' Summing across lines therefore does not give a clean network total. A
+#' journey between Line 5 and Line 1 or 2 counts twice in either direction. A
+#' journey from Line 4 to a METRO line also counts twice, but the reverse
+#' counts once. Do not sum `max`: individual lines may peak on different days.
+#' See the Metro Demand Data article for details:
 #' \url{https://viniciusoike.github.io/metrosp/articles/metro-demand-data.html}.
 #'
 #' Metrics:
@@ -133,9 +138,12 @@
 #' through a turnstile or by transferring from another line at an interchange
 #' station. METRO's term is \emph{passageiros transportados}: turnstile
 #' entries plus transfers between lines. Transported counts therefore run
-#' above entry counts for the same line and month. Do not sum this dataset
-#' to estimate unique network passengers: a journey using multiple lines is
-#' counted once on each line. See the Metro Demand Data article for details:
+#' above entry counts for the same line and month, except on Line 5, which
+#' had no open interchange with another metro line before September 2018.
+#'
+#' Do not sum this dataset to estimate unique network passengers: a journey
+#' using multiple lines is counted once on each line. See the Metro Demand
+#' Data article for details:
 #' \url{https://viniciusoike.github.io/metrosp/articles/metro-demand-data.html}.
 #'
 #' Line 4 (Amarela/ViaQuatro) comes from the Insper Dataverse, January
@@ -145,8 +153,9 @@
 #' handed over to ViaMobilidade in August 2018 and the portal stopped
 #' reporting its transported counts afterwards. METRO's August 2018 figures
 #' cover only the days before the handover, so that month is dropped. The
-#' Dataverse feed for Line 5 records turnstiles only, so no transported
-#' measure exists for it after the handover.
+#' Dataverse feed does not label Line 5 transfers, so this table has no Line 5
+#' rows after the handover. Line 5 entries in
+#' \code{\link{line_entries_monthly}} already include the transfers.
 #'
 #' METRO SP publishes these counts in thousands of passengers. They are
 #' multiplied by 1000 here, so \code{value} counts individual passengers like
@@ -233,9 +242,9 @@
 #'   \item Line 4 (Amarela/Yellow): January 2012–2026 (Insper Dataverse,
 #'     \code{Bloqueio} plus \code{Integracao}).
 #'   \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal).
-#'     From August 2018 the Dataverse feed records turnstiles only, so those
-#'     rows are dropped here; station data for that era lives in
-#'     \code{\link{station_entries_daily}}.
+#'     The Dataverse feed does not label Line 5 transfers, so rows from
+#'     August 2018 are dropped here. Station data for that era lives in
+#'     \code{\link{station_entries_daily}} and already includes the transfers.
 #'   \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 #'     operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 #'     January 2021 onward (Jardim Colonial added), January 2016–2026
@@ -292,8 +301,10 @@
 #' @details
 #' This is an entries measure — METRO's \emph{Entrada de Passageiros por
 #' Estação}: turnstile entries plus transfers arriving from other operators
-#' (CPTM, Line 4, Line 5), excluding transfers between METRO lines. Monthly
-#' station sums usually match the line's \code{total} in
+#' (CPTM, Line 4, Line 5), excluding transfers between METRO lines. Line 5
+#' entries likewise include transfers arriving from Lines 1 and 2 and from
+#' CPTM. Line 4 entries count turnstiles only. Monthly station sums usually
+#' match the line's \code{total} in
 #' \code{\link{line_entries_monthly}}; when they differ, the gap is a
 #' fraction of a percent.
 #'

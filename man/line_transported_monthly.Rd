@@ -45,9 +45,12 @@ A transported passenger is one who boarded a train on that line, whether
 through a turnstile or by transferring from another line at an interchange
 station. METRO's term is \emph{passageiros transportados}: turnstile
 entries plus transfers between lines. Transported counts therefore run
-above entry counts for the same line and month. Do not sum this dataset
-to estimate unique network passengers: a journey using multiple lines is
-counted once on each line. See the Metro Demand Data article for details:
+above entry counts for the same line and month, except on Line 5, which
+had no open interchange with another metro line before September 2018.
+
+Do not sum this dataset to estimate unique network passengers: a journey
+using multiple lines is counted once on each line. See the Metro Demand
+Data article for details:
 \url{https://viniciusoike.github.io/metrosp/articles/metro-demand-data.html}.
 
 Line 4 (Amarela/ViaQuatro) comes from the Insper Dataverse, January
@@ -57,8 +60,9 @@ from the METRO portal only for January 2016–July 2018: the line was
 handed over to ViaMobilidade in August 2018 and the portal stopped
 reporting its transported counts afterwards. METRO's August 2018 figures
 cover only the days before the handover, so that month is dropped. The
-Dataverse feed for Line 5 records turnstiles only, so no transported
-measure exists for it after the handover.
+Dataverse feed does not label Line 5 transfers, so this table has no Line 5
+rows after the handover. Line 5 entries in
+\code{\link{line_entries_monthly}} already include the transfers.
 
 METRO SP publishes these counts in thousands of passengers. They are
 multiplied by 1000 here, so \code{value} counts individual passengers like
