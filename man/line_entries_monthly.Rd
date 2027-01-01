@@ -72,6 +72,11 @@ that name repeats the transported figures. Lines 1, 2, 3, 5, and 15
 therefore carry no value for that month; Line 4 comes from the Dataverse
 and is unaffected.
 
+Line 15 did not operate from March to May 2020: METRO reports that the
+fleet was under inspection after a tire burst on one train. Those months
+have a \code{total} of zero. The averages and the daily peak are \code{NA}
+because there were no operating days.
+
 Entries on the METRO lines and on Line 5 include transfers arriving from
 other operators. Line 4 entries count turnstiles only. The Dataverse feed
 does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
@@ -116,9 +121,10 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}. It also lacks the Line 5 transported
-counts published after the handover: use \code{\link{read_metro_demand}} to
-read them.
+\code{line_transported_monthly}. It also lacks the Line 5 transported counts
+after the handover, and the Line 15 totals from March to May 2020 are
+\code{NA} in it instead of zero. Use \code{\link{read_metro_demand}} to read
+the published values.
 }
 
 \seealso{

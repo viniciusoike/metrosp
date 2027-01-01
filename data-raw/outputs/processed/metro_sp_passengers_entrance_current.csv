@@ -64,7 +64,7 @@ date,line_number,metric_abb,metric,value,year
 2020-03-01,3,msa,Average on Saturdays,418,2020
 2020-03-01,3,mdo,Average on Sundays,266,2020
 2020-03-01,3,max,Daily Peak,1234,2020
-2020-03-01,15,total,Total,NA,2020
+2020-03-01,15,total,Total,0,2020
 2020-03-01,15,mdu,Average on Business Days,NA,2020
 2020-03-01,15,msa,Average on Saturdays,NA,2020
 2020-03-01,15,mdo,Average on Sundays,NA,2020
@@ -89,7 +89,7 @@ date,line_number,metric_abb,metric,value,year
 2020-04-01,3,msa,Average on Saturdays,158,2020
 2020-04-01,3,mdo,Average on Sundays,98,2020
 2020-04-01,3,max,Daily Peak,312,2020
-2020-04-01,15,total,Total,NA,2020
+2020-04-01,15,total,Total,0,2020
 2020-04-01,15,mdu,Average on Business Days,NA,2020
 2020-04-01,15,msa,Average on Saturdays,NA,2020
 2020-04-01,15,mdo,Average on Sundays,NA,2020
@@ -114,7 +114,7 @@ date,line_number,metric_abb,metric,value,year
 2020-05-01,3,msa,Average on Saturdays,180,2020
 2020-05-01,3,mdo,Average on Sundays,106,2020
 2020-05-01,3,max,Daily Peak,333,2020
-2020-05-01,15,total,Total,NA,2020
+2020-05-01,15,total,Total,0,2020
 2020-05-01,15,mdu,Average on Business Days,NA,2020
 2020-05-01,15,msa,Average on Saturdays,NA,2020
 2020-05-01,15,mdo,Average on Sundays,NA,2020

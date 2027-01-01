@@ -69,7 +69,8 @@ the business days the feed reports.
 \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 January 2021 onward (Jardim Colonial added), January 2016–2026
-(METRO SP portal).
+(METRO SP portal). No rows from March to May 2020, when the line did
+not operate.
 }
 
 METRO published January–September 2017 only as PDFs, with no
@@ -99,9 +100,10 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}. It also lacks the Line 5 transported
-counts published after the handover: use \code{\link{read_metro_demand}} to
-read them.
+\code{line_transported_monthly}. It also lacks the Line 5 transported counts
+after the handover, and the Line 15 totals from March to May 2020 are
+\code{NA} in it instead of zero. Use \code{\link{read_metro_demand}} to read
+the published values.
 }
 
 \seealso{

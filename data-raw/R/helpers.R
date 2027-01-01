@@ -293,6 +293,32 @@ label_line_number <- function(labels) {
 # current era, L15 + REDE in 2016). Reading the block-label row makes the line
 # layout self-describing, so 2016 needs no special case.
 
+#' Month marker that a block's footnotes explain as "no operation" ("**").
+#' METRO reuses the same marks for other notes, so the marker is identified by
+#' its text. The pattern leaves out notes about part of a month ("aos domingos").
+#' Returns character(0) when the block has no such note.
+not_operated_mark <- function(footnotes) {
+  footnotes <- stringi::stri_trans_general(footnotes, "Latin-ASCII")
+  pattern <- "^\"?(\\*+) ?Nao houve operacao devido"
+  marks <- stringr::str_match(footnotes, pattern)[, 2]
+  marks[!is.na(marks)]
+}
+
+#' Write a zero total where the source says the line did not operate.
+#' The averages and the peak stay missing: there was no operating day to
+#' average. A dash without the mark stays missing too, and so does a marked
+#' month that has any published metric, since the line ran on some days.
+fill_not_operated <- function(dat, lines, mark) {
+  for (n in lines) {
+    month <- stringr::str_squish(dat[[paste0(n, "|month")]])
+    metrics <- paste(n, dim_metric$metric_abb, sep = "|")
+    marked <- stringr::str_extract(month, "\\*+$") %in% mark
+    unpublished <- rowSums(!is.na(sapply(dat[metrics], as_numeric_pt))) == 0
+    dat[[paste0(n, "|total")]][marked & unpublished] <- "0"
+  }
+  dat
+}
+
 #' Read a raw annual passenger-by-line CSV into one wide frame.
 #' Columns are named "<line_number>|<metric_abb>".
 read_psg_line <- function(path) {
@@ -300,14 +326,18 @@ read_psg_line <- function(path) {
 
   # Each block's first data row is January; the labels sit two rows above it,
   # separated by the "Mês;Total;MDU;..." metric header.
-  data_rows <- grep("^Jan\\*?;", raw_lines)
+  data_rows <- grep("^Jan\\**;", raw_lines)
 
   if (length(data_rows) == 0L) {
     cli::cli_abort("No month blocks found in {.path {path}}.")
   }
 
-  parcels <- purrr::map(data_rows, \(row) {
+  # A block's footnotes sit between its last month and the next block.
+  block_ends <- c(data_rows[-1] - 1L, length(raw_lines))
+
+  parcels <- purrr::map2(data_rows, block_ends, \(row, end) {
     lines <- label_line_number(split_line_labels(raw_lines[row - 2L]))
+    mark <- not_operated_mark(raw_lines[row:end])
 
     # Side-by-side blocks are separated by one empty padding column.
     per_line <- purrr::map(
@@ -329,6 +359,7 @@ read_psg_line <- function(path) {
       col_types = readr::cols(.default = readr::col_character()),
       show_col_types = FALSE
     ) |>
+      fill_not_operated(lines, mark) |>
       select(-matches("^pad_")) |>
       select(where(~ !all(is.na(.x))))
   })
@@ -339,7 +370,7 @@ read_psg_line <- function(path) {
 #' Reshape a wide annual passenger-by-line frame into the long import schema.
 clean_psg_line <- function(dat, year) {
   # Every block repeats the month column; keep the first and drop the rest.
-  months <- stringr::str_squish(stringr::str_remove(dat[[1]], "\\*"))
+  months <- stringr::str_squish(stringr::str_remove(dat[[1]], "\\*+"))
 
   dat |>
     select(-matches("\\|month$")) |>
