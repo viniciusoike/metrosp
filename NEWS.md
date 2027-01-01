@@ -4,6 +4,8 @@
 
 * Added `read_metro_infrastructure()` for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.
 
+* Line 15 now has a `total` of zero from March to May 2020 in the published `line_entries_monthly` and `line_transported_monthly`, instead of `NA`. METRO reports that the line did not operate in those months. The averages and the daily peak stay `NA`, and the bundled snapshot keeps `NA` in all metrics until the next refreeze (#76).
+
 # metrosp 2.1.0
 
 * Changed the package title from "São Paulo Metro Passenger Demand Data" to "São Paulo Metro System Data" and rewrote the `DESCRIPTION` `Description` to cover both demand and service data. No data or behavior changed.

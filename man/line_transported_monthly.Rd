@@ -60,6 +60,10 @@ cover only the days before the handover, so that month is dropped. The
 Dataverse feed for Line 5 records turnstiles only, so no transported
 measure exists for it after the handover.
 
+Line 15 did not operate from March to May 2020, while its fleet was under
+inspection. Those months have a \code{total} of zero, and the averages and
+the daily peak are \code{NA}. See \code{\link{line_entries_monthly}}.
+
 METRO SP publishes these counts in thousands of passengers. They are
 multiplied by 1000 here, so \code{value} counts individual passengers like
 every other demand dataset and carries METRO's rounding to the thousand.
@@ -100,7 +104,8 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}.
+\code{line_transported_monthly}. It also predates the zero totals of
+Line 15 from March to May 2020, which are \code{NA} in the snapshot.
 }
 
 \seealso{

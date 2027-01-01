@@ -81,7 +81,8 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}.
+\code{line_transported_monthly}. It also predates the zero totals of
+Line 15 from March to May 2020, which are \code{NA} in the snapshot.
 }
 
 \seealso{

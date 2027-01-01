@@ -27,6 +27,75 @@ test_that("monthly passenger readers preserve the published system total", {
   expect_setequal(result$line_number, c(1L, 99L))
 })
 
+# An annual line file with one block, in the layout METRO publishes. `months`
+# replaces January to March of Line 15; the other months are regular.
+read_annual_line_file <- function(months, footnote) {
+  pipeline_dir <- test_path("..", "..", "data-raw", "R")
+  skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")
+
+  env <- new.env(parent = globalenv())
+  suppressWarnings(sys.source(file.path(pipeline_dir, "build", "dims.R"), env))
+  suppressWarnings(sys.source(file.path(pipeline_dir, "helpers.R"), env))
+
+  line_3 <- paste0(env$dim_month$month_abb, "*;20.390;790;418;266;1.234;")
+  line_15 <- paste0(env$dim_month$month_abb, "*;405;16;7;4;23")
+  line_15[seq_along(months)] <- months
+  text <- c(
+    "LINHA 3-VERMELHA;;;;;;;LINHA 15-PRATA;;;;;",
+    "M\u00eas;Total;MDU;MSA;MDO;MAX;;M\u00eas;Total;MDU;MSA;MDO;MAX",
+    paste(line_3, line_15, sep = ";"),
+    "* Demanda reduzida devido \u00e0 pandemia;;;;;;;;;;;;",
+    paste0(footnote, ";;;;;;;;;;;;")
+  )
+  path <- withr::local_tempfile(fileext = ".csv")
+  writeLines(iconv(text, "UTF-8", "latin1"), path, useBytes = TRUE)
+
+  return(env$clean_psg_line(env$read_psg_line(path), year = 2020))
+}
+
+not_operated <- "** N\u00e3o houve opera\u00e7\u00e3o devido \u00e0 inspe\u00e7\u00e3o da frota"
+
+test_that("months METRO marks as not operated have a zero total", {
+  result <- read_annual_line_file(
+    c("Jan**;-;-;-;-;-", "Fev**;-;-;-;-;-", "Mar**; - ;-;-;-;-"),
+    not_operated
+  )
+  closed <- result[
+    result$line_number == 15 & result$date <= as.Date("2020-03-01"),
+  ]
+
+  expect_equal(closed$value[closed$metric_abb == "total"], c(0, 0, 0))
+  expect_all_true(is.na(closed$value[closed$metric_abb != "total"]))
+  expect_equal(sum(is.na(result$value)), 12)
+  expect_equal(sum(result$value == 0, na.rm = TRUE), 3)
+})
+
+test_that("a dash the source does not explain stays missing", {
+  unmarked <- read_annual_line_file(
+    c("Jan;-;-;-;-;-", "Fev*;-;-;-;-;-", "Mar**;-;-;-;-;-"),
+    not_operated
+  )
+  total <- unmarked$value[
+    unmarked$line_number == 15 & unmarked$metric_abb == "total"
+  ]
+  expect_equal(total[1:4], c(NA, NA, 0, 405))
+
+  # From 2025 on, METRO uses the same mark for a definition.
+  other_note <- read_annual_line_file(
+    "Jan**;-;-;-;-;-",
+    "** Corresponde \u00e0 soma das entradas"
+  )
+  expect_equal(sum(other_note$value == 0, na.rm = TRUE), 0)
+})
+
+test_that("a published count is kept in a month marked as not operated", {
+  result <- read_annual_line_file("Jan**;12;-;-;-;-", not_operated)
+  january <- result[
+    result$line_number == 15 & result$date == as.Date("2020-01-01"),
+  ]
+  expect_equal(january$value[january$metric_abb == "total"], 12)
+})
+
 test_that("unrecognized line labels fail visibly", {
   pipeline_dir <- test_path("..", "..", "data-raw", "R")
   skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")

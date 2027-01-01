@@ -293,6 +293,30 @@ label_line_number <- function(labels) {
 # current era, L15 + REDE in 2016). Reading the block-label row makes the line
 # layout self-describing, so 2016 needs no special case.
 
+#' Month marker that a block's footnotes explain as "no operation" ("**").
+#' METRO reuses the same marks for other notes, so the marker is identified by
+#' its text. Returns character(0) when the block has no such note.
+not_operated_mark <- function(footnotes) {
+  footnotes <- stringi::stri_trans_general(footnotes, "Latin-ASCII")
+  marks <- stringr::str_match(footnotes, "^(\\*+) ?Nao houve operacao")[, 2]
+  marks[!is.na(marks)]
+}
+
+#' Write a zero total where the source says the line did not operate.
+#' The averages and the peak stay missing: there was no operating day to
+#' average. A dash without the mark stays missing too, and a published count is
+#' never replaced.
+fill_not_operated <- function(dat, lines, mark) {
+  for (n in lines) {
+    month <- stringr::str_squish(dat[[paste0(n, "|month")]])
+    total <- paste0(n, "|total")
+    marked <- stringr::str_extract(month, "\\*+$") %in% mark
+    unpublished <- is.na(as_numeric_pt(dat[[total]]))
+    dat[[total]][marked & unpublished] <- "0"
+  }
+  dat
+}
+
 #' Read a raw annual passenger-by-line CSV into one wide frame.
 #' Columns are named "<line_number>|<metric_abb>".
 read_psg_line <- function(path) {
@@ -306,8 +330,12 @@ read_psg_line <- function(path) {
     cli::cli_abort("No month blocks found in {.path {path}}.")
   }
 
-  parcels <- purrr::map(data_rows, \(row) {
+  # A block's footnotes sit between its last month and the next block.
+  block_ends <- c(data_rows[-1] - 1L, length(raw_lines))
+
+  parcels <- purrr::map2(data_rows, block_ends, \(row, end) {
     lines <- label_line_number(split_line_labels(raw_lines[row - 2L]))
+    mark <- not_operated_mark(raw_lines[row:end])
 
     # Side-by-side blocks are separated by one empty padding column.
     per_line <- purrr::map(
@@ -329,6 +357,7 @@ read_psg_line <- function(path) {
       col_types = readr::cols(.default = readr::col_character()),
       show_col_types = FALSE
     ) |>
+      fill_not_operated(lines, mark) |>
       select(-matches("^pad_")) |>
       select(where(~ !all(is.na(.x))))
   })

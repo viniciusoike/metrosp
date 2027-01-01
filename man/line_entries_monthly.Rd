@@ -66,6 +66,11 @@ that name repeats the transported figures. Lines 1, 2, 3, 5, and 15
 therefore carry no value for that month; Line 4 comes from the Dataverse
 and is unaffected.
 
+Line 15 did not operate from March to May 2020: METRO reports that the
+fleet was under inspection after a tire burst on one train. Those months
+have a \code{total} of zero. The averages and the daily peak are \code{NA}
+because there were no operating days.
+
 Summing across lines does not give a clean network total. METRO line entries
 include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count
 turnstiles only, so a Line 4 → Line 1 journey counts twice. Do not sum
@@ -104,7 +109,8 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}.
+\code{line_transported_monthly}. It also predates the zero totals of
+Line 15 from March to May 2020, which are \code{NA} in the snapshot.
 }
 
 \seealso{
