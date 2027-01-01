@@ -134,7 +134,7 @@ table {
 </tr>
 </tbody>
 </table>
-<p>A <strong>passenger entry</strong> (<em>entrada de passageiros</em>) includes a turnstile entry; METRO also counts transfers arriving from other operators, while Lines 4 and 5 count turnstiles only. A <strong>transported passenger</strong> (<em>passageiro transportado</em>) boarded a train on that line, whether through a turnstile or by transferring from another line.</p>
+<p>A <strong>passenger entry</strong> (<em>entrada de passageiros</em>) includes a turnstile entry; the METRO lines and Line 5 also count transfers arriving from other operators, while Line 4 counts turnstiles only. A <strong>transported passenger</strong> (<em>passageiro transportado</em>) boarded a train on that line, whether through a turnstile or by transferring from another line.</p>
 <p>All four datasets count individual passengers. <code>line_transported_monthly</code> covers Line 4 from 2012 and Line 5 only through July 2018; <code>station_transported_monthly</code> covers Line 5 only through July 2018.</p>
 <p><code>line_service_monthly</code> describes the supply side: the minimum interval between trains and the commercial speed of each METRO-operated line, from 2021. <code><a href="../reference/read_metro_service.html">read_metro_service()</a></code> reads its published version.</p>
 <p><code>line_infrastructure_monthly</code> records reported station counts and line lengths for METRO-operated Lines 1, 2, 3, and 15. <code><a href="../reference/read_metro_infrastructure.html">read_metro_infrastructure()</a></code> reads its published version.</p>
@@ -296,7 +296,7 @@ table {
 </tr>
 </tbody>
 </table>
-<p>The <code>total</code>, <code>mdu</code>, <code>msa</code>, and <code>mdo</code> metrics cannot be summed into a clean network total across operators: METRO line entries include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count turnstiles only. The <code>max</code> metric cannot be summed either: individual lines may peak on different days.</p>
+<p>The <code>total</code>, <code>mdu</code>, <code>msa</code>, and <code>mdo</code> metrics cannot be summed into a clean network total across operators: entries on the METRO lines and on Line 5 include transfers arriving from other operators, while Line 4 counts turnstiles only. The <code>max</code> metric cannot be summed either: individual lines may peak on different days.</p>
 <section class="level3"><h4 id="day-type-metrics">Day-type metrics<a class="anchor" aria-label="anchor" href="#day-type-metrics"></a>
 </h4>
 <p>METRO breaks each month into five metrics, shared by <code>line_entries_monthly</code> and <code>line_transported_monthly</code>.</p>
@@ -479,7 +479,7 @@ table {
 </table></section><section class="level2"><h3 id="station_entries_daily">
 <code>station_entries_daily</code><a class="anchor" aria-label="anchor" href="#station_entries_daily"></a>
 </h3>
-<p>Daily passenger entries at each station: turnstile entries plus transfers arriving from other operators, excluding transfers between METRO lines. Monthly station sums usually match the line’s <code>total</code> in <code>line_entries_monthly</code>; when they differ, the gap is a fraction of a percent.</p>
+<p>Daily passenger entries at each station: turnstile entries plus transfers arriving from other operators, excluding transfers between METRO lines. Line 5 entries include transfers arriving from Lines 1 and 2 from September 28, 2018, while Line 4 entries count turnstiles only. Monthly station sums usually match the line’s <code>total</code> in <code>line_entries_monthly</code>; when they differ, the gap is a fraction of a percent.</p>
 <table class="table caption-top">
 <caption>
 <code>station_entries_daily</code> columns</caption>

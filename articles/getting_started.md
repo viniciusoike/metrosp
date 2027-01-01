@@ -205,12 +205,13 @@ theme_series <- theme_minimal(base_family = "Avenir", base_size = 10) +
 ### Entrance and Transported
 
 Both `line_entries_monthly` and `line_transported_monthly` are monthly
-series by line. METRO entries include turnstile entries and transfers
-arriving from other operators; Lines 4 and 5 count turnstiles only.
-Transported passengers include transfers between lines, so those counts
-usually exceed entries for comparable line and month coverage. Line 5’s
-transported data ends in July 2018: METRO’s August 2018 figures cover
-only the days before the handover, so that month is dropped.
+series by line. Entries on the METRO lines and on Line 5 include
+turnstile entries and transfers arriving from other operators; Line 4
+counts turnstiles only. Transported passengers include transfers between
+lines, so those counts usually exceed entries for comparable line and
+month coverage. Line 5’s transported data ends in July 2018: METRO’s
+August 2018 figures cover only the days before the handover, so that
+month is dropped.
 
 The data is aggregated into metrics:
 
@@ -242,11 +243,13 @@ glimpse(line_entries_monthly)
 #> $ value          <dbl> 122637.00, 24663.40, 99339.64, 48876.25, 2504294.00, 13…
 ```
 
-Because METRO line entries include transfers arriving from Lines 4 and
-5, while Lines 4 and 5 count turnstiles only, summing across all six
-lines counts a Line 4 → Line 1 journey twice. No clean network total
-exists across operators. Do not sum `max`: individual lines may peak on
-different days.
+Entries on the METRO lines and on Line 5 include transfers arriving from
+other operators, so summing across all six lines counts a journey
+between Line 5 and Line 1 or 2 twice, in either direction. A Line 4 →
+Line 1 journey also counts twice, but the reverse counts once because
+Line 4 counts turnstiles only. No clean network total exists across
+operators. Do not sum `max`: individual lines may peak on different
+days.
 
 ``` r
 
@@ -286,8 +289,9 @@ Line 4 comes from the Dataverse in individual passengers.
 
 Line 4 runs from January 2012 with all five metrics, summing turnstile
 entries and transfers. Line 5 stops in July 2018, before the line passed
-to ViaMobilidade: the Dataverse feed records turnstiles only, so no
-transported measure exists for it afterward.
+to ViaMobilidade: afterward the package publishes its counts only as
+entries, in `line_entries_monthly`. Those counts already include
+transfers.
 
 ``` r
 

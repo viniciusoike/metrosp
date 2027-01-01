@@ -98,9 +98,11 @@ Station coverage by line and source:
   `Bloqueio` plus `Integracao`).
 
 - Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal). From
-  August 2018 the Dataverse feed records turnstiles only, so those rows
-  are dropped here; station data for that era lives in
-  [`station_entries_daily`](https://viniciusoike.github.io/metrosp/reference/station_entries_daily.md).
+  August 2018 the Dataverse feed gives one count, which does not
+  separate transfers from turnstile entries. The package publishes it
+  only as entries, in
+  [`station_entries_daily`](https://viniciusoike.github.io/metrosp/reference/station_entries_daily.md),
+  and it already includes the transfers.
 
 - Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted operation:
   Vila Prudente and Oratório), 10 stations in 2020, 11 from January 2021

@@ -14,6 +14,14 @@
   for the published dataset, using the existing release and cache
   client. Older vintages without the asset return an error.
 
+- Corrected the definition of Line 5 entries. The documentation said
+  they count turnstiles only, but they include transfers arriving from
+  Lines 1 and 2 from September 28, 2018, when those interchanges opened.
+  A journey between Line 5 and Line 1 or 2 therefore counts twice when
+  entries are summed across lines, in either direction. The 2.0.0
+  entries below are corrected too. No data changed
+  ([\#75](https://github.com/viniciusoike/metrosp/issues/75)).
+
 ## metrosp 2.1.0
 
 CRAN release: 2026-11-30
@@ -69,11 +77,11 @@ The exported datasets now use a consistent
 - Removed the published `line_number = 99` system rows from
   `line_entries_monthly` and `line_transported_monthly`. They did not
   provide a consistent whole-network measure. No clean network total
-  exists across operators: METRO line entries include transfers arriving
-  from Lines 4 and 5, while Lines 4 and 5 count turnstiles only. Do not
-  sum transported counts because interchange journeys are counted on
-  every line used. Corrected the operator for Line 5 in `rail_lines` and
-  `rail_stations` to ViaMobilidade
+  exists across operators: entries on the METRO lines and on Line 5
+  include transfers arriving from other operators, while Line 4 counts
+  turnstiles only. Do not sum transported counts because interchange
+  journeys are counted on every line used. Corrected the operator for
+  Line 5 in `rail_lines` and `rail_stations` to ViaMobilidade
   ([\#22](https://github.com/viniciusoike/metrosp/issues/22)).
 
 - Renamed the station monthly dataset to `station_transported_monthly`:
@@ -83,15 +91,17 @@ The exported datasets now use a consistent
   `line_transported_monthly`.
 
 - Dropped Line 5 rows from August 2018 onward from
-  `station_transported_monthly`. The Dataverse feed records turnstiles
-  only after the ViaMobilidade handover, so those rows are neither
-  measure; station data for that era stays in `station_entries_daily`.
-  METRO-era Line 5 (January 2016 to July 2018) is unchanged.
+  `station_transported_monthly`. After the ViaMobilidade handover the
+  Dataverse feed gives one Line 5 count, which does not separate
+  transfers from turnstile entries; station data for that era stays in
+  `station_entries_daily`. METRO-era Line 5 (January 2016 to July 2018)
+  is unchanged.
 
 - Added Line 4 to `line_transported_monthly` from January 2012 with all
   five metrics, summing turnstile entries and transfers from the
-  Dataverse feed. Line 5 stays absent after August 2018: its feed
-  records no transfers.
+  Dataverse feed. Line 5 stays absent after August 2018: its feed does
+  not separate transfers, and the package publishes its counts only as
+  entries.
 
 - `line_transported_monthly` now counts individual passengers, like the
   other demand datasets. METRO publishes transported counts in
@@ -163,11 +173,11 @@ and `is_feriadao` are now `is_optional_holiday` and `is_long_weekend`.
 `* 1000` your code applied before comparing it with the entry counts.
 
 Code that previously used `line_number == 99` has no replacement network
-total: METRO line entries include transfers from Lines 4 and 5 while
-those lines count turnstiles only, and transported counts double-count
-interchange journeys. Do not sum transported counts: a passenger is
-counted on every line used, so interchange journeys would be counted
-more than once.
+total: entries on the METRO lines and on Line 5 include transfers from
+other operators while Line 4 counts turnstiles only, and transported
+counts double-count interchange journeys. Do not sum transported counts:
+a passenger is counted on every line used, so interchange journeys would
+be counted more than once.
 
 Only vintages that were actually published can be pinned. The first
 dated archive is `data-2026-09`; earlier year-month tags do not exist.

@@ -23,11 +23,11 @@ All four datasets count **individual passengers**.
 datasets cover Line 5 only through July 2018.
 
 A “passenger entry” (*entrada de passageiros*) includes a turnstile
-entry. METRO also counts transfers arriving from other operators, while
-Lines 4 and 5 count turnstiles only. A “transported passenger”
-(*passageiro transportado*) boarded a train on that line, whether
-through a turnstile or by transferring from another line. No clean
-network total exists across operators.
+entry. The METRO lines and Line 5 also count transfers arriving from
+other operators, while Line 4 counts turnstiles only. A “transported
+passenger” (*passageiro transportado*) boarded a train on that line,
+whether through a turnstile or by transferring from another line. No
+clean network total exists across operators.
 
 The table simplifies in two ways. First, the time span varies by line;
 each dataset section below gives the window per line. Second, the
@@ -180,8 +180,11 @@ METRO portal. Ridership data for these lines comes from the [Insper
 Dataverse](https://doi.org/10.60873/FK2/UTGQ0I), starting January 2012
 (Line 4) and August 2018 (Line 5). The Dataverse feed records two
 boarding types: `Bloqueio` (turnstile) and `Integracao` (transfer). Only
-Line 4 records transfers, so line-level transported counts exist for
-Line 4 but not for Line 5 after the handover.
+Line 4 has `Integracao` rows. Line 5 transfers are counted too, but the
+feed labels every Line 5 boarding as `Bloqueio` (see [Line 5 ownership
+change](#line5-change)). After the handover the package publishes Line 5
+counts only as entries, so the transported tables cover Line 4 but not
+Line 5.
 
 The feed is daily and updates on a rolling basis, so its latest month is
 often incomplete. The monthly datasets keep a Line 4 or Line 5 month
@@ -202,8 +205,7 @@ city’s business-day schedule, with one caveat: since 2022 B3 closes only
 for national holidays, not for municipal or state ones such as the 9th
 of July. The package ships `calendar_spo`, a São Paulo calendar that
 does mark those holidays, for analyses that need the finer distinction.
-Line 5’s Dataverse feed records turnstiles only, so its post-handover
-rows are dropped from the transported station table; they remain in
+Line 5’s post-handover counts are published only as entries, in
 `station_entries_daily`.
 
 República appears on Lines 3 and 4 in `station_transported_monthly`, but
@@ -346,9 +348,9 @@ Time coverage by line {.table .caption-top}
 Line 5 ends in July 2018, the month before the line passed to
 ViaMobilidade. METRO’s August 2018 figures cover only the days before
 the handover, so the published data drops that month; the bundled
-snapshot predates the rule and still holds it. The Dataverse feed
-records turnstiles only, so no transported measure exists for Line 5
-afterward.
+snapshot predates the rule and still holds it. Afterward the package
+publishes Line 5 counts only as entries, in `line_entries_monthly`.
+Those counts already include transfers.
 
 ### `station_transported_monthly`
 
@@ -418,7 +420,9 @@ those five months from station-level baselines.
 
 Daily passenger entries at each station: turnstile entries plus
 transfers arriving from other operators, excluding transfers between
-METRO lines. Monthly station sums usually match the line’s `total` in
+METRO lines. Line 5 entries include transfers arriving from Lines 1 and
+2 from September 28, 2018, while Line 4 entries count turnstiles only.
+Monthly station sums usually match the line’s `total` in
 `line_entries_monthly`; when they differ, the gap is a fraction of a
 percent.
 
@@ -533,11 +537,13 @@ line list (including planned and CPTM lines) is available in
 The METRO source files define these terms as:
 
 - **Entrada de passageiros** (*passenger entries*): passengers entering
-  through the turnstile gates (*linha de bloqueios*). METRO line entries
-  include transfers arriving from Lines 4 and 5, while Lines 4 and 5
-  count turnstiles only, so no clean network total exists across
-  operators. The `max` metric cannot be summed because individual lines
-  may peak on different days.
+  through the turnstile gates (*linha de bloqueios*). Entries on the
+  METRO lines and on Line 5 include transfers arriving from other
+  operators, while Line 4 counts turnstiles only. No clean network total
+  exists across operators: a journey between Line 5 and Line 1 or 2
+  counts twice in either direction, and a journey from Line 4 to a METRO
+  line counts twice while the reverse counts once. The `max` metric
+  cannot be summed because individual lines may peak on different days.
 - **Passageiros transportados** (*passengers transported*): boardings on
   that line, whether through the turnstile gates or by transferring from
   another line at an interchange station (e.g. Sé, Paraíso, Ana Rosa,
@@ -587,7 +593,7 @@ Interchange stations and their lines {.table .caption-top}
 
 Line 5 (Lilás) was originally operated by METRO SP. On August 4, 2018,
 it was handed over to ViaMobilidade under a concession contract. This
-affects the data in two ways:
+affects the data in four ways:
 
 1.  **Source switch**: from January 2016 through July 2018, Line 5 data
     comes from the METRO transparency portal. From August 2018 onward,
@@ -595,14 +601,24 @@ affects the data in two ways:
     partnership).
 2.  **Transported counts end**: `line_transported_monthly` has Line 5
     data through July 2018. METRO’s August 2018 figures cover only the
-    days before the handover, so that month is dropped. The Dataverse
-    feed records turnstiles only, so `line_transported_monthly` has no
-    Line 5 data afterward and `station_transported_monthly` drops Line 5
-    from August 2018 onward (station data for that era lives in
+    days before the handover, so that month is dropped. Afterward the
+    Dataverse feed gives one Line 5 count, which the package publishes
+    only as entries. `line_transported_monthly` has no Line 5 data for
+    that era, and `station_transported_monthly` drops Line 5 from August
+    2018 onward (station data for that era lives in
     `station_entries_daily`).
 3.  **Entries skip the handover month**: the Dataverse feed starts on
     August 4, 2018, so `line_entries_monthly` has no Line 5 row for
     August 2018.
+4.  **Entries include transfers**: the feed labels every Line 5 boarding
+    as `Bloqueio` (turnstile), but the counts behave like boardings plus
+    transfers. Chácara Klabin shows this. Before Line 5 reached the
+    station in September 2018, Line 2 carried at most 8,000 passengers
+    per business day there. In 2025 Line 5 alone records about 89,000
+    entries per business day at the station, far more than street access
+    could supply. That is also about 6% above Line 2’s entries there,
+    which include arrivals from Line 5 by METRO’s definition. The source
+    does not explain the label.
 
 #### Line 15 Sunday closures
 

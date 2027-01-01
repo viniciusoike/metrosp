@@ -227,7 +227,7 @@
 </div>
 <section class="level2"><h3 id="entrance-and-transported">Entrance and Transported<a class="anchor" aria-label="anchor" href="#entrance-and-transported"></a>
 </h3>
-<p>Both <code>line_entries_monthly</code> and <code>line_transported_monthly</code> are monthly series by line. METRO entries include turnstile entries and transfers arriving from other operators; Lines 4 and 5 count turnstiles only. Transported passengers include transfers between lines, so those counts usually exceed entries for comparable line and month coverage. Line 5’s transported data ends in July 2018: METRO’s August 2018 figures cover only the days before the handover, so that month is dropped.</p>
+<p>Both <code>line_entries_monthly</code> and <code>line_transported_monthly</code> are monthly series by line. Entries on the METRO lines and on Line 5 include turnstile entries and transfers arriving from other operators; Line 4 counts turnstiles only. Transported passengers include transfers between lines, so those counts usually exceed entries for comparable line and month coverage. Line 5’s transported data ends in July 2018: METRO’s August 2018 figures cover only the days before the handover, so that month is dropped.</p>
 <p>The data is aggregated into metrics:</p>
 <ul>
 <li>
@@ -259,7 +259,7 @@
 <span><span class="co">#&gt; $ metric_name_pt &lt;chr&gt; "Máxima Diária", "Média dos Domingos", "Média dos Dias …</span></span>
 <span><span class="co">#&gt; $ value          &lt;dbl&gt; 122637.00, 24663.40, 99339.64, 48876.25, 2504294.00, 13…</span></span></code></pre></div>
 </div>
-<p>Because METRO line entries include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count turnstiles only, summing across all six lines counts a Line 4 → Line 1 journey twice. No clean network total exists across operators. Do not sum <code>max</code>: individual lines may peak on different days.</p>
+<p>Entries on the METRO lines and on Line 5 include transfers arriving from other operators, so summing across all six lines counts a journey between Line 5 and Line 1 or 2 twice, in either direction. A Line 4 → Line 1 journey also counts twice, but the reverse counts once because Line 4 counts turnstiles only. No clean network total exists across operators. Do not sum <code>max</code>: individual lines may peak on different days.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">total_entrance</span> <span class="op">&lt;-</span> <span class="va">line_entries_monthly</span> <span class="op">|&gt;</span></span>
@@ -290,7 +290,7 @@
 </section><section class="level3"><h4 id="transported">Transported<a class="anchor" aria-label="anchor" href="#transported"></a>
 </h4>
 <p>This dataset has the same columns and unit as <code>line_entries_monthly</code>. METRÔ publishes it in thousands, so values are rounded to the thousand; Line 4 comes from the Dataverse in individual passengers.</p>
-<p>Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 stops in July 2018, before the line passed to ViaMobilidade: the Dataverse feed records turnstiles only, so no transported measure exists for it afterward.</p>
+<p>Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 stops in July 2018, before the line passed to ViaMobilidade: afterward the package publishes its counts only as entries, in <code>line_entries_monthly</code>. Those counts already include transfers.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="va">line_transported_monthly</span><span class="op">)</span></span>

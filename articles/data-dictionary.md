@@ -21,10 +21,10 @@ line level, and two at the station level.
 Demand datasets {.table .caption-top}
 
 A **passenger entry** (*entrada de passageiros*) includes a turnstile
-entry; METRO also counts transfers arriving from other operators, while
-Lines 4 and 5 count turnstiles only. A **transported passenger**
-(*passageiro transportado*) boarded a train on that line, whether
-through a turnstile or by transferring from another line.
+entry; the METRO lines and Line 5 also count transfers arriving from
+other operators, while Line 4 counts turnstiles only. A **transported
+passenger** (*passageiro transportado*) boarded a train on that line,
+whether through a turnstile or by transferring from another line.
 
 All four datasets count individual passengers.
 `line_transported_monthly` covers Line 4 from 2012 and Line 5 only
@@ -148,10 +148,10 @@ individual passengers.
 `line_entries_monthly` columns {.table .caption-top}
 
 The `total`, `mdu`, `msa`, and `mdo` metrics cannot be summed into a
-clean network total across operators: METRO line entries include
-transfers arriving from Lines 4 and 5, while Lines 4 and 5 count
-turnstiles only. The `max` metric cannot be summed either: individual
-lines may peak on different days.
+clean network total across operators: entries on the METRO lines and on
+Line 5 include transfers arriving from other operators, while Line 4
+counts turnstiles only. The `max` metric cannot be summed either:
+individual lines may peak on different days.
 
 #### Day-type metrics
 
@@ -217,7 +217,9 @@ not people entering it. Line 5 covers January 2016–July 2018 only.
 
 Daily passenger entries at each station: turnstile entries plus
 transfers arriving from other operators, excluding transfers between
-METRO lines. Monthly station sums usually match the line’s `total` in
+METRO lines. Line 5 entries include transfers arriving from Lines 1 and
+2 from September 28, 2018, while Line 4 entries count turnstiles only.
+Monthly station sums usually match the line’s `total` in
 `line_entries_monthly`; when they differ, the gap is a fraction of a
 percent.
 
