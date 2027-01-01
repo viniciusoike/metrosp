@@ -62,6 +62,9 @@ Some stations appear on multiple lines (e.g., Ana Rosa on Lines 1 and 2,
 Paraíso on Lines 1 and 2, Sé on Lines 1 and 3). These are recorded
 separately for each line.
 
+Line 15 has no rows from February 29 to May 31, 2020. METRO reports a
+control system test on the first day and no operation from March to May.
+
 Days beyond the last published data point for each line are trimmed
 during assembly; interior \code{NA}s (e.g. operational outages) are
 preserved.

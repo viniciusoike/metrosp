@@ -249,7 +249,8 @@
 #'   \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 #'     operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 #'     January 2021 onward (Jardim Colonial added), January 2016–2026
-#'     (METRO SP portal).
+#'     (METRO SP portal). No rows from March to May 2020, when the line did
+#'     not operate.
 #' }
 #'
 #' METRO published January–September 2017 only as PDFs, with no
@@ -323,6 +324,9 @@
 #' Some stations appear on multiple lines (e.g., Ana Rosa on Lines 1 and 2,
 #' Paraíso on Lines 1 and 2, Sé on Lines 1 and 3). These are recorded
 #' separately for each line.
+#'
+#' Line 15 has no rows from February 29 to May 31, 2020. METRO reports a
+#' control system test on the first day and no operation from March to May.
 #'
 #' Days beyond the last published data point for each line are trimmed
 #' during assembly; interior \code{NA}s (e.g. operational outages) are

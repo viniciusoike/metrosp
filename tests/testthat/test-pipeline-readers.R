@@ -96,6 +96,47 @@ test_that("a published count is kept in a month marked as not operated", {
   expect_equal(january$value[january$metric_abb == "total"], 12)
 })
 
+test_that("the mark works on any line and month of its own block only", {
+  pipeline_dir <- test_path("..", "..", "data-raw", "R")
+  skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")
+
+  env <- new.env(parent = globalenv())
+  suppressWarnings(sys.source(file.path(pipeline_dir, "build", "dims.R"), env))
+  suppressWarnings(sys.source(file.path(pipeline_dir, "helpers.R"), env))
+
+  # Both blocks mark January and February of their left-hand line, but only the
+  # first one says that the line did not operate.
+  months <- paste0(env$dim_month$month_abb, ";405;16;7;4;23")
+  marked <- c("Jan**;-;-;-;-;-", "Fev**;-;-;-;-;-", months[-(1:2)])
+  header <- "M\u00eas;Total;MDU;MSA;MDO;MAX;;M\u00eas;Total;MDU;MSA;MDO;MAX"
+  text <- c(
+    "LINHA 1-AZUL;;;;;;;LINHA 2-VERDE;;;;;",
+    header,
+    paste(marked, months, sep = ";;"),
+    paste0(not_operated, ";;;;;;;;;;;;"),
+    "LINHA 3-VERMELHA;;;;;;;LINHA 15-PRATA;;;;;",
+    header,
+    paste(marked, months, sep = ";;"),
+    "** Corresponde \u00e0 soma das entradas;;;;;;;;;;;;"
+  )
+  path <- withr::local_tempfile(fileext = ".csv")
+  writeLines(iconv(text, "UTF-8", "latin1"), path, useBytes = TRUE)
+
+  result <- env$clean_psg_line(env$read_psg_line(path), year = 2020)
+  zeros <- result[which(result$value == 0), ]
+
+  expect_equal(nrow(result), 4 * 12 * 5)
+  expect_false(anyNA(result$date))
+  expect_equal(zeros$line_number, c(1, 1))
+  expect_equal(zeros$metric_abb, c("total", "total"))
+  expect_equal(zeros$date, as.Date(c("2020-01-01", "2020-02-01")))
+})
+
+test_that("a marked month with published averages keeps its missing total", {
+  result <- read_annual_line_file("Jan**;-;16;7;-;23", not_operated)
+  expect_equal(sum(result$value == 0, na.rm = TRUE), 0)
+})
+
 test_that("unrecognized line labels fail visibly", {
   pipeline_dir <- test_path("..", "..", "data-raw", "R")
   skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")

@@ -304,15 +304,15 @@ not_operated_mark <- function(footnotes) {
 
 #' Write a zero total where the source says the line did not operate.
 #' The averages and the peak stay missing: there was no operating day to
-#' average. A dash without the mark stays missing too, and a published count is
-#' never replaced.
+#' average. A dash without the mark stays missing too, and so does a marked
+#' month that has any published metric, since the line ran on some days.
 fill_not_operated <- function(dat, lines, mark) {
   for (n in lines) {
     month <- stringr::str_squish(dat[[paste0(n, "|month")]])
-    total <- paste0(n, "|total")
+    metrics <- paste(n, dim_metric$metric_abb, sep = "|")
     marked <- stringr::str_extract(month, "\\*+$") %in% mark
-    unpublished <- is.na(as_numeric_pt(dat[[total]]))
-    dat[[total]][marked & unpublished] <- "0"
+    unpublished <- rowSums(!is.na(sapply(dat[metrics], as_numeric_pt))) == 0
+    dat[[paste0(n, "|total")]][marked & unpublished] <- "0"
   }
   dat
 }
@@ -324,7 +324,7 @@ read_psg_line <- function(path) {
 
   # Each block's first data row is January; the labels sit two rows above it,
   # separated by the "Mês;Total;MDU;..." metric header.
-  data_rows <- grep("^Jan\\*?;", raw_lines)
+  data_rows <- grep("^Jan\\**;", raw_lines)
 
   if (length(data_rows) == 0L) {
     cli::cli_abort("No month blocks found in {.path {path}}.")
@@ -368,7 +368,7 @@ read_psg_line <- function(path) {
 #' Reshape a wide annual passenger-by-line frame into the long import schema.
 clean_psg_line <- function(dat, year) {
   # Every block repeats the month column; keep the first and drop the rest.
-  months <- stringr::str_squish(stringr::str_remove(dat[[1]], "\\*"))
+  months <- stringr::str_squish(stringr::str_remove(dat[[1]], "\\*+"))
 
   dat |>
     select(-matches("\\|month$")) |>

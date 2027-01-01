@@ -332,7 +332,7 @@ Line 15 (Prata) did not operate from March to May 2020. METRO marks the three mo
 The fleet was under inspection after a tire burst on one train. The tables treat the closure as follows.
 
 - `line_entries_monthly` and `line_transported_monthly` have a `total` of zero. The averages (`mdu`, `msa`, `mdo`) and the daily peak (`max`) are `NA`, because there were no operating days. METRO's own 2020 averages for the line also leave these months out.
-- `station_transported_monthly` and `station_entries_daily` have no Line 15 rows for these months.
+- `station_transported_monthly` and `station_entries_daily` have no Line 15 rows for these months. The daily table also lacks February 29, 2020, which METRO marks as a control system test.
 
 The bundled snapshot still has `NA` in the six totals. The published data read by `read_metro_demand()` has the zeros.
 

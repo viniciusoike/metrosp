@@ -68,7 +68,8 @@ rows are dropped here; station data for that era lives in
 \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 January 2021 onward (Jardim Colonial added), January 2016–2026
-(METRO SP portal).
+(METRO SP portal). No rows from March to May 2020, when the line did
+not operate.
 }
 
 METRO published January–September 2017 only as PDFs, with no
