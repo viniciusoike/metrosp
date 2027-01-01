@@ -164,8 +164,8 @@ clean_entrance_4_5 <- function(dat) {
 #
 # Transported counts sum both `tipo_embarque` values (Bloqueio turnstile
 # entries plus Integracao transfers) for ViaQuatro, then reuse the entrance
-# monthly-metrics chain. Line 5 stays absent: its Dataverse feed records
-# Bloqueio only, so no transported measure exists for it.
+# monthly-metrics chain. Line 5 stays absent: its Dataverse feed labels every
+# boarding Bloqueio, although the counts include transfers (#75).
 transported_line_daily_4 <- function(dat) {
   prep_data_4_5(dat, type = "transportado") |>
     filter(line_number == 4L) |>

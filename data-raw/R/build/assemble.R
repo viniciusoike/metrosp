@@ -239,9 +239,9 @@ assemble_averages <- function(
   ) |>
     # The station monthly table measures transported passengers (boardings
     # plus transfers). Line 4's Dataverse feed records both Bloqueio and
-    # Integracao, so it belongs here; Line 5's records Bloqueio only, so its
-    # post-handover rows are turnstile entries under a transported name.
-    # Drop them: station data for Line 5 from Aug 2018 lives in
+    # Integracao, so it belongs here. Line 5's labels every boarding Bloqueio,
+    # although its counts include transfers (#75). Its rows are dropped for
+    # now: station data for Line 5 from Aug 2018 lives in
     # station_entries_daily. METRO-era Line 5 (2016 to Jul 2018) stays.
     filter_out(line_number == 5L & date >= as.Date("2018-08-01"))
 

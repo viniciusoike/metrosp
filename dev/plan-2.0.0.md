@@ -267,7 +267,8 @@ METRO publishes two different station measures, and the package labels both
   `Integracao` rows (2012-01 to 2026-03). `clean_averages_4_5()` sums both
   types, so Line 4 station monthly is transported, consistent with METRO.
   Line 5 has `Bloqueio` only, so its Dataverse-era station monthly is plain
-  turnstile entries: neither measure.
+  turnstile entries: neither measure. (Wrong: the Line 5 counts include
+  transfers, see #75. The Line 5 statements below rest on this error.)
 - **Line entries do not sum to a network total.** METRO line entries include
   transfers arriving from Lines 4 and 5, while Lines 4 and 5 count turnstiles
   only. Summing all six lines counts a Line 4 → Line 1 journey twice. NEWS,
@@ -280,9 +281,9 @@ METRO publishes two different station measures, and the package labels both
 | Question | Decision |
 |---|---|
 | Station monthly name | `station_entries_monthly` → `station_transported_monthly` |
-| Line 5 Aug 2018+ in that table | Drop. Turnstile-only; station data stays in `station_entries_daily`. METRO-era Line 5 (2016 to Jul 2018) stays |
+| Line 5 Aug 2018+ in that table | Drop. Turnstile-only (wrong, see #75); station data stays in `station_entries_daily`. METRO-era Line 5 (2016 to Jul 2018) stays |
 | Line 4 line-level transported | Add to `line_transported_monthly` from 2012, all five metrics, from `Bloqueio + Integracao` |
-| Line 4/5 entries | Keep turnstile-only; fix the docs, not the data |
+| Line 4/5 entries | Keep turnstile-only (true for Line 4 only, see #75); fix the docs, not the data |
 
 ### Steps
 

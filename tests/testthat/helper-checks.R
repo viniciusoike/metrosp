@@ -404,7 +404,7 @@ check_station_transported_monthly <- function(
     check_station_names(df$station_name, name)
   )
 
-  # Line 5's post-handover rows are turnstile-only and live in the daily
+  # Line 5's post-handover rows come from the Dataverse and live in the daily
   # table; the monthly transported table must not carry them.
   if (all(c("line_number", "date") %in% names(df))) {
     n_bad <- sum(
