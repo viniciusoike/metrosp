@@ -51,6 +51,11 @@ line5_handover_month <- function(psg_historic, measure, daily_4_5) {
     ) |>
     mutate(metric_abb = map_metric(variable))
   metro <- stats::setNames(metro$value * 1000, metro$metric_abb)
+  if (!all(is.finite(metro[c("total", "max")]))) {
+    cli::cli_abort(
+      "METRO's {measure} total and peak for Line 5 in August 2018 are missing."
+    )
+  }
 
   daily <- line5_handover_days(daily_4_5) |>
     summarise(value = sum(passengers), .by = c(date, line_number)) |>
@@ -71,15 +76,25 @@ line5_handover_month <- function(psg_historic, measure, daily_4_5) {
 
 #' @param stations_historic Raw historic station-averages tibble, in thousands.
 line5_handover_stations <- function(stations_historic, daily_4_5) {
-  metro <- stations_historic |>
-    filter(
-      strip_footnotes(line_name_full) == "Linha 5 - Lil\u00e1s",
-      date == .line5_handover
-    ) |>
+  metro_line5 <- stations_historic |>
+    filter(strip_footnotes(line_name_full) == "Linha 5 - Lil\u00e1s") |>
     transmute(
+      date,
       station_name = strip_footnotes(name_station),
       metro = value * 1000
     )
+  metro <- metro_line5 |>
+    filter(date == .line5_handover, is.finite(metro)) |>
+    select(-date)
+
+  # METRO ran the same stations in July, so each one needs an August average.
+  july <- metro_line5$station_name[metro_line5$date == as.Date("2018-07-01")]
+  missing <- setdiff(july, metro$station_name)
+  if (length(missing) > 0) {
+    cli::cli_abort(
+      "METRO's August 2018 average is missing for {.val {missing}} on Line 5."
+    )
+  }
 
   stations <- line5_handover_days(daily_4_5) |>
     entrance_tag_days() |>
@@ -95,7 +110,11 @@ line5_handover_stations <- function(stations_historic, daily_4_5) {
 
   # A station METRO does not list averages only the days the feed reports.
   stations |>
-    left_join(metro, by = join_by(station_name)) |>
+    left_join(
+      metro,
+      by = join_by(station_name),
+      relationship = "one-to-one"
+    ) |>
     mutate(
       metro_days = if_else(is.na(metro), 0L, .line5_metro_days),
       avg_passenger = (coalesce(metro, 0) * metro_days + total) /

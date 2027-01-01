@@ -469,20 +469,26 @@ test_that("Lines 4/5 station averages drop months with missing days", {
 
 # Line 5 from the committed inputs ---------------------------------------------
 
-build_line_5 <- function() {
-  pipeline_dir <- test_path("..", "..", "data-raw", "R")
-  processed <- test_path("..", "..", "data-raw", "outputs", "processed")
-  inputs <- test_path("..", "..", "data-raw", "inputs")
-  skip_if_not(dir.exists(processed), "processed pipeline inputs not available")
-  skip_if_not_installed("readr")
-
+local_assemble_env <- function() {
+  build_dir <- test_path("..", "..", "data-raw", "R", "build")
   env <- local_dataverse_env()
   for (file in c("station_identity.R", "assemble.R")) {
-    suppressWarnings(sys.source(file.path(pipeline_dir, "build", file), env))
+    suppressWarnings(sys.source(file.path(build_dir, file), env))
   }
-  read <- function(file) {
-    readr::read_csv(file.path(processed, file), show_col_types = FALSE)
-  }
+  env
+}
+
+read_processed <- function(file) {
+  processed <- test_path("..", "..", "data-raw", "outputs", "processed")
+  skip_if_not(dir.exists(processed), "processed pipeline inputs not available")
+  skip_if_not_installed("readr")
+  readr::read_csv(file.path(processed, file), show_col_types = FALSE)
+}
+
+build_line_5 <- function() {
+  inputs <- test_path("..", "..", "data-raw", "inputs")
+  env <- local_assemble_env()
+  read <- read_processed
   station <- env$read_station_dimension(file.path(inputs, "dim_station.csv"))
   alias <- env$read_station_dimension(
     file.path(inputs, "dim_station_alias.csv")
@@ -558,6 +564,40 @@ test_that("Line 5 in August 2018 adds up METRO and the Dataverse", {
   expect_equal(value[["Santo Amaro"]], (3 * 86000 + 1810922) / 23)
   # METRO does not list it, so it averages the ten business days in the feed.
   expect_equal(value[["Moema"]], 2424.5)
+})
+
+test_that("August 2018 fails when a METRO value it needs is missing", {
+  env <- local_assemble_env()
+  historic <- read_processed("metro_sp_passengers_historic.csv")
+  averages <- read_processed("metro_sp_station_averages_historic.csv")
+  daily <- read_processed("metro_sp_station_daily_lines_4_5.csv")
+  august <- as.Date("2018-08-01")
+
+  for (metric in c("total", "max")) {
+    broken <- historic
+    row <- broken$line_number == 5L &
+      broken$date == august &
+      env$map_metric(broken$variable) == metric
+    broken$value[which(row)] <- NA
+    expect_error(
+      env$line5_handover_month(broken, "transport", daily),
+      "METRO",
+      info = metric
+    )
+  }
+
+  boa_vista <- averages$date == august &
+    grepl("Alto da Boa Vista", averages$name_station)
+  expect_equal(sum(boa_vista), 1L)
+  expect_error(
+    env$line5_handover_stations(averages[!boa_vista, ], daily),
+    "Alto da Boa Vista"
+  )
+  averages$value[boa_vista] <- NA
+  expect_error(
+    env$line5_handover_stations(averages, daily),
+    "Alto da Boa Vista"
+  )
 })
 
 # Baseline retrieval -----------------------------------------------------------

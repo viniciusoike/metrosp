@@ -73,7 +73,7 @@ Three producers stand behind these datasets.
 |---------------|---------------|---------------|---------------|
 | `line_entries_monthly` | line $\times$ month $\times$ metric | METRO + Dataverse | All |
 | `line_transported_monthly` | line $\times$ month $\times$ metric | METRO + Dataverse | Lines 1, 2, 3, 4, 5, and 15 |
-| `station_transported_monthly` | station $\times$ month | METRO + Dataverse | Lines 1, 2, 3, 4, 5 (to Jul 2018), and 15 |
+| `station_transported_monthly` | station $\times$ month | METRO + Dataverse | Lines 1, 2, 3, 4, 5, and 15 |
 | `station_entries_daily` | station $\times$ day | METRO + Dataverse | All |
 | `line_service_monthly` | line $\times$ month $\times$ metric | METRO | Lines 1, 2, 3, and 15 |
 | `line_infrastructure_monthly` | line $\times$ observed month $\times$ metric | METRO | Lines 1, 2, 3, and 15 |
