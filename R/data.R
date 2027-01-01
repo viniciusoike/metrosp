@@ -138,8 +138,9 @@
 #' through a turnstile or by transferring from another line at an interchange
 #' station. METRO's term is \emph{passageiros transportados}: turnstile
 #' entries plus transfers between lines. Transported counts therefore run
-#' above entry counts for the same line and month, except on Line 5, which
-#' had no open interchange with another metro line before September 2018.
+#' above entry counts for the same line and month. Line 5 is the exception:
+#' the two are equal through July 2018, because its first interchanges with
+#' other metro lines opened on September 28, 2018.
 #'
 #' Do not sum this dataset to estimate unique network passengers: a journey
 #' using multiple lines is counted once on each line. See the Metro Demand
@@ -153,9 +154,9 @@
 #' handed over to ViaMobilidade in August 2018 and the portal stopped
 #' reporting its transported counts afterwards. METRO's August 2018 figures
 #' cover only the days before the handover, so that month is dropped. The
-#' Dataverse feed does not label Line 5 transfers, so this table has no Line 5
-#' rows after the handover. Line 5 entries in
-#' \code{\link{line_entries_monthly}} already include the transfers.
+#' Dataverse feed gives one Line 5 count, which does not separate transfers
+#' from turnstile entries. The package publishes it only as entries, in
+#' \code{\link{line_entries_monthly}}, and it already includes the transfers.
 #'
 #' METRO SP publishes these counts in thousands of passengers. They are
 #' multiplied by 1000 here, so \code{value} counts individual passengers like
@@ -242,9 +243,10 @@
 #'   \item Line 4 (Amarela/Yellow): January 2012–2026 (Insper Dataverse,
 #'     \code{Bloqueio} plus \code{Integracao}).
 #'   \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal).
-#'     The Dataverse feed does not label Line 5 transfers, so rows from
-#'     August 2018 are dropped here. Station data for that era lives in
-#'     \code{\link{station_entries_daily}} and already includes the transfers.
+#'     From August 2018 the Dataverse feed gives one count, which does not
+#'     separate transfers from turnstile entries. The package publishes it
+#'     only as entries, in \code{\link{station_entries_daily}}, and it already
+#'     includes the transfers.
 #'   \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 #'     operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 #'     January 2021 onward (Jardim Colonial added), January 2016–2026

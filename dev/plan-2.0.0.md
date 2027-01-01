@@ -281,9 +281,9 @@ METRO publishes two different station measures, and the package labels both
 | Question | Decision |
 |---|---|
 | Station monthly name | `station_entries_monthly` → `station_transported_monthly` |
-| Line 5 Aug 2018+ in that table | Drop. Turnstile-only; station data stays in `station_entries_daily`. METRO-era Line 5 (2016 to Jul 2018) stays |
+| Line 5 Aug 2018+ in that table | Drop. Turnstile-only (wrong, see #75); station data stays in `station_entries_daily`. METRO-era Line 5 (2016 to Jul 2018) stays |
 | Line 4 line-level transported | Add to `line_transported_monthly` from 2012, all five metrics, from `Bloqueio + Integracao` |
-| Line 4/5 entries | Keep turnstile-only; fix the docs, not the data |
+| Line 4/5 entries | Keep turnstile-only (true for Line 4 only, see #75); fix the docs, not the data |
 
 ### Steps
 

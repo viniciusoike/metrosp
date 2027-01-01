@@ -163,7 +163,7 @@ ggplot(total_entrance, aes(x = date, y = value, color = line_name)) +
 
 This dataset has the same columns and unit as `line_entries_monthly`. METRÔ publishes it in thousands, so values are rounded to the thousand; Line 4 comes from the Dataverse in individual passengers.
 
-Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 stops in July 2018, before the line passed to ViaMobilidade: the Dataverse feed does not label Line 5 transfers, so the table has no rows for it afterward. Line 5 entries in `line_entries_monthly` already include those transfers.
+Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 stops in July 2018, before the line passed to ViaMobilidade: afterward the package publishes its counts only as entries, in `line_entries_monthly`. Those counts already include transfers.
 
 ```{r}
 glimpse(line_transported_monthly)

@@ -4,7 +4,7 @@
 
 * Added `read_metro_infrastructure()` for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.
 
-* Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 and from CPTM. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. No data changed (#75).
+* Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 and from CPTM. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too. No data changed (#75).
 
 # metrosp 2.1.0
 
@@ -38,9 +38,9 @@ The exported datasets now use a consistent `<grain>_<measure>_<frequency>` conve
 
 * Renamed the station monthly dataset to `station_transported_monthly`: METRO's file measures transported passengers (boardings plus transfers), not turnstile entries. Summed over a line's stations its `mdu` usually comes within 2% of the line's `mdu` in `line_transported_monthly`.
 
-* Dropped Line 5 rows from August 2018 onward from `station_transported_monthly`. The Dataverse feed does not label Line 5 transfers after the ViaMobilidade handover; station data for that era stays in `station_entries_daily`. METRO-era Line 5 (January 2016 to July 2018) is unchanged.
+* Dropped Line 5 rows from August 2018 onward from `station_transported_monthly`. After the ViaMobilidade handover the Dataverse feed gives one Line 5 count, which does not separate transfers from turnstile entries; station data for that era stays in `station_entries_daily`. METRO-era Line 5 (January 2016 to July 2018) is unchanged.
 
-* Added Line 4 to `line_transported_monthly` from January 2012 with all five metrics, summing turnstile entries and transfers from the Dataverse feed. Line 5 stays absent after August 2018: its feed does not label transfers.
+* Added Line 4 to `line_transported_monthly` from January 2012 with all five metrics, summing turnstile entries and transfers from the Dataverse feed. Line 5 stays absent after August 2018: its feed does not separate transfers, and the package publishes its counts only as entries.
 
 * `line_transported_monthly` now counts individual passengers, like the other demand datasets. METRO publishes transported counts in thousands, and 1.x kept that unit; `value` is now multiplied by 1000. `read_metro_demand()` rescales 1.x release assets the same way.
 
