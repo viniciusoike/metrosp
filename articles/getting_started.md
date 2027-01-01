@@ -209,9 +209,8 @@ series by line. Entries on the METRO lines and on Line 5 include
 turnstile entries and transfers arriving from other operators; Line 4
 counts turnstiles only. Transported passengers include transfers between
 lines, so those counts usually exceed entries for comparable line and
-month coverage. Line 5’s transported data ends in July 2018: METRO’s
-August 2018 figures cover only the days before the handover, so that
-month is dropped.
+month coverage. On Line 5 the two measures are equal, because its
+entries already include transfers.
 
 The data is aggregated into metrics:
 
@@ -288,10 +287,10 @@ METRÔ publishes it in thousands, so values are rounded to the thousand;
 Line 4 comes from the Dataverse in individual passengers.
 
 Line 4 runs from January 2012 with all five metrics, summing turnstile
-entries and transfers. Line 5 stops in July 2018, before the line passed
-to ViaMobilidade: afterward the package publishes its counts only as
-entries, in `line_entries_monthly`. Those counts already include
-transfers.
+entries and transfers. Line 5 changes source in August 2018, when the
+line passed to ViaMobilidade. The bundled snapshot used here stops at
+that month; `read_metro_demand("line_transported_monthly")` returns the
+later months.
 
 ``` r
 
@@ -320,8 +319,8 @@ daily_avg <- line_transported_monthly |>
 ```
 
 The plot below shows the daily average (business days) passengers
-transported by metro line. The Lilac panel stops in 2018, when Line 5
-left the METRÔ reports.
+transported by metro line. The Lilac panel stops in 2018 because the
+bundled snapshot predates the later Line 5 months.
 
 Code
 
@@ -350,9 +349,10 @@ This dataset is identified by month (`date`), line (`line_number`,
 metric. `station_name` is the current display label and `value` is the
 daily average on business days. It measures transported passengers —
 boardings plus transfers — so grouping by `station_id` gives boardings
-across a complex’s platforms, not people entering it. Line 5 covers
-January 2016–July 2018 only; later station data lives in
-`station_entries_daily`.
+across a complex’s platforms, not people entering it. In the bundled
+snapshot Line 5 covers January 2016–July 2018;
+`read_metro_demand("station_transported_monthly")` returns the later
+months.
 
 ``` r
 

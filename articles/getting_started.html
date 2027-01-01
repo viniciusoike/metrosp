@@ -227,7 +227,7 @@
 </div>
 <section class="level2"><h3 id="entrance-and-transported">Entrance and Transported<a class="anchor" aria-label="anchor" href="#entrance-and-transported"></a>
 </h3>
-<p>Both <code>line_entries_monthly</code> and <code>line_transported_monthly</code> are monthly series by line. Entries on the METRO lines and on Line 5 include turnstile entries and transfers arriving from other operators; Line 4 counts turnstiles only. Transported passengers include transfers between lines, so those counts usually exceed entries for comparable line and month coverage. Line 5’s transported data ends in July 2018: METRO’s August 2018 figures cover only the days before the handover, so that month is dropped.</p>
+<p>Both <code>line_entries_monthly</code> and <code>line_transported_monthly</code> are monthly series by line. Entries on the METRO lines and on Line 5 include turnstile entries and transfers arriving from other operators; Line 4 counts turnstiles only. Transported passengers include transfers between lines, so those counts usually exceed entries for comparable line and month coverage. On Line 5 the two measures are equal, because its entries already include transfers.</p>
 <p>The data is aggregated into metrics:</p>
 <ul>
 <li>
@@ -290,7 +290,7 @@
 </section><section class="level3"><h4 id="transported">Transported<a class="anchor" aria-label="anchor" href="#transported"></a>
 </h4>
 <p>This dataset has the same columns and unit as <code>line_entries_monthly</code>. METRÔ publishes it in thousands, so values are rounded to the thousand; Line 4 comes from the Dataverse in individual passengers.</p>
-<p>Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 stops in July 2018, before the line passed to ViaMobilidade: afterward the package publishes its counts only as entries, in <code>line_entries_monthly</code>. Those counts already include transfers.</p>
+<p>Line 4 runs from January 2012 with all five metrics, summing turnstile entries and transfers. Line 5 changes source in August 2018, when the line passed to ViaMobilidade. The bundled snapshot used here stops at that month; <code>read_metro_demand("line_transported_monthly")</code> returns the later months.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="va">line_transported_monthly</span><span class="op">)</span></span>
@@ -312,7 +312,7 @@
 <code class="sourceCode R"><span><span class="va">daily_avg</span> <span class="op">&lt;-</span> <span class="va">line_transported_monthly</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"mdu"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>The plot below shows the daily average (business days) passengers transported by metro line. The Lilac panel stops in 2018, when Line 5 left the METRÔ reports.</p>
+<p>The plot below shows the daily average (business days) passengers transported by metro line. The Lilac panel stops in 2018 because the bundled snapshot predates the later Line 5 months.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">daily_avg</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">line_name</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -336,7 +336,7 @@
 </div>
 </section></section><section class="level2"><h3 id="station-transported">Station Transported<a class="anchor" aria-label="anchor" href="#station-transported"></a>
 </h3>
-<p>This dataset is identified by month (<code>date</code>), line (<code>line_number</code>, <code>line_name</code>), physical station (<code>station_id</code>), and the constant <code>mdu</code> metric. <code>station_name</code> is the current display label and <code>value</code> is the daily average on business days. It measures transported passengers — boardings plus transfers — so grouping by <code>station_id</code> gives boardings across a complex’s platforms, not people entering it. Line 5 covers January 2016–July 2018 only; later station data lives in <code>station_entries_daily</code>.</p>
+<p>This dataset is identified by month (<code>date</code>), line (<code>line_number</code>, <code>line_name</code>), physical station (<code>station_id</code>), and the constant <code>mdu</code> metric. <code>station_name</code> is the current display label and <code>value</code> is the daily average on business days. It measures transported passengers — boardings plus transfers — so grouping by <code>station_id</code> gives boardings across a complex’s platforms, not people entering it. In the bundled snapshot Line 5 covers January 2016–July 2018; <code>read_metro_demand("station_transported_monthly")</code> returns the later months.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="va">station_transported_monthly</span><span class="op">)</span></span>

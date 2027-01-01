@@ -135,7 +135,7 @@ table {
 </tbody>
 </table>
 <p>A <strong>passenger entry</strong> (<em>entrada de passageiros</em>) includes a turnstile entry; the METRO lines and Line 5 also count transfers arriving from other operators, while Line 4 counts turnstiles only. A <strong>transported passenger</strong> (<em>passageiro transportado</em>) boarded a train on that line, whether through a turnstile or by transferring from another line.</p>
-<p>All four datasets count individual passengers. <code>line_transported_monthly</code> covers Line 4 from 2012 and Line 5 only through July 2018; <code>station_transported_monthly</code> covers Line 5 only through July 2018.</p>
+<p>All four datasets count individual passengers. <code>line_transported_monthly</code> covers Line 4 from 2012. Line 5 has no value for May 2019 in the monthly datasets.</p>
 <p><code>line_service_monthly</code> describes the supply side: the minimum interval between trains and the commercial speed of each METRO-operated line, from 2021. <code><a href="../reference/read_metro_service.html">read_metro_service()</a></code> reads its published version.</p>
 <p><code>line_infrastructure_monthly</code> records reported station counts and line lengths for METRO-operated Lines 1, 2, 3, and 15. <code><a href="../reference/read_metro_infrastructure.html">read_metro_infrastructure()</a></code> reads its published version.</p>
 <p>Four further datasets support analysis. <code>rail_lines</code> and <code>rail_stations</code> carry route and station geometries; <code>calendar_spo</code> and <code>metro_colors</code> are lookup tables.</p>
@@ -189,7 +189,7 @@ table {
 <td><code>station_transported_monthly</code></td>
 <td>station <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> month</td>
 <td>METRO + Dataverse</td>
-<td>Lines 1, 2, 3, 4, 5 (to Jul 2018), and 15</td>
+<td>Lines 1, 2, 3, 4, 5, and 15</td>
 </tr>
 <tr class="even">
 <td><code>station_entries_daily</code></td>
@@ -223,8 +223,8 @@ table {
 </tr>
 </tbody>
 </table>
-<p><strong>METRO SP transparency portal.</strong> The Companhia do Metropolitano de São Paulo publishes monthly demand reports at its <a href="https://transparencia.metrosp.com.br/dataset/demanda" class="external-link">transparency portal</a>, covering Lines 1, 2, 3, 15, and Line 5 through July 2018. Values are reported in thousands. Its <a href="https://transparencia.metrosp.com.br/dataset/oferta" class="external-link"><em>oferta</em> tables</a> supply <code>line_service_monthly</code>.</p>
-<p><strong>Insper Dataverse.</strong> Line 4 (ViaQuatro) and Line 5 from August 2018 (ViaMobilidade) come from the <a href="https://doi.org/10.60873/FK2/UTGQ0I" class="external-link">Insper Dataverse</a>, starting January 2012 and August 2018 respectively. Counts are not rounded to the nearest thousand, so the pipeline multiplies METRO values by 1,000 before combining the two. The feed is daily, and a month enters the monthly datasets only when the feed covers every day of it.</p>
+<p><strong>METRO SP transparency portal.</strong> The Companhia do Metropolitano de São Paulo publishes monthly demand reports at its <a href="https://transparencia.metrosp.com.br/dataset/demanda" class="external-link">transparency portal</a>, covering Lines 1, 2, 3, 15, and Line 5 through August 3, 2018. Values are reported in thousands. Its <a href="https://transparencia.metrosp.com.br/dataset/oferta" class="external-link"><em>oferta</em> tables</a> supply <code>line_service_monthly</code>.</p>
+<p><strong>Insper Dataverse.</strong> Line 4 (ViaQuatro) and Line 5 from August 4, 2018 (ViaMobilidade) come from the <a href="https://doi.org/10.60873/FK2/UTGQ0I" class="external-link">Insper Dataverse</a>, starting January 2012 and August 2018 respectively. Counts are not rounded to the nearest thousand, so the pipeline multiplies METRO values by 1,000 before combining the two. The feed is daily, and a month enters the monthly datasets only when the feed covers every day of it. Line 5 in August 2018 adds METRO’s count for August 1–3 to the feed’s count for August 4–31.</p>
 <p><strong>GeoSampa.</strong> Line and station geometries come from <a href="https://geosampa.prefeitura.sp.gov.br/" class="external-link">GeoSampa</a>, the City of São Paulo’s open geospatial platform. Both currently operating and planned infrastructure are included.</p>
 <p><strong>Station identity.</strong> <code>station_id</code> identifies a physical station complex, while <code>station_name</code> retains the official name used by each station member. Complex membership is maintained in a committed crosswalk from official network sources; it is not inferred from name similarity or distance. Thus Consolação and Paulista retain different names but share one <code>station_id</code>.</p>
 <p>The term <em>producer</em> is deliberate. Combining these sources takes substantial cleaning, and the pipeline that does it lives in the package’s <a href="https://github.com/viniciusoike/metrosp/tree/main/data-raw" class="external-link">GitHub repository</a>.</p>
@@ -404,7 +404,7 @@ table {
 </section><section class="level2"><h3 id="station_transported_monthly">
 <code>station_transported_monthly</code><a class="anchor" aria-label="anchor" href="#station_transported_monthly"></a>
 </h3>
-<p>Monthly average weekday passengers transported per station. Only the weekday average is available at the station level; <code>line_transported_monthly</code> carries all five metrics at the line level. Grouping by <code>station_id</code> gives boardings across a complex’s platforms, not people entering it. Line 5 covers January 2016–July 2018 only.</p>
+<p>Monthly average weekday passengers transported per station. Only the weekday average is available at the station level; <code>line_transported_monthly</code> carries all five metrics at the line level. Grouping by <code>station_id</code> gives boardings across a complex’s platforms, not people entering it. Line 5 comes from METRO through July 2018 and from the Dataverse afterwards.</p>
 <table class="table caption-top">
 <caption>
 <code>station_transported_monthly</code> columns</caption>

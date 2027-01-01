@@ -142,8 +142,10 @@ rebuilt data is published on every pipeline run at
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 <code>line_entries_monthly</code>, and August 2018 in
-<code>line_transported_monthly</code>. It also predates the zero totals of
-Line 15 from March to May 2020, which are <code>NA</code> in the snapshot.</p>
+<code>line_transported_monthly</code>. It also lacks the Line 5 transported counts
+after the handover, and the Line 15 totals from March to May 2020 are
+<code>NA</code> in it instead of zero. Use <code><a href="read_metro_demand.html">read_metro_demand</a></code> to read
+the published values.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

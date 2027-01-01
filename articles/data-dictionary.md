@@ -27,9 +27,8 @@ passenger** (*passageiro transportado*) boarded a train on that line,
 whether through a turnstile or by transferring from another line.
 
 All four datasets count individual passengers.
-`line_transported_monthly` covers Line 4 from 2012 and Line 5 only
-through July 2018; `station_transported_monthly` covers Line 5 only
-through July 2018.
+`line_transported_monthly` covers Line 4 from 2012. Line 5 has no value
+for May 2019 in the monthly datasets.
 
 `line_service_monthly` describes the supply side: the minimum interval
 between trains and the commercial speed of each METRO-operated line,
@@ -84,7 +83,7 @@ Three producers stand behind these datasets.
 |----|----|----|----|
 | `line_entries_monthly` | line $`\times`$ month $`\times`$ metric | METRO + Dataverse | All |
 | `line_transported_monthly` | line $`\times`$ month $`\times`$ metric | METRO + Dataverse | Lines 1, 2, 3, 4, 5, and 15 |
-| `station_transported_monthly` | station $`\times`$ month | METRO + Dataverse | Lines 1, 2, 3, 4, 5 (to Jul 2018), and 15 |
+| `station_transported_monthly` | station $`\times`$ month | METRO + Dataverse | Lines 1, 2, 3, 4, 5, and 15 |
 | `station_entries_daily` | station $`\times`$ day | METRO + Dataverse | All |
 | `line_service_monthly` | line $`\times`$ month $`\times`$ metric | METRO | Lines 1, 2, 3, and 15 |
 | `line_infrastructure_monthly` | line $`\times`$ observed month $`\times`$ metric | METRO | Lines 1, 2, 3, and 15 |
@@ -96,18 +95,20 @@ Producer and granularity by dataset {.table .caption-top}
 **METRO SP transparency portal.** The Companhia do Metropolitano de São
 Paulo publishes monthly demand reports at its [transparency
 portal](https://transparencia.metrosp.com.br/dataset/demanda), covering
-Lines 1, 2, 3, 15, and Line 5 through July 2018. Values are reported in
-thousands. Its [*oferta*
+Lines 1, 2, 3, 15, and Line 5 through August 3, 2018. Values are
+reported in thousands. Its [*oferta*
 tables](https://transparencia.metrosp.com.br/dataset/oferta) supply
 `line_service_monthly`.
 
-**Insper Dataverse.** Line 4 (ViaQuatro) and Line 5 from August 2018
+**Insper Dataverse.** Line 4 (ViaQuatro) and Line 5 from August 4, 2018
 (ViaMobilidade) come from the [Insper
 Dataverse](https://doi.org/10.60873/FK2/UTGQ0I), starting January 2012
 and August 2018 respectively. Counts are not rounded to the nearest
 thousand, so the pipeline multiplies METRO values by 1,000 before
 combining the two. The feed is daily, and a month enters the monthly
-datasets only when the feed covers every day of it.
+datasets only when the feed covers every day of it. Line 5 in August
+2018 adds METRO’s count for August 1–3 to the feed’s count for August
+4–31.
 
 **GeoSampa.** Line and station geometries come from
 [GeoSampa](https://geosampa.prefeitura.sp.gov.br/), the City of São
@@ -195,7 +196,8 @@ Monthly average weekday passengers transported per station. Only the
 weekday average is available at the station level;
 `line_transported_monthly` carries all five metrics at the line level.
 Grouping by `station_id` gives boardings across a complex’s platforms,
-not people entering it. Line 5 covers January 2016–July 2018 only.
+not people entering it. Line 5 comes from METRO through July 2018 and
+from the Dataverse afterwards.
 
 | Column | Type | Description |
 |----|----|----|
