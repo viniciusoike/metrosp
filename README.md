@@ -19,8 +19,8 @@ several operators. Most of it is already
 [public](https://transparencia.metrosp.com.br/dataset/demanda), but it
 is scattered across poorly structured CSV and PDF files.
 
-METRÔ publishes lines 1, 2, 3, 15, and line 5 through July 2018 on its
-open data portal. Line 4, and line 5 from August 2018 onward, come from
+METRÔ publishes lines 1, 2, 3, 15, and line 5 through August 3, 2018 on
+its open data portal. Line 4, and line 5 from August 4, 2018 onward, come from
 the Insper Dataverse.
 
 All datasets are bundled with the package, so they load without a

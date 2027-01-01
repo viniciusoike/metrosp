@@ -433,7 +433,7 @@ test_that("Line 5 in August 2018 adds up METRO and the Dataverse", {
   value <- stats::setNames(stations$value, stations$station_name)
   expect_length(value, 13L)
   expect_equal(value[["Santo Amaro"]], (3 * 86000 + 1810922) / 23)
-  # Opened on August 18, so only the Dataverse counts it.
+  # METRO does not list it, so it averages the ten business days in the feed.
   expect_equal(value[["Moema"]], 2424.5)
 })
 

@@ -63,9 +63,9 @@ portal).
 \code{Bloqueio} plus \code{Integracao}).
 \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal);
 August 2018 (both sources); September 2018–2026, except May 2019
-(Insper Dataverse, whose single count includes transfers). Ten
-stations opened from November 2017 on, and under the Dataverse a
-station's first month averages only the days it was open.
+(Insper Dataverse, whose single count includes transfers). A
+station that enters the Dataverse partway through a month averages only
+the business days the feed reports.
 \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 January 2021 onward (Jardim Colonial added), January 2016–2026

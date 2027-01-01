@@ -93,7 +93,7 @@ line5_handover_stations <- function(stations_historic, daily_4_5) {
     cli::cli_abort("METRO and the Dataverse name Line 5 stations differently.")
   }
 
-  # A station METRO does not list opened later and averages its own days.
+  # A station METRO does not list averages only the days the feed reports.
   stations |>
     left_join(metro, by = join_by(station_name)) |>
     mutate(

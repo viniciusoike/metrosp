@@ -81,9 +81,9 @@ Three producers stand behind these datasets.
 | `rail_stations` | station (spatial) | GeoSampa | All |
 : Producer and granularity by dataset
 
-**METRO SP transparency portal.** The Companhia do Metropolitano de São Paulo publishes monthly demand reports at its [transparency portal](https://transparencia.metrosp.com.br/dataset/demanda), covering Lines 1, 2, 3, 15, and Line 5 through July 2018. Values are reported in thousands. Its [*oferta* tables](https://transparencia.metrosp.com.br/dataset/oferta) supply `line_service_monthly`.
+**METRO SP transparency portal.** The Companhia do Metropolitano de São Paulo publishes monthly demand reports at its [transparency portal](https://transparencia.metrosp.com.br/dataset/demanda), covering Lines 1, 2, 3, 15, and Line 5 through August 3, 2018. Values are reported in thousands. Its [*oferta* tables](https://transparencia.metrosp.com.br/dataset/oferta) supply `line_service_monthly`.
 
-**Insper Dataverse.** Line 4 (ViaQuatro) and Line 5 from August 2018 (ViaMobilidade) come from the [Insper Dataverse](https://doi.org/10.60873/FK2/UTGQ0I), starting January 2012 and August 2018 respectively. Counts are not rounded to the nearest thousand, so the pipeline multiplies METRO values by 1,000 before combining the two. The feed is daily, and a month enters the monthly datasets only when the feed covers every day of it. Line 5 in August 2018 adds METRO's count for August 1--3 to the feed's count for August 4--31.
+**Insper Dataverse.** Line 4 (ViaQuatro) and Line 5 from August 4, 2018 (ViaMobilidade) come from the [Insper Dataverse](https://doi.org/10.60873/FK2/UTGQ0I), starting January 2012 and August 2018 respectively. Counts are not rounded to the nearest thousand, so the pipeline multiplies METRO values by 1,000 before combining the two. The feed is daily, and a month enters the monthly datasets only when the feed covers every day of it. Line 5 in August 2018 adds METRO's count for August 1--3 to the feed's count for August 4--31.
 
 **GeoSampa.** Line and station geometries come from [GeoSampa](https://geosampa.prefeitura.sp.gov.br/), the City of São Paulo's open geospatial platform. Both currently operating and planned infrastructure are included.
 
