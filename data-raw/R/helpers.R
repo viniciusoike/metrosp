@@ -295,10 +295,12 @@ label_line_number <- function(labels) {
 
 #' Month marker that a block's footnotes explain as "no operation" ("**").
 #' METRO reuses the same marks for other notes, so the marker is identified by
-#' its text. Returns character(0) when the block has no such note.
+#' its text. The pattern leaves out notes about part of a month ("aos domingos").
+#' Returns character(0) when the block has no such note.
 not_operated_mark <- function(footnotes) {
   footnotes <- stringi::stri_trans_general(footnotes, "Latin-ASCII")
-  marks <- stringr::str_match(footnotes, "^(\\*+) ?Nao houve operacao")[, 2]
+  pattern <- "^\"?(\\*+) ?Nao houve operacao devido"
+  marks <- stringr::str_match(footnotes, pattern)[, 2]
   marks[!is.na(marks)]
 }
 

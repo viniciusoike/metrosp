@@ -132,6 +132,19 @@ test_that("the mark works on any line and month of its own block only", {
   expect_equal(zeros$date, as.Date(c("2020-01-01", "2020-02-01")))
 })
 
+test_that("the closure note is read by its text, quoted or not", {
+  closed <- "Jan**;-;-;-;-;-"
+  quoted <- read_annual_line_file(closed, paste0('"', not_operated, '"'))
+  expect_equal(sum(quoted$value == 0, na.rm = TRUE), 1)
+
+  # A note about some days does not say that the whole month was closed.
+  sundays <- read_annual_line_file(
+    closed,
+    "** N\u00e3o houve opera\u00e7\u00e3o aos domingos devido a testes"
+  )
+  expect_equal(sum(sundays$value == 0, na.rm = TRUE), 0)
+})
+
 test_that("a marked month with published averages keeps its missing total", {
   result <- read_annual_line_file("Jan**;-;16;7;-;23", not_operated)
   expect_equal(sum(result$value == 0, na.rm = TRUE), 0)
