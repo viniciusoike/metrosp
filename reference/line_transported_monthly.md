@@ -89,6 +89,11 @@ from turnstile entries. The package publishes it only as entries, in
 [`line_entries_monthly`](https://viniciusoike.github.io/metrosp/reference/line_entries_monthly.md),
 and it already includes the transfers.
 
+Line 15 did not operate from March to May 2020, while its fleet was
+under inspection. Those months have a `total` of zero, and the averages
+and the daily peak are `NA`. See
+[`line_entries_monthly`](https://viniciusoike.github.io/metrosp/reference/line_entries_monthly.md).
+
 METRO SP publishes these counts in thousands of passengers. They are
 multiplied by 1000 here, so `value` counts individual passengers like
 every other demand dataset and carries METRO's rounding to the thousand.
@@ -133,7 +138,8 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026
 in `line_entries_monthly`, and August 2018 in
-`line_transported_monthly`.
+`line_transported_monthly`. It also predates the zero totals of Line 15
+from March to May 2020, which are `NA` in the snapshot.
 
 ## See also
 

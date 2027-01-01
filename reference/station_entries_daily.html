@@ -121,6 +121,8 @@ fraction of a percent.</p>
 </ul><p>Some stations appear on multiple lines (e.g., Ana Rosa on Lines 1 and 2,
 Paraíso on Lines 1 and 2, Sé on Lines 1 and 3). These are recorded
 separately for each line.</p>
+<p>Line 15 has no rows from February 29 to May 31, 2020. METRO reports a
+control system test on the first day and no operation from March to May.</p>
 <p>Days beyond the last published data point for each line are trimmed
 during assembly; interior <code>NA</code>s (e.g. operational outages) are
 preserved.</p>
@@ -140,7 +142,8 @@ rebuilt data is published on every pipeline run at
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 <code>line_entries_monthly</code>, and August 2018 in
-<code>line_transported_monthly</code>.</p>
+<code>line_transported_monthly</code>. It also predates the zero totals of
+Line 15 from March to May 2020, which are <code>NA</code> in the snapshot.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -127,6 +127,10 @@ reports and reconciled against the published totals. July
 that name repeats the transported figures. Lines 1, 2, 3, 5, and 15
 therefore carry no value for that month; Line 4 comes from the Dataverse
 and is unaffected.</p>
+<p>Line 15 did not operate from March to May 2020: METRO reports that the
+fleet was under inspection after a tire burst on one train. Those months
+have a <code>total</code> of zero. The averages and the daily peak are <code>NA</code>
+because there were no operating days.</p>
 <p>Entries on the METRO lines and on Line 5 include transfers arriving from
 other operators. Line 4 entries count turnstiles only. The Dataverse feed
 does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
@@ -165,7 +169,8 @@ rebuilt data is published on every pipeline run at
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 <code>line_entries_monthly</code>, and August 2018 in
-<code>line_transported_monthly</code>.</p>
+<code>line_transported_monthly</code>. It also predates the zero totals of
+Line 15 from March to May 2020, which are <code>NA</code> in the snapshot.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

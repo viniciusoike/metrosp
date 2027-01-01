@@ -92,6 +92,9 @@ Some stations appear on multiple lines (e.g., Ana Rosa on Lines 1 and 2,
 Paraíso on Lines 1 and 2, Sé on Lines 1 and 3). These are recorded
 separately for each line.
 
+Line 15 has no rows from February 29 to May 31, 2020. METRO reports a
+control system test on the first day and no operation from March to May.
+
 Days beyond the last published data point for each line are trimmed
 during assembly; interior `NA`s (e.g. operational outages) are
 preserved.
@@ -112,7 +115,8 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026
 in `line_entries_monthly`, and August 2018 in
-`line_transported_monthly`.
+`line_transported_monthly`. It also predates the zero totals of Line 15
+from March to May 2020, which are `NA` in the snapshot.
 
 ## See also
 

@@ -627,6 +627,30 @@ control system testing. Sunday averages (`mdo`) for these months reflect
 zero or near-zero ridership, which is a testing artifact rather than
 demand.
 
+#### Line 15 closure in 2020
+
+Line 15 (Prata) did not operate from March to May 2020. METRO marks the
+three months in its 2020 demand files with the note:
+
+> Não houve operação devido à inspeção da frota motivada pelo rompimento
+> de um pneu de uma composição.
+
+The fleet was under inspection after a tire burst on one train. The
+tables treat the closure as follows.
+
+- `line_entries_monthly` and `line_transported_monthly` have a `total`
+  of zero. The averages (`mdu`, `msa`, `mdo`) and the daily peak (`max`)
+  are `NA`, because there were no operating days. METRO’s own 2020
+  averages for the line also leave these months out.
+- `station_transported_monthly` and `station_entries_daily` have no Line
+  15 rows for these months. The daily table also lacks February 29,
+  2020, which METRO marks as a control system test.
+
+The bundled snapshot still has `NA` in the six totals. The published
+data read by
+[`read_metro_demand()`](https://viniciusoike.github.io/metrosp/reference/read_metro_demand.md)
+has the zeros.
+
 ### Rounding in station averages
 
 The METRO source rounds station-level averages to the nearest thousand.
@@ -662,8 +686,8 @@ If a 2017 figure looks wrong, please open an issue.
 Months (or days, for `station_entries_daily`) beyond the last published
 data point for each line are trimmed during assembly, so the datasets do
 not contain unpublished trailing `NA` rows. Interior `NA` values — for
-example, days when Line 15 (Silver) was not operating — are preserved
-as-is.
+example, the averages of Line 15 (Silver) [while it was closed in
+2020](#line-15-closure-in-2020) — are preserved as-is.
 
 ## Source attribution
 

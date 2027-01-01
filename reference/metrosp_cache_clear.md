@@ -32,9 +32,9 @@ to inspect cached files.
 old <- options(metrosp.cache_dir = tempfile("metrosp-cache"))
 
 metrosp_cache_clear("2026-09")
-#> ℹ Nothing cached in /tmp/RtmpkUMXQz/metrosp-cache1e8e44630792.
+#> ℹ Nothing cached in /tmp/RtmpsmJaSS/metrosp-cache1e8c1d4a278.
 metrosp_cache_clear()
-#> ℹ Nothing cached in /tmp/RtmpkUMXQz/metrosp-cache1e8e44630792.
+#> ℹ Nothing cached in /tmp/RtmpsmJaSS/metrosp-cache1e8c1d4a278.
 
 options(old)
 ```

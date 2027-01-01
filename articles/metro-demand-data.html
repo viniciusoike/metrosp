@@ -770,6 +770,20 @@ table {
 <section class="level3"><h4 id="line-15-sunday-closures">Line 15 Sunday closures<a class="anchor" aria-label="anchor" href="#line-15-sunday-closures"></a>
 </h4>
 <p>In February and March 2018, Line 15 (Prata) was closed on Sundays for control system testing. Sunday averages (<code>mdo</code>) for these months reflect zero or near-zero ridership, which is a testing artifact rather than demand.</p>
+</section><section class="level3"><h4 id="line-15-closure-in-2020">Line 15 closure in 2020<a class="anchor" aria-label="anchor" href="#line-15-closure-in-2020"></a>
+</h4>
+<p>Line 15 (Prata) did not operate from March to May 2020. METRO marks the three months in its 2020 demand files with the note:</p>
+<blockquote>
+<p>Não houve operação devido à inspeção da frota motivada pelo rompimento de um pneu de uma composição.</p>
+</blockquote>
+<p>The fleet was under inspection after a tire burst on one train. The tables treat the closure as follows.</p>
+<ul>
+<li>
+<code>line_entries_monthly</code> and <code>line_transported_monthly</code> have a <code>total</code> of zero. The averages (<code>mdu</code>, <code>msa</code>, <code>mdo</code>) and the daily peak (<code>max</code>) are <code>NA</code>, because there were no operating days. METRO’s own 2020 averages for the line also leave these months out.</li>
+<li>
+<code>station_transported_monthly</code> and <code>station_entries_daily</code> have no Line 15 rows for these months. The daily table also lacks February 29, 2020, which METRO marks as a control system test.</li>
+</ul>
+<p>The bundled snapshot still has <code>NA</code> in the six totals. The published data read by <code><a href="../reference/read_metro_demand.html">read_metro_demand()</a></code> has the zeros.</p>
 </section></section><section class="level2"><h3 id="rounding-in-station-averages">Rounding in station averages<a class="anchor" aria-label="anchor" href="#rounding-in-station-averages"></a>
 </h3>
 <p>The METRO source rounds station-level averages to the nearest thousand. The sum of individual station values may not equal the line total due to this rounding. The original note states:</p>
@@ -786,7 +800,7 @@ table {
 <p>If a 2017 figure looks wrong, please open an issue.</p>
 </section><section class="level2"><h3 id="trailing-months-and-na-values">Trailing months and NA values<a class="anchor" aria-label="anchor" href="#trailing-months-and-na-values"></a>
 </h3>
-<p>Months (or days, for <code>station_entries_daily</code>) beyond the last published data point for each line are trimmed during assembly, so the datasets do not contain unpublished trailing <code>NA</code> rows. Interior <code>NA</code> values — for example, days when Line 15 (Silver) was not operating — are preserved as-is.</p>
+<p>Months (or days, for <code>station_entries_daily</code>) beyond the last published data point for each line are trimmed during assembly, so the datasets do not contain unpublished trailing <code>NA</code> rows. Interior <code>NA</code> values — for example, the averages of Line 15 (Silver) <a href="#line-15-closure-in-2020">while it was closed in 2020</a> — are preserved as-is.</p>
 </section></section><section class="section level2"><h2 id="source-attribution">Source attribution<a class="anchor" aria-label="anchor" href="#source-attribution"></a>
 </h2>
 <p>The datasets in this package are heavily processed and curated, so cite the package as well as the original producers. Run <code>citation("metrosp")</code> for the entry.</p>
