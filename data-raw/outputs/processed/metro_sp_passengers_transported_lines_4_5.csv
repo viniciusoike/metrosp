@@ -404,41 +404,81 @@ date,line_number,metric_abb,metric,value,year
 2018-09-01,4,mdu,Average on Business Days,799465.4210526316,2018
 2018-09-01,4,msa,Average on Saturdays,410556.4,2018
 2018-09-01,4,total,Total,18079757,2018
+2018-09-01,5,max,Daily Peak,345035,2018
+2018-09-01,5,mdo,Average on Sundays,92541.6,2018
+2018-09-01,5,mdu,Average on Business Days,322641.2105263158,2018
+2018-09-01,5,msa,Average on Saturdays,182231.8,2018
+2018-09-01,5,total,Total,7631616,2018
 2018-10-01,4,max,Daily Peak,828013,2018
 2018-10-01,4,mdo,Average on Sundays,117066.25,2018
 2018-10-01,4,mdu,Average on Business Days,760539.5454545454,2018
 2018-10-01,4,msa,Average on Saturdays,361826.25,2018
 2018-10-01,4,total,Total,18903233,2018
+2018-10-01,5,max,Daily Peak,502485,2018
+2018-10-01,5,mdo,Average on Sundays,131303.25,2018
+2018-10-01,5,mdu,Average on Business Days,423779.04545454547,2018
+2018-10-01,5,msa,Average on Saturdays,227249.75,2018
+2018-10-01,5,total,Total,10896615,2018
 2018-11-01,4,max,Daily Peak,802462,2018
 2018-11-01,4,mdo,Average on Sundays,211290.5,2018
 2018-11-01,4,mdu,Average on Business Days,711252.9,2018
 2018-11-01,4,msa,Average on Saturdays,354190.75,2018
 2018-11-01,4,total,Total,16981015,2018
+2018-11-01,5,max,Daily Peak,551561,2018
+2018-11-01,5,mdo,Average on Sundays,155714.75,2018
+2018-11-01,5,mdu,Average on Business Days,489239.4,2018
+2018-11-01,5,msa,Average on Saturdays,267857.25,2018
+2018-11-01,5,total,Total,11833446,2018
 2018-12-01,4,max,Daily Peak,794823,2018
 2018-12-01,4,mdo,Average on Sundays,230646.2,2018
 2018-12-01,4,mdu,Average on Business Days,666118.1,2018
 2018-12-01,4,msa,Average on Saturdays,373228,2018
 2018-12-01,4,total,Total,16457846,2018
+2018-12-01,5,max,Daily Peak,559374,2018
+2018-12-01,5,mdo,Average on Sundays,177958.4,2018
+2018-12-01,5,mdu,Average on Business Days,477579.05,2018
+2018-12-01,5,msa,Average on Saturdays,300936.2,2018
+2018-12-01,5,total,Total,12053260,2018
 2019-01-01,4,max,Daily Peak,712882,2019
 2019-01-01,4,mdo,Average on Sundays,201905.5,2019
 2019-01-01,4,mdu,Average on Business Days,633464.1363636364,2019
 2019-01-01,4,msa,Average on Saturdays,313254.25,2019
 2019-01-01,4,total,Total,16127292,2019
+2019-01-01,5,max,Daily Peak,501872,2019
+2019-01-01,5,mdo,Average on Sundays,149536.75,2019
+2019-01-01,5,mdu,Average on Business Days,444397.04545454547,2019
+2019-01-01,5,msa,Average on Saturdays,250506.25,2019
+2019-01-01,5,total,Total,11482235,2019
 2019-02-01,4,max,Daily Peak,808440,2019
 2019-02-01,4,mdo,Average on Sundays,270282.75,2019
 2019-02-01,4,mdu,Average on Business Days,764879.25,2019
 2019-02-01,4,msa,Average on Saturdays,436662.5,2019
 2019-02-01,4,total,Total,18125366,2019
+2019-02-01,5,max,Daily Peak,565065,2019
+2019-02-01,5,mdo,Average on Sundays,162875.75,2019
+2019-02-01,5,mdu,Average on Business Days,534571.15,2019
+2019-02-01,5,msa,Average on Saturdays,293096.5,2019
+2019-02-01,5,total,Total,12515312,2019
 2019-03-01,4,max,Daily Peak,834772,2019
 2019-03-01,4,mdo,Average on Sundays,258800.4,2019
 2019-03-01,4,mdu,Average on Business Days,763486.7368421053,2019
 2019-03-01,4,msa,Average on Saturdays,426169.6,2019
 2019-03-01,4,total,Total,18687713,2019
+2019-03-01,5,max,Daily Peak,584536,2019
+2019-03-01,5,mdo,Average on Sundays,166982.2,2019
+2019-03-01,5,mdu,Average on Business Days,554911.8421052631,2019
+2019-03-01,5,msa,Average on Saturdays,296583.2,2019
+2019-03-01,5,total,Total,13331642,2019
 2019-04-01,4,max,Daily Peak,843427,2019
 2019-04-01,4,mdo,Average on Sundays,224642.25,2019
 2019-04-01,4,mdu,Average on Business Days,807119.0952380953,2019
 2019-04-01,4,msa,Average on Saturdays,386008.5,2019
 2019-04-01,4,total,Total,19609235,2019
+2019-04-01,5,max,Daily Peak,607416,2019
+2019-04-01,5,mdo,Average on Sundays,166141.25,2019
+2019-04-01,5,mdu,Average on Business Days,582159.6666666666,2019
+2019-04-01,5,msa,Average on Saturdays,303652.25,2019
+2019-04-01,5,total,Total,14284719,2019
 2019-05-01,4,max,Daily Peak,847711,2019
 2019-05-01,4,mdo,Average on Sundays,248616,2019
 2019-05-01,4,mdu,Average on Business Days,809458.5909090909,2019
@@ -449,408 +489,818 @@ date,line_number,metric_abb,metric,value,year
 2019-06-01,4,mdu,Average on Business Days,767258.1052631579,2019
 2019-06-01,4,msa,Average on Saturdays,387799,2019
 2019-06-01,4,total,Total,18015820,2019
+2019-06-01,5,max,Daily Peak,583446,2019
+2019-06-01,5,mdo,Average on Sundays,164206.8,2019
+2019-06-01,5,mdu,Average on Business Days,535743.7368421053,2019
+2019-06-01,5,msa,Average on Saturdays,299639.6,2019
+2019-06-01,5,total,Total,12703149,2019
 2019-07-01,4,max,Daily Peak,760089,2019
 2019-07-01,4,mdo,Average on Sundays,219907.25,2019
 2019-07-01,4,mdu,Average on Business Days,700690.1304347826,2019
 2019-07-01,4,msa,Average on Saturdays,378425,2019
 2019-07-01,4,total,Total,18509202,2019
+2019-07-01,5,max,Daily Peak,545934,2019
+2019-07-01,5,mdo,Average on Sundays,162915.5,2019
+2019-07-01,5,mdu,Average on Business Days,503437.8695652174,2019
+2019-07-01,5,msa,Average on Saturdays,294814,2019
+2019-07-01,5,total,Total,13409989,2019
 2019-08-01,4,max,Daily Peak,837943,2019
 2019-08-01,4,mdo,Average on Sundays,221467.75,2019
 2019-08-01,4,mdu,Average on Business Days,810068.5454545454,2019
 2019-08-01,4,msa,Average on Saturdays,394039,2019
 2019-08-01,4,total,Total,20677574,2019
+2019-08-01,5,max,Daily Peak,600211,2019
+2019-08-01,5,mdo,Average on Sundays,159461.75,2019
+2019-08-01,5,mdu,Average on Business Days,585759.6363636364,2019
+2019-08-01,5,msa,Average on Saturdays,311986.8,2019
+2019-08-01,5,total,Total,15084493,2019
 2019-09-01,4,max,Daily Peak,854977,2019
 2019-09-01,4,mdo,Average on Sundays,231485.8,2019
 2019-09-01,4,mdu,Average on Business Days,817995.4761904762,2019
 2019-09-01,4,msa,Average on Saturdays,384965.25,2019
 2019-09-01,4,total,Total,19875195,2019
+2019-09-01,5,max,Daily Peak,629384,2019
+2019-09-01,5,mdo,Average on Sundays,176761.2,2019
+2019-09-01,5,mdu,Average on Business Days,599868.1904761905,2019
+2019-09-01,5,msa,Average on Saturdays,310776.25,2019
+2019-09-01,5,total,Total,14724143,2019
 2019-10-01,4,max,Daily Peak,854085,2019
 2019-10-01,4,mdo,Average on Sundays,252054,2019
 2019-10-01,4,mdu,Average on Business Days,818433.3913043478,2019
 2019-10-01,4,msa,Average on Saturdays,386065.75,2019
 2019-10-01,4,total,Total,21376447,2019
+2019-10-01,5,max,Daily Peak,622298,2019
+2019-10-01,5,mdo,Average on Sundays,189140,2019
+2019-10-01,5,mdu,Average on Business Days,606351.0434782609,2019
+2019-10-01,5,msa,Average on Saturdays,323189,2019
+2019-10-01,5,total,Total,15995390,2019
 2019-11-01,4,max,Daily Peak,871559,2019
 2019-11-01,4,mdo,Average on Sundays,235121.25,2019
 2019-11-01,4,mdu,Average on Business Days,811429.1,2019
 2019-11-01,4,msa,Average on Saturdays,391916,2019
 2019-11-01,4,total,Total,19401389,2019
+2019-11-01,5,max,Daily Peak,643796,2019
+2019-11-01,5,mdo,Average on Sundays,181517.5,2019
+2019-11-01,5,mdu,Average on Business Days,602883.15,2019
+2019-11-01,5,msa,Average on Saturdays,316143.4,2019
+2019-11-01,5,total,Total,14569395,2019
 2019-12-01,4,max,Daily Peak,859023,2019
 2019-12-01,4,mdo,Average on Sundays,258351,2019
 2019-12-01,4,mdu,Average on Business Days,702843.619047619,2019
 2019-12-01,4,msa,Average on Saturdays,399694.5,2019
 2019-12-01,4,total,Total,17774398,2019
+2019-12-01,5,max,Daily Peak,640532,2019
+2019-12-01,5,mdo,Average on Sundays,200722,2019
+2019-12-01,5,mdu,Average on Business Days,542766.5714285715,2019
+2019-12-01,5,msa,Average on Saturdays,346355,2019
+2019-12-01,5,total,Total,13908163,2019
 2020-01-01,4,max,Daily Peak,776516,2020
 2020-01-01,4,mdo,Average on Sundays,200171.5,2020
 2020-01-01,4,mdu,Average on Business Days,701809.3636363636,2020
 2020-01-01,4,msa,Average on Saturdays,334505.25,2020
 2020-01-01,4,total,Total,17710221,2020
+2020-01-01,5,max,Daily Peak,579509,2020
+2020-01-01,5,mdo,Average on Sundays,167016.75,2020
+2020-01-01,5,mdu,Average on Business Days,534506.2727272727,2020
+2020-01-01,5,msa,Average on Saturdays,279100.25,2020
+2020-01-01,5,total,Total,13660334,2020
 2020-02-01,4,max,Daily Peak,853120,2020
 2020-02-01,4,mdo,Average on Sundays,307836.25,2020
 2020-02-01,4,mdu,Average on Business Days,780757.1111111111,2020
 2020-02-01,4,msa,Average on Saturdays,441094,2020
 2020-02-01,4,total,Total,18285805,2020
+2020-02-01,5,max,Daily Peak,649949,2020
+2020-02-01,5,mdo,Average on Sundays,196009.5,2020
+2020-02-01,5,mdu,Average on Business Days,602057.6666666666,2020
+2020-02-01,5,msa,Average on Saturdays,330124,2020
+2020-02-01,5,total,Total,13805590,2020
 2020-03-01,4,max,Daily Peak,861486,2020
 2020-03-01,4,mdo,Average on Sundays,149618,2020
 2020-03-01,4,mdu,Average on Business Days,520837.59090909094,2020
 2020-03-01,4,msa,Average on Saturdays,231547.25,2020
 2020-03-01,4,total,Total,13132706,2020
+2020-03-01,5,max,Daily Peak,652477,2020
+2020-03-01,5,mdo,Average on Sundays,126188.2,2020
+2020-03-01,5,mdu,Average on Business Days,418740.3636363636,2020
+2020-03-01,5,msa,Average on Saturdays,207781.5,2020
+2020-03-01,5,total,Total,10674355,2020
 2020-04-01,4,max,Daily Peak,173980,2020
 2020-04-01,4,mdo,Average on Sundays,47601,2020
 2020-04-01,4,mdu,Average on Business Days,158029.1,2020
 2020-04-01,4,msa,Average on Saturdays,82700,2020
 2020-04-01,4,total,Total,3806107,2020
+2020-04-01,5,max,Daily Peak,165710,2020
+2020-04-01,5,mdo,Average on Sundays,51255.5,2020
+2020-04-01,5,mdu,Average on Business Days,150169.4,2020
+2020-04-01,5,msa,Average on Saturdays,88679.5,2020
+2020-04-01,5,total,Total,3695176,2020
 2020-05-01,4,max,Daily Peak,182105,2020
 2020-05-01,4,mdo,Average on Sundays,48763.8,2020
 2020-05-01,4,mdu,Average on Business Days,164809.8,2020
 2020-05-01,4,msa,Average on Saturdays,90851.6,2020
 2020-05-01,4,total,Total,4061491,2020
+2020-05-01,5,max,Daily Peak,174686,2020
+2020-05-01,5,mdo,Average on Sundays,55540.6,2020
+2020-05-01,5,mdu,Average on Business Days,158154.4,2020
+2020-05-01,5,msa,Average on Saturdays,98911.8,2020
+2020-05-01,5,total,Total,4008172,2020
 2020-06-01,4,max,Daily Peak,230273,2020
 2020-06-01,4,mdo,Average on Sundays,60107.75,2020
 2020-06-01,4,mdu,Average on Business Days,209556.04761904763,2020
 2020-06-01,4,msa,Average on Saturdays,113336,2020
 2020-06-01,4,total,Total,5277830,2020
+2020-06-01,5,max,Daily Peak,221263,2020
+2020-06-01,5,mdo,Average on Sundays,65109,2020
+2020-06-01,5,mdu,Average on Business Days,200705.7142857143,2020
+2020-06-01,5,msa,Average on Saturdays,121035,2020
+2020-06-01,5,total,Total,5139394,2020
 2020-07-01,4,max,Daily Peak,276020,2020
 2020-07-01,4,mdo,Average on Sundays,71084,2020
 2020-07-01,4,mdu,Average on Business Days,255081,2020
 2020-07-01,4,msa,Average on Saturdays,148274.75,2020
 2020-07-01,4,total,Total,6744298,2020
+2020-07-01,5,max,Daily Peak,263659,2020
+2020-07-01,5,mdo,Average on Sundays,78089.5,2020
+2020-07-01,5,mdu,Average on Business Days,243835.26086956522,2020
+2020-07-01,5,msa,Average on Saturdays,155974,2020
+2020-07-01,5,total,Total,6544465,2020
 2020-08-01,4,max,Daily Peak,311668,2020
 2020-08-01,4,mdo,Average on Sundays,80856,2020
 2020-08-01,4,mdu,Average on Business Days,289514.71428571426,2020
 2020-08-01,4,msa,Average on Saturdays,167426.2,2020
 2020-08-01,4,total,Total,7321220,2020
+2020-08-01,5,max,Daily Peak,298548,2020
+2020-08-01,5,mdo,Average on Sundays,85449.2,2020
+2020-08-01,5,mdu,Average on Business Days,276795.14285714284,2020
+2020-08-01,5,msa,Average on Saturdays,172003.6,2020
+2020-08-01,5,total,Total,7099962,2020
 2020-09-01,4,max,Daily Peak,338257,2020
 2020-09-01,4,mdo,Average on Sundays,94690.5,2020
 2020-09-01,4,mdu,Average on Business Days,319589.90476190473,2020
 2020-09-01,4,msa,Average on Saturdays,193345.25,2020
 2020-09-01,4,total,Total,7980561,2020
+2020-09-01,5,max,Daily Peak,322658,2020
+2020-09-01,5,mdo,Average on Sundays,97872.5,2020
+2020-09-01,5,mdu,Average on Business Days,306267,2020
+2020-09-01,5,msa,Average on Saturdays,195905.5,2020
+2020-09-01,5,total,Total,7728136,2020
 2020-10-01,4,max,Daily Peak,367531,2020
 2020-10-01,4,mdo,Average on Sundays,107466,2020
 2020-10-01,4,mdu,Average on Business Days,347210.4285714286,2020
 2020-10-01,4,msa,Average on Saturdays,207559.2,2020
 2020-10-01,4,total,Total,8886092,2020
+2020-10-01,5,max,Daily Peak,348101,2020
+2020-10-01,5,mdo,Average on Sundays,105313.75,2020
+2020-10-01,5,mdu,Average on Business Days,334212.3333333333,2020
+2020-10-01,5,msa,Average on Saturdays,208229.6,2020
+2020-10-01,5,total,Total,8614156,2020
 2020-11-01,4,max,Daily Peak,385060,2020
 2020-11-01,4,mdo,Average on Sundays,122275,2020
 2020-11-01,4,mdu,Average on Business Days,365218.45,2020
 2020-11-01,4,msa,Average on Saturdays,233877,2020
 2020-11-01,4,total,Total,8975744,2020
+2020-11-01,5,max,Daily Peak,372288,2020
+2020-11-01,5,mdo,Average on Sundays,115535.6,2020
+2020-11-01,5,mdu,Average on Business Days,351659.1,2020
+2020-11-01,5,msa,Average on Saturdays,232871.25,2020
+2020-11-01,5,total,Total,8668876,2020
 2020-12-01,4,max,Daily Peak,392093,2020
 2020-12-01,4,mdo,Average on Sundays,114248.75,2020
 2020-12-01,4,mdu,Average on Business Days,336980.40909090906,2020
 2020-12-01,4,msa,Average on Saturdays,213028.25,2020
 2020-12-01,4,total,Total,8787707,2020
+2020-12-01,5,max,Daily Peak,384500,2020
+2020-12-01,5,mdo,Average on Sundays,118477,2020
+2020-12-01,5,mdu,Average on Business Days,336922.8181818182,2020
+2020-12-01,5,msa,Average on Saturdays,221890.75,2020
+2020-12-01,5,total,Total,8844030,2020
 2021-01-01,4,max,Daily Peak,365610,2021
 2021-01-01,4,mdo,Average on Sundays,101059.8,2021
 2021-01-01,4,mdu,Average on Business Days,331467.55,2021
 2021-01-01,4,msa,Average on Saturdays,172370.4,2021
 2021-01-01,4,total,Total,8052828,2021
+2021-01-01,5,max,Daily Peak,359542,2021
+2021-01-01,5,mdo,Average on Sundays,104223.4,2021
+2021-01-01,5,mdu,Average on Business Days,326671.9,2021
+2021-01-01,5,msa,Average on Saturdays,183309.4,2021
+2021-01-01,5,total,Total,8032518,2021
 2021-02-01,4,max,Daily Peak,375698,2021
 2021-02-01,4,mdo,Average on Sundays,110236,2021
 2021-02-01,4,mdu,Average on Business Days,363129.5,2021
 2021-02-01,4,msa,Average on Saturdays,206123.25,2021
 2021-02-01,4,total,Total,8405700,2021
+2021-02-01,5,max,Daily Peak,369511,2021
+2021-02-01,5,mdo,Average on Sundays,112047.5,2021
+2021-02-01,5,mdu,Average on Business Days,358991.8888888889,2021
+2021-02-01,5,msa,Average on Saturdays,214150.5,2021
+2021-02-01,5,total,Total,8373511,2021
 2021-03-01,4,max,Daily Peak,373030,2021
 2021-03-01,4,mdo,Average on Sundays,68877,2021
 2021-03-01,4,mdu,Average on Business Days,271863.2173913043,2021
 2021-03-01,4,msa,Average on Saturdays,135390.75,2021
 2021-03-01,4,total,Total,7069925,2021
+2021-03-01,5,max,Daily Peak,377314,2021
+2021-03-01,5,mdo,Average on Sundays,77156.25,2021
+2021-03-01,5,mdu,Average on Business Days,282969.04347826086,2021
+2021-03-01,5,msa,Average on Saturdays,153277.75,2021
+2021-03-01,5,total,Total,7430024,2021
 2021-04-01,4,max,Daily Peak,317744,2021
 2021-04-01,4,mdo,Average on Sundays,76875,2021
 2021-04-01,4,mdu,Average on Business Days,272763.65,2021
 2021-04-01,4,msa,Average on Saturdays,141651,2021
 2021-04-01,4,total,Total,6540659,2021
+2021-04-01,5,max,Daily Peak,326843,2021
+2021-04-01,5,mdo,Average on Sundays,84217.75,2021
+2021-04-01,5,mdu,Average on Business Days,285113.75,2021
+2021-04-01,5,msa,Average on Saturdays,160446.5,2021
+2021-04-01,5,total,Total,6912898,2021
 2021-05-01,4,max,Daily Peak,346339,2021
 2021-05-01,4,mdo,Average on Sundays,103434.4,2021
 2021-05-01,4,mdu,Average on Business Days,324521.85714285716,2021
 2021-05-01,4,msa,Average on Saturdays,193324.8,2021
 2021-05-01,4,total,Total,8298755,2021
+2021-05-01,5,max,Daily Peak,348888,2021
+2021-05-01,5,mdo,Average on Sundays,104854.8,2021
+2021-05-01,5,mdu,Average on Business Days,327858,2021
+2021-05-01,5,msa,Average on Saturdays,199743,2021
+2021-05-01,5,total,Total,8408007,2021
 2021-06-01,4,max,Daily Peak,357681,2021
 2021-06-01,4,mdo,Average on Sundays,113678.25,2021
 2021-06-01,4,mdu,Average on Business Days,341909.61904761905,2021
 2021-06-01,4,msa,Average on Saturdays,216801.25,2021
 2021-06-01,4,total,Total,8735193,2021
+2021-06-01,5,max,Daily Peak,358508,2021
+2021-06-01,5,mdo,Average on Sundays,113906.75,2021
+2021-06-01,5,mdu,Average on Business Days,345770.61904761905,2021
+2021-06-01,5,msa,Average on Saturdays,222472.5,2021
+2021-06-01,5,total,Total,8843686,2021
 2021-07-01,4,max,Daily Peak,374051,2021
 2021-07-01,4,mdo,Average on Sundays,119448.25,2021
 2021-07-01,4,mdu,Average on Business Days,343762.1818181818,2021
 2021-07-01,4,msa,Average on Saturdays,222673.2,2021
 2021-07-01,4,total,Total,9153927,2021
+2021-07-01,5,max,Daily Peak,373695,2021
+2021-07-01,5,mdo,Average on Sundays,118114,2021
+2021-07-01,5,mdu,Average on Business Days,344068.45454545453,2021
+2021-07-01,5,msa,Average on Saturdays,221006.2,2021
+2021-07-01,5,total,Total,9146993,2021
 2021-08-01,4,max,Daily Peak,404763,2021
 2021-08-01,4,mdo,Average on Sundays,129011.2,2021
 2021-08-01,4,mdu,Average on Business Days,385683.5909090909,2021
 2021-08-01,4,msa,Average on Saturdays,231198.5,2021
 2021-08-01,4,total,Total,10054889,2021
+2021-08-01,5,max,Daily Peak,400389,2021
+2021-08-01,5,mdo,Average on Sundays,124118,2021
+2021-08-01,5,mdu,Average on Business Days,383765.54545454547,2021
+2021-08-01,5,msa,Average on Saturdays,235115.5,2021
+2021-08-01,5,total,Total,10003894,2021
 2021-09-01,4,max,Daily Peak,430991,2021
 2021-09-01,4,mdo,Average on Sundays,148874,2021
 2021-09-01,4,mdu,Average on Business Days,408960.4761904762,2021
 2021-09-01,4,msa,Average on Saturdays,252363.75,2021
 2021-09-01,4,total,Total,10407203,2021
+2021-09-01,5,max,Daily Peak,412189,2021
+2021-09-01,5,mdo,Average on Sundays,137384.75,2021
+2021-09-01,5,mdu,Average on Business Days,398914.38095238095,2021
+2021-09-01,5,msa,Average on Saturdays,250684.5,2021
+2021-09-01,5,total,Total,10096548,2021
 2021-10-01,4,max,Daily Peak,478420,2021
 2021-10-01,4,mdo,Average on Sundays,146867.6,2021
 2021-10-01,4,mdu,Average on Business Days,434269.6,2021
 2021-10-01,4,msa,Average on Saturdays,270896.8,2021
 2021-10-01,4,total,Total,10938528,2021
+2021-10-01,5,max,Daily Peak,440638,2021
+2021-10-01,5,mdo,Average on Sundays,130839.8,2021
+2021-10-01,5,mdu,Average on Business Days,416750.15,2021
+2021-10-01,5,msa,Average on Saturdays,263121.2,2021
+2021-10-01,5,total,Total,10470437,2021
 2021-11-01,4,max,Daily Peak,497474,2021
 2021-11-01,4,mdo,Average on Sundays,188665,2021
 2021-11-01,4,mdu,Average on Business Days,469227.1,2021
 2021-11-01,4,msa,Average on Saturdays,300213,2021
 2021-11-01,4,total,Total,11711891,2021
+2021-11-01,5,max,Daily Peak,459230,2021
+2021-11-01,5,mdo,Average on Sundays,160609.75,2021
+2021-11-01,5,mdu,Average on Business Days,442985.9,2021
+2021-11-01,5,msa,Average on Saturdays,285375.75,2021
+2021-11-01,5,total,Total,10990576,2021
 2021-12-01,4,max,Daily Peak,514812,2021
 2021-12-01,4,mdo,Average on Sundays,183100.75,2021
 2021-12-01,4,mdu,Average on Business Days,423652.3913043478,2021
 2021-12-01,4,msa,Average on Saturdays,272632.5,2021
 2021-12-01,4,total,Total,11566938,2021
+2021-12-01,5,max,Daily Peak,479794,2021
+2021-12-01,5,mdo,Average on Sundays,165940.5,2021
+2021-12-01,5,mdu,Average on Business Days,405605.17391304346,2021
+2021-12-01,5,msa,Average on Saturdays,261281,2021
+2021-12-01,5,total,Total,11037805,2021
 2022-01-01,4,max,Daily Peak,420108,2022
 2022-01-01,4,mdo,Average on Sundays,135967.6,2022
 2022-01-01,4,mdu,Average on Business Days,381931.95238095237,2022
 2022-01-01,4,msa,Average on Saturdays,209476.8,2022
 2022-01-01,4,total,Total,9747793,2022
+2022-01-01,5,max,Daily Peak,397229,2022
+2022-01-01,5,mdo,Average on Sundays,123897,2022
+2022-01-01,5,mdu,Average on Business Days,364576.5714285714,2022
+2022-01-01,5,msa,Average on Saturdays,202183.8,2022
+2022-01-01,5,total,Total,9286512,2022
 2022-02-01,4,max,Daily Peak,487274,2022
 2022-02-01,4,mdo,Average on Sundays,179689.25,2022
 2022-02-01,4,mdu,Average on Business Days,460493,2022
 2022-02-01,4,msa,Average on Saturdays,289192.25,2022
 2022-02-01,4,total,Total,10903868,2022
+2022-02-01,5,max,Daily Peak,449898,2022
+2022-02-01,5,mdo,Average on Sundays,145497.75,2022
+2022-02-01,5,mdu,Average on Business Days,434018.5789473684,2022
+2022-02-01,5,msa,Average on Saturdays,269904.5,2022
+2022-02-01,5,total,Total,10179547,2022
 2022-03-01,4,max,Daily Peak,571319,2022
 2022-03-01,4,mdo,Average on Sundays,169607.75,2022
 2022-03-01,4,mdu,Average on Business Days,522444.13636363635,2022
 2022-03-01,4,msa,Average on Saturdays,321053.25,2022
 2022-03-01,4,total,Total,13678782,2022
+2022-03-01,5,max,Daily Peak,499586,2022
+2022-03-01,5,mdo,Average on Sundays,151432.25,2022
+2022-03-01,5,mdu,Average on Business Days,469377.1818181818,2022
+2022-03-01,5,msa,Average on Saturdays,287819.25,2022
+2022-03-01,5,total,Total,12297044,2022
 2022-04-01,4,max,Daily Peak,591210,2022
 2022-04-01,4,mdo,Average on Sundays,164873.25,2022
 2022-04-01,4,mdu,Average on Business Days,550024.5263157894,2022
 2022-04-01,4,msa,Average on Saturdays,298755.8,2022
 2022-04-01,4,total,Total,13020483,2022
+2022-04-01,5,max,Daily Peak,500258,2022
+2022-04-01,5,mdo,Average on Sundays,154667,2022
+2022-04-01,5,mdu,Average on Business Days,481998.5789473684,2022
+2022-04-01,5,msa,Average on Saturdays,275509,2022
+2022-04-01,5,total,Total,11532786,2022
 2022-05-01,4,max,Daily Peak,606108,2022
 2022-05-01,4,mdo,Average on Sundays,199521.2,2022
 2022-05-01,4,mdu,Average on Business Days,569163.1818181818,2022
 2022-05-01,4,msa,Average on Saturdays,337691,2022
 2022-05-01,4,total,Total,14869960,2022
+2022-05-01,5,max,Daily Peak,507219,2022
+2022-05-01,5,mdo,Average on Sundays,159749.2,2022
+2022-05-01,5,mdu,Average on Business Days,488297.8181818182,2022
+2022-05-01,5,msa,Average on Saturdays,299873.25,2022
+2022-05-01,5,total,Total,12740791,2022
 2022-06-01,4,max,Daily Peak,587652,2022
 2022-06-01,4,mdo,Average on Sundays,223521.5,2022
 2022-06-01,4,mdu,Average on Business Days,559599.619047619,2022
 2022-06-01,4,msa,Average on Saturdays,322697.5,2022
 2022-06-01,4,total,Total,14241257,2022
+2022-06-01,5,max,Daily Peak,541787,2022
+2022-06-01,5,mdo,Average on Sundays,155875.75,2022
+2022-06-01,5,mdu,Average on Business Days,479752.6666666667,2022
+2022-06-01,5,msa,Average on Saturdays,283956.75,2022
+2022-06-01,5,total,Total,12099733,2022
 2022-07-01,4,max,Daily Peak,586314,2022
 2022-07-01,4,mdo,Average on Sundays,203953.2,2022
 2022-07-01,4,mdu,Average on Business Days,548129.7619047619,2022
 2022-07-01,4,msa,Average on Saturdays,328552.2,2022
 2022-07-01,4,total,Total,14173252,2022
+2022-07-01,5,max,Daily Peak,484268,2022
+2022-07-01,5,mdo,Average on Sundays,164457.6,2022
+2022-07-01,5,mdu,Average on Business Days,466201.6666666667,2022
+2022-07-01,5,msa,Average on Saturdays,285904.8,2022
+2022-07-01,5,total,Total,12042047,2022
 2022-08-01,4,max,Daily Peak,640197,2022
 2022-08-01,4,mdo,Average on Sundays,192913,2022
 2022-08-01,4,mdu,Average on Business Days,599691.9130434783,2022
 2022-08-01,4,msa,Average on Saturdays,327853.5,2022
 2022-08-01,4,total,Total,15875980,2022
+2022-08-01,5,max,Daily Peak,519060,2022
+2022-08-01,5,mdo,Average on Sundays,156226.25,2022
+2022-08-01,5,mdu,Average on Business Days,500741.4347826087,2022
+2022-08-01,5,msa,Average on Saturdays,292181,2022
+2022-08-01,5,total,Total,13310682,2022
 2022-09-01,4,max,Daily Peak,653671,2022
 2022-09-01,4,mdo,Average on Sundays,205373.25,2022
 2022-09-01,4,mdu,Average on Business Days,619319.4285714285,2022
 2022-09-01,4,msa,Average on Saturdays,341254.75,2022
 2022-09-01,4,total,Total,15425354,2022
+2022-09-01,5,max,Daily Peak,517398,2022
+2022-09-01,5,mdo,Average on Sundays,153907.75,2022
+2022-09-01,5,mdu,Average on Business Days,505504.1904761905,2022
+2022-09-01,5,msa,Average on Saturdays,298025.5,2022
+2022-09-01,5,total,Total,12606293,2022
 2022-10-01,4,max,Daily Peak,660204,2022
 2022-10-01,4,mdo,Average on Sundays,210184.2,2022
 2022-10-01,4,mdu,Average on Business Days,626831.6,2022
 2022-10-01,4,msa,Average on Saturdays,350848,2022
 2022-10-01,4,total,Total,15579257,2022
+2022-10-01,5,max,Daily Peak,533038,2022
+2022-10-01,5,mdo,Average on Sundays,176268.2,2022
+2022-10-01,5,mdu,Average on Business Days,512516.8,2022
+2022-10-01,5,msa,Average on Saturdays,301322.4,2022
+2022-10-01,5,total,Total,12854252,2022
 2022-11-01,4,max,Daily Peak,662322,2022
 2022-11-01,4,mdo,Average on Sundays,205722.5,2022
 2022-11-01,4,mdu,Average on Business Days,614026.75,2022
 2022-11-01,4,msa,Average on Saturdays,356997.25,2022
 2022-11-01,4,total,Total,14971240,2022
+2022-11-01,5,max,Daily Peak,538672,2022
+2022-11-01,5,mdo,Average on Sundays,169512.75,2022
+2022-11-01,5,mdu,Average on Business Days,503709.35,2022
+2022-11-01,5,msa,Average on Saturdays,314492.25,2022
+2022-11-01,5,total,Total,12404960,2022
 2022-12-01,4,max,Daily Peak,693280,2022
 2022-12-01,4,mdo,Average on Sundays,187760.25,2022
 2022-12-01,4,mdu,Average on Business Days,544983.6363636364,2022
 2022-12-01,4,msa,Average on Saturdays,306944.8,2022
 2022-12-01,4,total,Total,14275405,2022
+2022-12-01,5,max,Daily Peak,550562,2022
+2022-12-01,5,mdo,Average on Sundays,160105,2022
+2022-12-01,5,mdu,Average on Business Days,448866.40909090906,2022
+2022-12-01,5,msa,Average on Saturdays,264374,2022
+2022-12-01,5,total,Total,11837351,2022
 2023-01-01,4,max,Daily Peak,594236,2023
 2023-01-01,4,mdo,Average on Sundays,183218.6,2023
 2023-01-01,4,mdu,Average on Business Days,519273.2272727273,2023
 2023-01-01,4,msa,Average on Saturdays,311824.5,2023
 2023-01-01,4,total,Total,13587402,2023
+2023-01-01,5,max,Daily Peak,468656,2023
+2023-01-01,5,mdo,Average on Sundays,139437,2023
+2023-01-01,5,mdu,Average on Business Days,417954.63636363635,2023
+2023-01-01,5,msa,Average on Saturdays,271011,2023
+2023-01-01,5,total,Total,10976231,2023
 2023-02-01,4,max,Daily Peak,639510,2023
 2023-02-01,4,mdo,Average on Sundays,224678,2023
 2023-02-01,4,mdu,Average on Business Days,591817.5555555555,2023
 2023-02-01,4,msa,Average on Saturdays,387563.5,2023
 2023-02-01,4,total,Total,13777330,2023
+2023-02-01,5,max,Daily Peak,516797,2023
+2023-02-01,5,mdo,Average on Sundays,161309.25,2023
+2023-02-01,5,mdu,Average on Business Days,484041.55555555556,2023
+2023-02-01,5,msa,Average on Saturdays,289518,2023
+2023-02-01,5,total,Total,11015863,2023
 2023-03-01,4,max,Daily Peak,710376,2023
 2023-03-01,4,mdo,Average on Sundays,218125.75,2023
 2023-03-01,4,mdu,Average on Business Days,648941.2608695652,2023
 2023-03-01,4,msa,Average on Saturdays,384757.25,2023
 2023-03-01,4,total,Total,17337181,2023
+2023-03-01,5,max,Daily Peak,535967,2023
+2023-03-01,5,mdo,Average on Sundays,165838,2023
+2023-03-01,5,mdu,Average on Business Days,503109.08695652173,2023
+2023-03-01,5,msa,Average on Saturdays,305227.5,2023
+2023-03-01,5,total,Total,13455771,2023
 2023-04-01,4,max,Daily Peak,701709,2023
 2023-04-01,4,mdo,Average on Sundays,201597.2,2023
 2023-04-01,4,mdu,Average on Business Days,661454.1111111111,2023
 2023-04-01,4,msa,Average on Saturdays,338323.2,2023
 2023-04-01,4,total,Total,15070780,2023
+2023-04-01,5,max,Daily Peak,527250,2023
+2023-04-01,5,mdo,Average on Sundays,160713,2023
+2023-04-01,5,mdu,Average on Business Days,510809.94444444444,2023
+2023-04-01,5,msa,Average on Saturdays,282422.8,2023
+2023-04-01,5,total,Total,11792222,2023
 2023-05-01,4,max,Daily Peak,682411,2023
 2023-05-01,4,mdo,Average on Sundays,221960.5,2023
 2023-05-01,4,mdu,Average on Business Days,661454.7272727273,2023
 2023-05-01,4,msa,Average on Saturdays,383435.25,2023
 2023-05-01,4,total,Total,17184218,2023
+2023-05-01,5,max,Daily Peak,538542,2023
+2023-05-01,5,mdo,Average on Sundays,163395.25,2023
+2023-05-01,5,mdu,Average on Business Days,523853.4090909091,2023
+2023-05-01,5,msa,Average on Saturdays,306502.25,2023
+2023-05-01,5,total,Total,13585834,2023
 2023-06-01,4,max,Daily Peak,706857,2023
 2023-06-01,4,mdo,Average on Sundays,237373,2023
 2023-06-01,4,mdu,Average on Business Days,634948.5714285715,2023
 2023-06-01,4,msa,Average on Saturdays,361313,2023
 2023-06-01,4,total,Total,16028919,2023
+2023-06-01,5,max,Daily Peak,557015,2023
+2023-06-01,5,mdo,Average on Sundays,163029.25,2023
+2023-06-01,5,mdu,Average on Business Days,510293.4761904762,2023
+2023-06-01,5,msa,Average on Saturdays,301739.5,2023
+2023-06-01,5,total,Total,12799074,2023
 2023-07-01,4,max,Daily Peak,656524,2023
 2023-07-01,4,mdo,Average on Sundays,216830.4,2023
 2023-07-01,4,mdu,Average on Business Days,599977.5714285715,2023
 2023-07-01,4,msa,Average on Saturdays,353483.8,2023
 2023-07-01,4,total,Total,15451100,2023
+2023-07-01,5,max,Daily Peak,520629,2023
+2023-07-01,5,mdo,Average on Sundays,160642.8,2023
+2023-07-01,5,mdu,Average on Business Days,493346,2023
+2023-07-01,5,msa,Average on Saturdays,295205.2,2023
+2023-07-01,5,total,Total,12639506,2023
 2023-08-01,4,max,Daily Peak,733579,2023
 2023-08-01,4,mdo,Average on Sundays,207284,2023
 2023-08-01,4,mdu,Average on Business Days,670442.3913043478,2023
 2023-08-01,4,msa,Average on Saturdays,363288.25,2023
 2023-08-01,4,total,Total,17702464,2023
+2023-08-01,5,max,Daily Peak,571948,2023
+2023-08-01,5,mdo,Average on Sundays,166445,2023
+2023-08-01,5,mdu,Average on Business Days,546235,2023
+2023-08-01,5,msa,Average on Saturdays,308584.25,2023
+2023-08-01,5,total,Total,14463522,2023
 2023-09-01,4,max,Daily Peak,709137,2023
 2023-09-01,4,mdo,Average on Sundays,243441.25,2023
 2023-09-01,4,mdu,Average on Business Days,670329.8,2023
 2023-09-01,4,msa,Average on Saturdays,375095.6,2023
 2023-09-01,4,total,Total,16528877,2023
+2023-09-01,5,max,Daily Peak,581578,2023
+2023-09-01,5,mdo,Average on Sundays,185039.5,2023
+2023-09-01,5,mdu,Average on Business Days,557280.75,2023
+2023-09-01,5,msa,Average on Saturdays,324038.8,2023
+2023-09-01,5,total,Total,13751533,2023
 2023-10-01,4,max,Daily Peak,713758,2023
 2023-10-01,4,mdo,Average on Sundays,194459.6,2023
 2023-10-01,4,mdu,Average on Business Days,644174.4285714285,2023
 2023-10-01,4,msa,Average on Saturdays,358944.5,2023
 2023-10-01,4,total,Total,16170999,2023
+2023-10-01,5,max,Daily Peak,593432,2023
+2023-10-01,5,mdo,Average on Sundays,162554.2,2023
+2023-10-01,5,mdu,Average on Business Days,546387.5238095238,2023
+2023-10-01,5,msa,Average on Saturdays,310870.75,2023
+2023-10-01,5,total,Total,13727470,2023
 2023-11-01,4,max,Daily Peak,744081,2023
 2023-11-01,4,mdo,Average on Sundays,206734,2023
 2023-11-01,4,mdu,Average on Business Days,656059.2,2023
 2023-11-01,4,msa,Average on Saturdays,370481,2023
 2023-11-01,4,total,Total,15965709,2023
+2023-11-01,5,max,Daily Peak,607230,2023
+2023-11-01,5,mdo,Average on Sundays,192847,2023
+2023-11-01,5,mdu,Average on Business Days,543511.7,2023
+2023-11-01,5,msa,Average on Saturdays,319491.75,2023
+2023-11-01,5,total,Total,13366041,2023
 2023-12-01,4,max,Daily Peak,731293,2023
 2023-12-01,4,mdo,Average on Sundays,213034,2023
 2023-12-01,4,mdu,Average on Business Days,619584.3,2023
 2023-12-01,4,msa,Average on Saturdays,352662,2023
 2023-12-01,4,total,Total,15327908,2023
+2023-12-01,5,max,Daily Peak,616297,2023
+2023-12-01,5,mdo,Average on Sundays,177580.8,2023
+2023-12-01,5,mdu,Average on Business Days,538071.9,2023
+2023-12-01,5,msa,Average on Saturdays,319393.8,2023
+2023-12-01,5,total,Total,13356570,2023
 2024-01-01,4,max,Daily Peak,642585,2024
 2024-01-01,4,mdo,Average on Sundays,193185.75,2024
 2024-01-01,4,mdu,Average on Business Days,545901.8181818182,2024
 2024-01-01,4,msa,Average on Saturdays,331104.75,2024
 2024-01-01,4,total,Total,14220651,2024
+2024-01-01,5,max,Daily Peak,540716,2024
+2024-01-01,5,mdo,Average on Sundays,157226,2024
+2024-01-01,5,mdu,Average on Business Days,469837.86363636365,2024
+2024-01-01,5,msa,Average on Saturdays,284458.25,2024
+2024-01-01,5,total,Total,12206513,2024
 2024-02-01,4,max,Daily Peak,698034,2024
 2024-02-01,4,mdo,Average on Sundays,252145.75,2024
 2024-02-01,4,mdu,Average on Business Days,646242.8421052631,2024
 2024-02-01,4,msa,Average on Saturdays,385022.75,2024
 2024-02-01,4,total,Total,15453832,2024
+2024-02-01,5,max,Daily Peak,575671,2024
+2024-02-01,5,mdo,Average on Sundays,186860.25,2024
+2024-02-01,5,mdu,Average on Business Days,546428.3157894737,2024
+2024-02-01,5,msa,Average on Saturdays,314104,2024
+2024-02-01,5,total,Total,12935768,2024
 2024-03-01,4,max,Daily Peak,712499,2024
 2024-03-01,4,mdo,Average on Sundays,207666.4,2024
 2024-03-01,4,mdu,Average on Business Days,685690.05,2024
 2024-03-01,4,msa,Average on Saturdays,345894.4,2024
 2024-03-01,4,total,Total,16687404,2024
+2024-03-01,5,max,Daily Peak,597488,2024
+2024-03-01,5,mdo,Average on Sundays,163756.2,2024
+2024-03-01,5,mdu,Average on Business Days,576993.95,2024
+2024-03-01,5,msa,Average on Saturdays,305118,2024
+2024-03-01,5,total,Total,14067190,2024
 2024-04-01,4,max,Daily Peak,726099,2024
 2024-04-01,4,mdo,Average on Sundays,207708.25,2024
 2024-04-01,4,mdu,Average on Business Days,689228.7727272727,2024
 2024-04-01,4,msa,Average on Saturdays,370262.5,2024
 2024-04-01,4,total,Total,17474916,2024
+2024-04-01,5,max,Daily Peak,588968,2024
+2024-04-01,5,mdo,Average on Sundays,169034,2024
+2024-04-01,5,mdu,Average on Business Days,575283.5,2024
+2024-04-01,5,msa,Average on Saturdays,322706.75,2024
+2024-04-01,5,total,Total,14623200,2024
 2024-05-01,4,max,Daily Peak,721637,2024
 2024-05-01,4,mdo,Average on Sundays,192996.5,2024
 2024-05-01,4,mdu,Average on Business Days,676324.9047619047,2024
 2024-05-01,4,msa,Average on Saturdays,363619.75,2024
 2024-05-01,4,total,Total,16942091,2024
+2024-05-01,5,max,Daily Peak,596564,2024
+2024-05-01,5,mdo,Average on Sundays,161783.25,2024
+2024-05-01,5,mdu,Average on Business Days,567590.9047619047,2024
+2024-05-01,5,msa,Average on Saturdays,320919.75,2024
+2024-05-01,5,total,Total,14281741,2024
 2024-06-01,4,max,Daily Peak,704301,2024
 2024-06-01,4,mdo,Average on Sundays,235522.8,2024
 2024-06-01,4,mdu,Average on Business Days,670887.25,2024
 2024-06-01,4,msa,Average on Saturdays,367848,2024
 2024-06-01,4,total,Total,16434599,2024
+2024-06-01,5,max,Daily Peak,588675,2024
+2024-06-01,5,mdo,Average on Sundays,168646.8,2024
+2024-06-01,5,mdu,Average on Business Days,566186.3,2024
+2024-06-01,5,msa,Average on Saturdays,319037.6,2024
+2024-06-01,5,total,Total,13762148,2024
 2024-07-01,4,max,Daily Peak,676226,2024
 2024-07-01,4,mdo,Average on Sundays,213105.75,2024
 2024-07-01,4,mdu,Average on Business Days,601513.4782608695,2024
 2024-07-01,4,msa,Average on Saturdays,359111,2024
 2024-07-01,4,total,Total,16123677,2024
+2024-07-01,5,max,Daily Peak,556031,2024
+2024-07-01,5,mdo,Average on Sundays,166324.25,2024
+2024-07-01,5,mdu,Average on Business Days,507341.1304347826,2024
+2024-07-01,5,msa,Average on Saturdays,307955,2024
+2024-07-01,5,total,Total,13565963,2024
 2024-08-01,4,max,Daily Peak,753671,2024
 2024-08-01,4,mdo,Average on Sundays,205682.25,2024
 2024-08-01,4,mdu,Average on Business Days,686274.7727272727,2024
 2024-08-01,4,msa,Average on Saturdays,358500.2,2024
 2024-08-01,4,total,Total,17713275,2024
+2024-08-01,5,max,Daily Peak,602147,2024
+2024-08-01,5,mdo,Average on Sundays,160574.25,2024
+2024-08-01,5,mdu,Average on Business Days,575728.3636363636,2024
+2024-08-01,5,msa,Average on Saturdays,315008.6,2024
+2024-08-01,5,total,Total,14883364,2024
 2024-09-01,4,max,Daily Peak,732960,2024
 2024-09-01,4,mdo,Average on Sundays,201137.2,2024
 2024-09-01,4,mdu,Average on Business Days,693845.7619047619,2024
 2024-09-01,4,msa,Average on Saturdays,361173,2024
 2024-09-01,4,total,Total,17021139,2024
+2024-09-01,5,max,Daily Peak,601143,2024
+2024-09-01,5,mdo,Average on Sundays,175265.8,2024
+2024-09-01,5,mdu,Average on Business Days,582043.9047619047,2024
+2024-09-01,5,msa,Average on Saturdays,309539,2024
+2024-09-01,5,total,Total,14337407,2024
 2024-10-01,4,max,Daily Peak,750924,2024
 2024-10-01,4,mdo,Average on Sundays,191771.5,2024
 2024-10-01,4,mdu,Average on Business Days,698898,2024
 2024-10-01,4,msa,Average on Saturdays,357996.75,2024
 2024-10-01,4,total,Total,18273727,2024
+2024-10-01,5,max,Daily Peak,602562,2024
+2024-10-01,5,mdo,Average on Sundays,183471.75,2024
+2024-10-01,5,mdu,Average on Business Days,581830.6521739131,2024
+2024-10-01,5,msa,Average on Saturdays,299125,2024
+2024-10-01,5,total,Total,15312492,2024
 2024-11-01,4,max,Daily Peak,742517,2024
 2024-11-01,4,mdo,Average on Sundays,197104,2024
 2024-11-01,4,mdu,Average on Business Days,714059.3684210526,2024
 2024-11-01,4,msa,Average on Saturdays,369076.6,2024
 2024-11-01,4,total,Total,16802440,2024
+2024-11-01,5,max,Daily Peak,615427,2024
+2024-11-01,5,mdo,Average on Sundays,183815.5,2024
+2024-11-01,5,mdu,Average on Business Days,598991.3157894737,2024
+2024-11-01,5,msa,Average on Saturdays,316520,2024
+2024-11-01,5,total,Total,14215537,2024
 2024-12-01,4,max,Daily Peak,744113,2024
 2024-12-01,4,mdo,Average on Sundays,224754.8,2024
 2024-12-01,4,mdu,Average on Business Days,596592.8095238095,2024
 2024-12-01,4,msa,Average on Saturdays,374771.5,2024
 2024-12-01,4,total,Total,15257053,2024
+2024-12-01,5,max,Daily Peak,623116,2024
+2024-12-01,5,mdo,Average on Sundays,189125.2,2024
+2024-12-01,5,mdu,Average on Business Days,518549.90476190473,2024
+2024-12-01,5,msa,Average on Saturdays,341314,2024
+2024-12-01,5,total,Total,13307358,2024
 2025-01-01,4,max,Daily Peak,653817,2025
 2025-01-01,4,mdo,Average on Sundays,197244,2025
 2025-01-01,4,mdu,Average on Business Days,589525.1818181818,2025
 2025-01-01,4,msa,Average on Saturdays,311231.5,2025
 2025-01-01,4,total,Total,15116821,2025
+2025-01-01,5,max,Daily Peak,543732,2025
+2025-01-01,5,mdo,Average on Sundays,154479,2025
+2025-01-01,5,mdu,Average on Business Days,499300.63636363635,2025
+2025-01-01,5,msa,Average on Saturdays,278577.5,2025
+2025-01-01,5,total,Total,12817495,2025
 2025-02-01,4,max,Daily Peak,758699,2025
 2025-02-01,4,mdo,Average on Sundays,225945.25,2025
 2025-02-01,4,mdu,Average on Business Days,691407.95,2025
 2025-02-01,4,msa,Average on Saturdays,391550.75,2025
 2025-02-01,4,total,Total,16298143,2025
+2025-02-01,5,max,Daily Peak,607088,2025
+2025-02-01,5,mdo,Average on Sundays,166200.75,2025
+2025-02-01,5,mdu,Average on Business Days,582224.4,2025
+2025-02-01,5,msa,Average on Saturdays,311943,2025
+2025-02-01,5,total,Total,13557063,2025
 2025-03-01,4,max,Daily Peak,747372,2025
 2025-03-01,4,mdo,Average on Sundays,227391,2025
 2025-03-01,4,mdu,Average on Business Days,697010.7368421053,2025
 2025-03-01,4,msa,Average on Saturdays,389303.2,2025
 2025-03-01,4,total,Total,16985109,2025
+2025-03-01,5,max,Daily Peak,606699,2025
+2025-03-01,5,mdo,Average on Sundays,174583.8,2025
+2025-03-01,5,mdu,Average on Business Days,578633.8947368421,2025
+2025-03-01,5,msa,Average on Saturdays,320335.2,2025
+2025-03-01,5,total,Total,14027559,2025
 2025-04-01,4,max,Daily Peak,746608,2025
 2025-04-01,4,mdo,Average on Sundays,229013.25,2025
 2025-04-01,4,mdu,Average on Business Days,718483.5,2025
 2025-04-01,4,msa,Average on Saturdays,366913.5,2025
 2025-04-01,4,total,Total,17208435,2025
+2025-04-01,5,max,Daily Peak,619303,2025
+2025-04-01,5,mdo,Average on Sundays,162594.5,2025
+2025-04-01,5,mdu,Average on Business Days,597738.55,2025
+2025-04-01,5,msa,Average on Saturdays,304936.5,2025
+2025-04-01,5,total,Total,14215709,2025
 2025-05-01,4,max,Daily Peak,758781,2025
 2025-05-01,4,mdo,Average on Sundays,223789,2025
 2025-05-01,4,mdu,Average on Business Days,699978.8571428572,2025
 2025-05-01,4,msa,Average on Saturdays,372995.8,2025
 2025-05-01,4,total,Total,17711124,2025
+2025-05-01,5,max,Daily Peak,616380,2025
+2025-05-01,5,mdo,Average on Sundays,167702,2025
+2025-05-01,5,mdu,Average on Business Days,585082.619047619,2025
+2025-05-01,5,msa,Average on Saturdays,314654,2025
+2025-05-01,5,total,Total,14744462,2025
 2025-06-01,4,max,Daily Peak,718013,2025
 2025-06-01,4,mdo,Average on Sundays,222414.6,2025
 2025-06-01,4,mdu,Average on Business Days,671593.1,2025
 2025-06-01,4,msa,Average on Saturdays,365571.75,2025
 2025-06-01,4,total,Total,16289690,2025
+2025-06-01,5,max,Daily Peak,601062,2025
+2025-06-01,5,mdo,Average on Sundays,163672.4,2025
+2025-06-01,5,mdu,Average on Business Days,568107.75,2025
+2025-06-01,5,msa,Average on Saturdays,310945,2025
+2025-06-01,5,total,Total,13649680,2025
 2025-07-01,4,max,Daily Peak,688163,2025
 2025-07-01,4,mdo,Average on Sundays,217323.5,2025
 2025-07-01,4,mdu,Average on Business Days,621983.5652173914,2025
 2025-07-01,4,msa,Average on Saturdays,357719.5,2025
 2025-07-01,4,total,Total,16605794,2025
+2025-07-01,5,max,Daily Peak,563963,2025
+2025-07-01,5,mdo,Average on Sundays,163541.5,2025
+2025-07-01,5,mdu,Average on Business Days,528162.5217391305,2025
+2025-07-01,5,msa,Average on Saturdays,305509.25,2025
+2025-07-01,5,total,Total,14023941,2025
 2025-08-01,4,max,Daily Peak,756265,2025
 2025-08-01,4,mdo,Average on Sundays,224460,2025
 2025-08-01,4,mdu,Average on Business Days,702267.2857142857,2025
 2025-08-01,4,msa,Average on Saturdays,370487,2025
 2025-08-01,4,total,Total,17722348,2025
+2025-08-01,5,max,Daily Peak,600990,2025
+2025-08-01,5,mdo,Average on Sundays,164482.4,2025
+2025-08-01,5,mdu,Average on Business Days,580052.7142857143,2025
+2025-08-01,5,msa,Average on Saturdays,313349.2,2025
+2025-08-01,5,total,Total,14570265,2025
 2025-09-01,4,max,Daily Peak,751801,2025
 2025-09-01,4,mdo,Average on Sundays,240470.75,2025
 2025-09-01,4,mdu,Average on Business Days,697997.4090909091,2025
 2025-09-01,4,msa,Average on Saturdays,369484.5,2025
 2025-09-01,4,total,Total,17795764,2025
+2025-09-01,5,max,Daily Peak,614544,2025
+2025-09-01,5,mdo,Average on Sundays,175084.25,2025
+2025-09-01,5,mdu,Average on Business Days,592211.4090909091,2025
+2025-09-01,5,msa,Average on Saturdays,324394,2025
+2025-09-01,5,total,Total,15026564,2025
 2025-10-01,4,max,Daily Peak,719950,2025
 2025-10-01,4,mdo,Average on Sundays,221164.25,2025
 2025-10-01,4,mdu,Average on Business Days,683606.695652174,2025
 2025-10-01,4,msa,Average on Saturdays,357273,2025
 2025-10-01,4,total,Total,18036703,2025
+2025-10-01,5,max,Daily Peak,608458,2025
+2025-10-01,5,mdo,Average on Sundays,170558.5,2025
+2025-10-01,5,mdu,Average on Business Days,586872.2608695652,2025
+2025-10-01,5,msa,Average on Saturdays,315746.75,2025
+2025-10-01,5,total,Total,15443283,2025
 2025-11-01,4,max,Daily Peak,738543,2025
 2025-11-01,4,mdo,Average on Sundays,209750.6,2025
 2025-11-01,4,mdu,Average on Business Days,698890.8947368421,2025
 2025-11-01,4,msa,Average on Saturdays,401308.2,2025
 2025-11-01,4,total,Total,16630580,2025
+2025-11-01,5,max,Daily Peak,629098,2025
+2025-11-01,5,mdo,Average on Sundays,184268,2025
+2025-11-01,5,mdu,Average on Business Days,602575.2631578947,2025
+2025-11-01,5,msa,Average on Saturdays,324402.4,2025
+2025-11-01,5,total,Total,14253594,2025
 2025-12-01,4,max,Daily Peak,741991,2025
 2025-12-01,4,mdo,Average on Sundays,247146.75,2025
 2025-12-01,4,mdu,Average on Business Days,589997.7727272727,2025
 2025-12-01,4,msa,Average on Saturdays,369375.75,2025
 2025-12-01,4,total,Total,15549746,2025
+2025-12-01,5,max,Daily Peak,666843,2025
+2025-12-01,5,mdo,Average on Sundays,194405.5,2025
+2025-12-01,5,mdu,Average on Business Days,523422.8636363636,2025
+2025-12-01,5,msa,Average on Saturdays,335979.5,2025
+2025-12-01,5,total,Total,13739236,2025
 2026-01-01,4,max,Daily Peak,670449,2026
 2026-01-01,4,mdo,Average on Sundays,198918,2026
 2026-01-01,4,mdu,Average on Business Days,590327.5714285715,2026
 2026-01-01,4,msa,Average on Saturdays,321192,2026
 2026-01-01,4,total,Total,14901780,2026
+2026-01-01,5,max,Daily Peak,569845,2026
+2026-01-01,5,mdo,Average on Sundays,157645.25,2026
+2026-01-01,5,mdu,Average on Business Days,511826.14285714284,2026
+2026-01-01,5,msa,Average on Saturdays,282989.2,2026
+2026-01-01,5,total,Total,12889064,2026
 2026-02-01,4,max,Daily Peak,754749,2026
 2026-02-01,4,mdo,Average on Sundays,285171.75,2026
 2026-02-01,4,mdu,Average on Business Days,676350.8888888889,2026
 2026-02-01,4,msa,Average on Saturdays,399251.75,2026
 2026-02-01,4,total,Total,15568003,2026
+2026-02-01,5,max,Daily Peak,620771,2026
+2026-02-01,5,mdo,Average on Sundays,185654.25,2026
+2026-02-01,5,mdu,Average on Business Days,582619.0555555555,2026
+2026-02-01,5,msa,Average on Saturdays,326315.5,2026
+2026-02-01,5,total,Total,13121664,2026
 2026-03-01,4,max,Daily Peak,775706,2026
 2026-03-01,4,mdo,Average on Sundays,231139.8,2026
 2026-03-01,4,mdu,Average on Business Days,728803.7727272727,2026
 2026-03-01,4,msa,Average on Saturdays,392497.5,2026
 2026-03-01,4,total,Total,18759372,2026
+2026-03-01,5,max,Daily Peak,638414,2026
+2026-03-01,5,mdo,Average on Sundays,184183.4,2026
+2026-03-01,5,mdu,Average on Business Days,617927.6363636364,2026
+2026-03-01,5,msa,Average on Saturdays,339719.5,2026
+2026-03-01,5,total,Total,15874203,2026

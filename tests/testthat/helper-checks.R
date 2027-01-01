@@ -189,11 +189,8 @@ check_station_names <- function(x, name) {
 # --- Freshness ---------------------------------------------------------------
 
 # Series that ended for good, so their last date is not a sign of trouble.
-# Line 5's transported counts stop at the August 2018 handover. METRO's dated
-# monthly infrastructure files stop at December 2020.
+# METRO's dated monthly infrastructure files stop at December 2020.
 .ended_lines <- list(
-  line_transported_monthly = 5L,
-  station_transported_monthly = 5L,
   line_infrastructure_monthly = c(1L, 2L, 3L, 15L)
 )
 
@@ -403,25 +400,6 @@ check_station_transported_monthly <- function(
     check_rows(df, 1L, name),
     check_station_names(df$station_name, name)
   )
-
-  # Line 5's post-handover rows come from the Dataverse and live in the daily
-  # table; the monthly transported table must not carry them.
-  if (all(c("line_number", "date") %in% names(df))) {
-    n_bad <- sum(
-      df$line_number %in% 5L & df$date >= as.Date("2018-08-01"),
-      na.rm = TRUE
-    )
-    if (n_bad > 0) {
-      problems <- c(
-        problems,
-        sprintf(
-          "%s: %d Line 5 row(s) from Aug 2018 or later",
-          name,
-          n_bad
-        )
-      )
-    }
-  }
 
   problems
 }
@@ -758,7 +736,9 @@ check_all_datasets <- function(datasets) {
 
 # Station sums should match line transported mdu within 2% in each month.
 # Exclude Line 15 rounding and the known source defects: Line 1 Feb–Jun
-# 2016 (~14% short), Line 5 November 2017 and Line 2 May 2022 (~5% high).
+# 2016 (~14% short), Line 5 November 2017 and Line 2 May 2022 (~5% high). Line
+# 5 September 2018 runs 3% high because three stations opened on the 28th and
+# average only their own business day.
 check_station_transported_agreement <- function(
   station_df,
   line_df,
@@ -807,7 +787,8 @@ check_station_transported_agreement <- function(
     (merged$line_number == 1L &
       merged$date >= as.Date("2016-02-01") &
       merged$date <= as.Date("2016-06-01")) |
-    (merged$line_number == 5L & merged$date == as.Date("2017-11-01")) |
+    (merged$line_number == 5L &
+      merged$date %in% as.Date(c("2017-11-01", "2018-09-01"))) |
     (merged$line_number == 2L & merged$date == as.Date("2022-05-01"))
   merged <- merged[!excluded, , drop = FALSE]
   if (nrow(merged) == 0) {
@@ -843,7 +824,9 @@ check_station_transported_agreement <- function(
 }
 
 # Station daily summed by line-month should equal line entries total. METRO
-# station values are rounded to the thousand, so allow 1%.
+# station values are rounded to the thousand, so allow 1%. Line 5 in August 2018
+# is exempt: the daily table starts on the 4th, and the monthly total adds
+# METRO's count for the first three days.
 check_daily_entries_agreement <- function(
   daily_df,
   entries_df,
@@ -882,8 +865,9 @@ check_daily_entries_agreement <- function(
     return(character(0))
   }
 
+  handover <- merged$line_number == 5L & merged$date == as.Date("2018-08-01")
   merged <- merged[
-    !is.na(merged$daily_value) & !is.na(merged$line_value),
+    !handover & !is.na(merged$daily_value) & !is.na(merged$line_value),
     ,
     drop = FALSE
   ]
@@ -911,9 +895,9 @@ check_daily_entries_agreement <- function(
 }
 
 # Transported adds transfers to turnstile entries, so it can only run above
-# entries. August 2018 Line 5 transported covers only the days before the
-# ViaMobilidade handover and is excluded. The pipeline no longer builds that
-# row, but the bundled snapshot keeps it until the next refreeze.
+# entries. August 2018 Line 5 is excluded: the pipeline adds up both sources, but
+# the bundled snapshot keeps METRO's partial transported row until the next
+# refreeze.
 check_transported_gte_entries <- function(
   entries_df,
   transported_df,

@@ -313,11 +313,16 @@ list(
   # --- Assemble exported datasets --------------------------------------------
   tar_target(
     line_entries_monthly,
-    assemble_entrance(psg_historic, entrance_current, entrance_4_5)
+    assemble_entrance(psg_historic, entrance_current, entrance_4_5, daily_4_5)
   ),
   tar_target(
     line_transported_monthly,
-    assemble_transported(psg_historic, transported_current, transported_4_5)
+    assemble_transported(
+      psg_historic,
+      transported_current,
+      transported_4_5,
+      daily_4_5
+    )
   ),
   tar_target(
     station_transported_monthly,
@@ -325,6 +330,7 @@ list(
       stations_historic,
       averages_current,
       averages_4_5,
+      daily_4_5,
       dim_station,
       dim_station_alias
     )

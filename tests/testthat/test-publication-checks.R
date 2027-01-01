@@ -167,14 +167,18 @@ test_that("freshness ignores series that ended for good", {
   )
   today <- as.Date("2026-12-25")
 
+  # METRO's monthly infrastructure files stopped in December 2020.
   expect_length(
-    check_freshness(batch, "line_transported_monthly", today = today),
+    check_freshness(
+      monthly_batch("2018-01-01", "2020-12-01", 1L),
+      "line_infrastructure_monthly",
+      today = today
+    ),
     0L
   )
-  expect_match(
-    check_freshness(batch, "line_entries_monthly", today = today),
-    "Line 5"
-  )
+  for (name in c("line_entries_monthly", "line_transported_monthly")) {
+    expect_match(check_freshness(batch, name, today = today), "Line 5")
+  }
 })
 
 # File identity ----------------------------------------------------------------
