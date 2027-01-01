@@ -75,7 +75,8 @@ and is unaffected.
 Entries on the METRO lines and on Line 5 include transfers arriving from
 other operators. Line 4 entries count turnstiles only. The Dataverse feed
 does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
-Klabin include passengers arriving from Lines 1 and 2.
+Klabin include passengers arriving from Lines 1 and 2 from
+September 28, 2018, when those interchanges opened.
 
 Summing across lines therefore does not give a clean network total. A
 journey between Line 5 and Line 1 or 2 counts twice in either direction. A

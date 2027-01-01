@@ -33,8 +33,8 @@ The current CRAN version is 2.0.0. This release adds:
   from the same GitHub releases and cache as `read_metro_demand()`.
 * Lines 4 and 5 monthly data keep only months the Insper Dataverse feed covers
   day by day. The published transported tables now continue for Line 5 after
-  July 2018. The bundled snapshot predates both changes until its next
-  refreeze. NEWS.md lists each change.
+  July 2018. The bundled snapshot predates both changes. NEWS.md lists each
+  change.
 
 ## Title and Description
 

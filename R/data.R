@@ -62,7 +62,8 @@
 #' Entries on the METRO lines and on Line 5 include transfers arriving from
 #' other operators. Line 4 entries count turnstiles only. The Dataverse feed
 #' does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
-#' Klabin include passengers arriving from Lines 1 and 2.
+#' Klabin include passengers arriving from Lines 1 and 2 from
+#' September 28, 2018, when those interchanges opened.
 #'
 #' Summing across lines therefore does not give a clean network total. A
 #' journey between Line 5 and Line 1 or 2 counts twice in either direction. A
@@ -311,8 +312,8 @@
 #' This is an entries measure — METRO's \emph{Entrada de Passageiros por
 #' Estação}: turnstile entries plus transfers arriving from other operators
 #' (CPTM, Line 4, Line 5), excluding transfers between METRO lines. Line 5
-#' entries likewise include transfers arriving from Lines 1 and 2 and from
-#' CPTM. Line 4 entries count turnstiles only. Monthly station sums usually
+#' entries include transfers arriving from Lines 1 and 2 from September 28,
+#' 2018. Line 4 entries count turnstiles only. Monthly station sums usually
 #' match the line's \code{total} in
 #' \code{\link{line_entries_monthly}}; when they differ, the gap is a
 #' fraction of a percent.

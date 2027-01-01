@@ -10,7 +10,7 @@
 
 * `read_metro_demand("station_transported_monthly")` no longer drops Line 5 rows from August 2018 onward when it reads a 1.x vintage. Those vintages also hold months the feed covers only in part, such as August 2018 and May 2019 (#75).
 
-* Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 and from CPTM. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too. No data changed (#75).
+* Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 from September 28, 2018, when those interchanges opened. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too (#75).
 
 # metrosp 2.1.0
 
