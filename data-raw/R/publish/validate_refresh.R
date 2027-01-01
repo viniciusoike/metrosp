@@ -87,8 +87,8 @@ normalize_baseline_schema <- function(datasets) {
       dat <- dat[!dat$line_number %in% 99, , drop = FALSE]
     }
 
-    # The station transported table drops Line 5's post-handover
-    # turnstile-only rows (Aug 2018+), so a 1.x baseline still carrying them
+    # The station transported table drops Line 5's post-handover Dataverse
+    # rows (Aug 2018+), so a 1.x baseline still carrying them
     # would read as shrinkage. Filter before comparing.
     if (
       name == "station_transported_monthly" &&

@@ -71,11 +71,17 @@ fleet was under inspection after a tire burst on one train. Those months
 have a \code{total} of zero. The averages and the daily peak are \code{NA}
 because there were no operating days.
 
-Summing across lines does not give a clean network total. METRO line entries
-include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count
-turnstiles only, so a Line 4 → Line 1 journey counts twice. Do not sum
-\code{max}: individual lines may peak on different days. See the Metro Demand
-Data article for details:
+Entries on the METRO lines and on Line 5 include transfers arriving from
+other operators. Line 4 entries count turnstiles only. The Dataverse feed
+does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
+Klabin include passengers arriving from Lines 1 and 2 from
+September 28, 2018, when those interchanges opened.
+
+Summing across lines therefore does not give a clean network total. A
+journey between Line 5 and Line 1 or 2 counts twice in either direction. A
+journey from Line 4 to a METRO line also counts twice, but the reverse
+counts once. Do not sum \code{max}: individual lines may peak on different days.
+See the Metro Demand Data article for details:
 \url{https://viniciusoike.github.io/metrosp/articles/metro-demand-data.html}.
 
 Metrics:

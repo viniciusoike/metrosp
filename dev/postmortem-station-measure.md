@@ -93,8 +93,9 @@ one-hour gap.
   `check_station_transported_agreement()` in `helper-checks.R` runs on the
   snapshot and on every fresh build, with a 2% tolerance and named exclusions
   for the known source defects.
-- The same pass found and dropped the Line 5 Dataverse-era rows, which are
-  turnstile-only and so neither measure.
+- The same pass found and dropped the Line 5 Dataverse-era rows, which were
+  taken to be turnstile-only and so neither measure. Later evidence shows they
+  include transfers (#75).
 - The 2016 Line 1 defect now has a sharper diagnostic: against transported
   `mdu`, healthy months sit at ~1.00 and Feb-Jun 2016 at ~0.86.
 

@@ -6,6 +6,8 @@
 
 * Line 15 now has a `total` of zero from March to May 2020 in the published `line_entries_monthly` and `line_transported_monthly`, instead of `NA`. METRO reports that the line did not operate in those months. The averages and the daily peak stay `NA`, and the bundled snapshot keeps `NA` in all metrics until the next refreeze (#76).
 
+* Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 from September 28, 2018, when those interchanges opened. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too. No data changed (#75).
+
 # metrosp 2.1.0
 
 * Changed the package title from "São Paulo Metro Passenger Demand Data" to "São Paulo Metro System Data" and rewrote the `DESCRIPTION` `Description` to cover both demand and service data. No data or behavior changed.
@@ -34,13 +36,13 @@ The exported datasets now use a consistent `<grain>_<measure>_<frequency>` conve
 | `calendar_spo` | Unchanged |
 | `metro_colors` | Unchanged |
 
-* Removed the published `line_number = 99` system rows from `line_entries_monthly` and `line_transported_monthly`. They did not provide a consistent whole-network measure. No clean network total exists across operators: METRO line entries include transfers arriving from Lines 4 and 5, while Lines 4 and 5 count turnstiles only. Do not sum transported counts because interchange journeys are counted on every line used. Corrected the operator for Line 5 in `rail_lines` and `rail_stations` to ViaMobilidade (#22).
+* Removed the published `line_number = 99` system rows from `line_entries_monthly` and `line_transported_monthly`. They did not provide a consistent whole-network measure. No clean network total exists across operators: entries on the METRO lines and on Line 5 include transfers arriving from other operators, while Line 4 counts turnstiles only. Do not sum transported counts because interchange journeys are counted on every line used. Corrected the operator for Line 5 in `rail_lines` and `rail_stations` to ViaMobilidade (#22).
 
 * Renamed the station monthly dataset to `station_transported_monthly`: METRO's file measures transported passengers (boardings plus transfers), not turnstile entries. Summed over a line's stations its `mdu` usually comes within 2% of the line's `mdu` in `line_transported_monthly`.
 
-* Dropped Line 5 rows from August 2018 onward from `station_transported_monthly`. The Dataverse feed records turnstiles only after the ViaMobilidade handover, so those rows are neither measure; station data for that era stays in `station_entries_daily`. METRO-era Line 5 (January 2016 to July 2018) is unchanged.
+* Dropped Line 5 rows from August 2018 onward from `station_transported_monthly`. After the ViaMobilidade handover the Dataverse feed gives one Line 5 count, which does not separate transfers from turnstile entries; station data for that era stays in `station_entries_daily`. METRO-era Line 5 (January 2016 to July 2018) is unchanged.
 
-* Added Line 4 to `line_transported_monthly` from January 2012 with all five metrics, summing turnstile entries and transfers from the Dataverse feed. Line 5 stays absent after August 2018: its feed records no transfers.
+* Added Line 4 to `line_transported_monthly` from January 2012 with all five metrics, summing turnstile entries and transfers from the Dataverse feed. Line 5 stays absent after August 2018: its feed does not separate transfers, and the package publishes its counts only as entries.
 
 * `line_transported_monthly` now counts individual passengers, like the other demand datasets. METRO publishes transported counts in thousands, and 1.x kept that unit; `value` is now multiplied by 1000. `read_metro_demand()` rescales 1.x release assets the same way.
 
@@ -68,7 +70,7 @@ The measure columns `passengers` and `avg_passenger` are now consistently named 
 
 `line_transported_monthly$value` is 1000 times its 1.x value. Remove any `* 1000` your code applied before comparing it with the entry counts.
 
-Code that previously used `line_number == 99` has no replacement network total: METRO line entries include transfers from Lines 4 and 5 while those lines count turnstiles only, and transported counts double-count interchange journeys. Do not sum transported counts: a passenger is counted on every line used, so interchange journeys would be counted more than once.
+Code that previously used `line_number == 99` has no replacement network total: entries on the METRO lines and on Line 5 include transfers from other operators while Line 4 counts turnstiles only, and transported counts double-count interchange journeys. Do not sum transported counts: a passenger is counted on every line used, so interchange journeys would be counted more than once.
 
 Only vintages that were actually published can be pinned. The first dated archive is `data-2026-09`; earlier year-month tags do not exist.
 

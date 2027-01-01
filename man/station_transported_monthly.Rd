@@ -62,9 +62,10 @@ portal).
 \item Line 4 (Amarela/Yellow): January 2012–2026 (Insper Dataverse,
 \code{Bloqueio} plus \code{Integracao}).
 \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal).
-From August 2018 the Dataverse feed records turnstiles only, so those
-rows are dropped here; station data for that era lives in
-\code{\link{station_entries_daily}}.
+From August 2018 the Dataverse feed gives one count, which does not
+separate transfers from turnstile entries. The package publishes it
+only as entries, in \code{\link{station_entries_daily}}, and it already
+includes the transfers.
 \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 January 2021 onward (Jardim Colonial added), January 2016–2026
