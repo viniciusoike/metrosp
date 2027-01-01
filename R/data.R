@@ -3,8 +3,8 @@
 #' Monthly count of passengers entering São Paulo metro stations, aggregated
 #' by metro line. Data covers January 2016 through 2026 for Lines 1, 2, 3,
 #' and 15; Line 4 from January 2012; Line 5 from January 2016. July 2017 is
-#' absent for every line the METRO portal covers, and Line 5 also lacks
-#' August 2018 and May 2019. Sourced from the METRO SP transparency portal
+#' absent for every line the METRO portal covers, and Line 5 also lacks May
+#' 2019. Sourced from the METRO SP transparency portal
 #' and the Insper Dataverse.
 #'
 #' @format A data frame with the following columns:
@@ -36,14 +36,20 @@
 #'   \item Line 4 (Amarela/ViaQuatro): Insper Dataverse,
 #'     January 2012–2026.
 #'   \item Line 5 (Lilás/ViaMobilidade): METRO SP transparency portal,
-#'     January 2016–July 2018, except July 2017; Insper Dataverse,
-#'     September 2018–2026, except May 2019.
+#'     January 2016–July 2018, except July 2017; both sources, August 2018;
+#'     Insper Dataverse, September 2018–2026, except May 2019.
 #' }
 #'
 #' The Insper Dataverse feed is daily. A Line 4 or Line 5 month appears only
 #' when the feed covers every day of it, so the latest month arrives once it
-#' is complete. Line 5 misses days in August 2018, the month ViaMobilidade
-#' took over, and in May 2019, so both months are absent.
+#' is complete. May 2019 is absent for Line 5 because the feed misses Sunday,
+#' May 26, and a complete total would need an estimate.
+#'
+#' ViaMobilidade took over Line 5 on August 4, 2018. That month adds up METRO's
+#' count for August 1–3 and the Dataverse count for August 4–31. The business
+#' day average weighs METRO's three days and the Dataverse's twenty. The
+#' Saturday and Sunday averages and the daily peak come from the Dataverse,
+#' which covers every weekend of the month.
 #'
 #' METRO published January–September 2017 only as PDFs, with no
 #' machine-readable equivalent. Those months were transcribed from the
@@ -95,7 +101,9 @@
 #' snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 #' still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 #' \code{line_entries_monthly}, and August 2018 in
-#' \code{line_transported_monthly}.
+#' \code{line_transported_monthly}. It also lacks the Line 5 transported
+#' counts published after the handover: use \code{\link{read_metro_demand}} to
+#' read them.
 #'
 #' @source Companhia do Metropolitano de São Paulo (METRO SP).
 #'   \url{https://transparencia.metrosp.com.br/dataset/demanda}
@@ -108,9 +116,9 @@
 #'
 #' Monthly count of passengers transported by São Paulo metro, aggregated
 #' by metro line. Data covers January 2016 through 2026 for Lines 1, 2, 3,
-#' and 15; January 2016 through July 2018 for Line 5; and January 2012
-#' through 2026 for Line 4. Sourced from the METRO SP transparency portal
-#' and the Insper Dataverse.
+#' 5, and 15, and January 2012 through 2026 for Line 4. Line 5 lacks May
+#' 2019. Sourced from the METRO SP transparency portal and the Insper
+#' Dataverse.
 #'
 #' @format A data frame with the following columns:
 #' \describe{
@@ -139,8 +147,7 @@
 #' station. METRO's term is \emph{passageiros transportados}: turnstile
 #' entries plus transfers between lines. Transported counts therefore run
 #' above entry counts for the same line and month. Line 5 is the exception:
-#' the two are equal through July 2018, because its first interchanges with
-#' other metro lines opened on September 28, 2018.
+#' its entries already include transfers, so the two are equal.
 #'
 #' Do not sum this dataset to estimate unique network passengers: a journey
 #' using multiple lines is counted once on each line. See the Metro Demand
@@ -149,19 +156,19 @@
 #'
 #' Line 4 (Amarela/ViaQuatro) comes from the Insper Dataverse, January
 #' 2012–2026, all five metrics, summing both \code{Bloqueio} (turnstile) and
-#' \code{Integracao} (transfer) boarding types. Line 5 (Lilás) is available
-#' from the METRO portal only for January 2016–July 2018: the line was
-#' handed over to ViaMobilidade in August 2018 and the portal stopped
-#' reporting its transported counts afterwards. METRO's August 2018 figures
-#' cover only the days before the handover, so that month is dropped. The
-#' Dataverse feed gives one Line 5 count, which does not separate transfers
-#' from turnstile entries. The package publishes it only as entries, in
-#' \code{\link{line_entries_monthly}}, and it already includes the transfers.
+#' \code{Integracao} (transfer) boarding types.
+#'
+#' Line 5 (Lilás) changes source when ViaMobilidade takes over the line on
+#' August 4, 2018: METRO SP portal through July 2018, both sources added up in
+#' August 2018, and Insper Dataverse afterwards. The Dataverse feed gives one
+#' Line 5 count, which includes transfers without separating them from
+#' turnstile entries. May 2019 is absent because the feed misses a day. See
+#' \code{\link{line_entries_monthly}} for how August 2018 is computed.
 #'
 #' METRO SP publishes these counts in thousands of passengers. They are
 #' multiplied by 1000 here, so \code{value} counts individual passengers like
 #' every other demand dataset and carries METRO's rounding to the thousand.
-#' Line 4 comes from the Dataverse in individual passengers.
+#' The Dataverse reports individual passengers.
 #'
 #' METRO published January–September 2017 only as PDFs, with no
 #' machine-readable equivalent. Those months were transcribed from the
@@ -202,9 +209,9 @@
 #' \code{mdu} in \code{\link{line_transported_monthly}}. Line 15 station
 #' values are rounded to the thousand, and a few source months differ by
 #' more, notably Line 1 from February to June 2016. Data covers January 2016 through
-#' 2026 for Lines 1, 2, 3, and 15; Line 4 from January 2012; Line 5 from
-#' January 2016 through July 2018. Sourced from the METRO SP transparency
-#' portal and the Insper Dataverse.
+#' 2026 for Lines 1, 2, 3, 5, and 15, and from January 2012 for Line 4. Line 5
+#' lacks May 2019. Sourced from the METRO SP transparency portal and the
+#' Insper Dataverse.
 #'
 #' @format A data frame with the following columns:
 #' \describe{
@@ -242,11 +249,11 @@
 #'     portal).
 #'   \item Line 4 (Amarela/Yellow): January 2012–2026 (Insper Dataverse,
 #'     \code{Bloqueio} plus \code{Integracao}).
-#'   \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal).
-#'     From August 2018 the Dataverse feed gives one count, which does not
-#'     separate transfers from turnstile entries. The package publishes it
-#'     only as entries, in \code{\link{station_entries_daily}}, and it already
-#'     includes the transfers.
+#'   \item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal);
+#'     August 2018 (both sources); September 2018–2026, except May 2019
+#'     (Insper Dataverse, whose single count includes transfers). Ten
+#'     stations opened from November 2017 on, and under the Dataverse a
+#'     station's first month averages only the days it was open.
 #'   \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 #'     operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 #'     January 2021 onward (Jardim Colonial added), January 2016–2026

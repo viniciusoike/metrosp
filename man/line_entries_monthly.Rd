@@ -37,8 +37,8 @@ line_entries_monthly
 Monthly count of passengers entering São Paulo metro stations, aggregated
 by metro line. Data covers January 2016 through 2026 for Lines 1, 2, 3,
 and 15; Line 4 from January 2012; Line 5 from January 2016. July 2017 is
-absent for every line the METRO portal covers, and Line 5 also lacks
-August 2018 and May 2019. Sourced from the METRO SP transparency portal
+absent for every line the METRO portal covers, and Line 5 also lacks May
+2019. Sourced from the METRO SP transparency portal
 and the Insper Dataverse.
 }
 \details{
@@ -49,14 +49,20 @@ January 2016–2026, except July 2017.
 \item Line 4 (Amarela/ViaQuatro): Insper Dataverse,
 January 2012–2026.
 \item Line 5 (Lilás/ViaMobilidade): METRO SP transparency portal,
-January 2016–July 2018, except July 2017; Insper Dataverse,
-September 2018–2026, except May 2019.
+January 2016–July 2018, except July 2017; both sources, August 2018;
+Insper Dataverse, September 2018–2026, except May 2019.
 }
 
 The Insper Dataverse feed is daily. A Line 4 or Line 5 month appears only
 when the feed covers every day of it, so the latest month arrives once it
-is complete. Line 5 misses days in August 2018, the month ViaMobilidade
-took over, and in May 2019, so both months are absent.
+is complete. May 2019 is absent for Line 5 because the feed misses Sunday,
+May 26, and a complete total would need an estimate.
+
+ViaMobilidade took over Line 5 on August 4, 2018. That month adds up METRO's
+count for August 1–3 and the Dataverse count for August 4–31. The business
+day average weighs METRO's three days and the Dataverse's twenty. The
+Saturday and Sunday averages and the daily peak come from the Dataverse,
+which covers every weekend of the month.
 
 METRO published January–September 2017 only as PDFs, with no
 machine-readable equivalent. Those months were transcribed from the
@@ -109,7 +115,9 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}.
+\code{line_transported_monthly}. It also lacks the Line 5 transported
+counts published after the handover: use \code{\link{read_metro_demand}} to
+read them.
 }
 
 \seealso{

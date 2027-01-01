@@ -40,9 +40,9 @@ over a line's stations it usually comes within 2\\% of the line's
 \code{mdu} in \code{\link{line_transported_monthly}}. Line 15 station
 values are rounded to the thousand, and a few source months differ by
 more, notably Line 1 from February to June 2016. Data covers January 2016 through
-2026 for Lines 1, 2, 3, and 15; Line 4 from January 2012; Line 5 from
-January 2016 through July 2018. Sourced from the METRO SP transparency
-portal and the Insper Dataverse.
+2026 for Lines 1, 2, 3, 5, and 15, and from January 2012 for Line 4. Line 5
+lacks May 2019. Sourced from the METRO SP transparency portal and the
+Insper Dataverse.
 }
 \details{
 Only the weekday average (mdu) metric is available at the station level.
@@ -61,11 +61,11 @@ portal).
 portal).
 \item Line 4 (Amarela/Yellow): January 2012–2026 (Insper Dataverse,
 \code{Bloqueio} plus \code{Integracao}).
-\item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal).
-From August 2018 the Dataverse feed gives one count, which does not
-separate transfers from turnstile entries. The package publishes it
-only as entries, in \code{\link{station_entries_daily}}, and it already
-includes the transfers.
+\item Line 5 (Lilás/Lilac): January 2016–July 2018 (METRO SP portal);
+August 2018 (both sources); September 2018–2026, except May 2019
+(Insper Dataverse, whose single count includes transfers). Ten
+stations opened from November 2017 on, and under the Dataverse a
+station's first month averages only the days it was open.
 \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 January 2021 onward (Jardim Colonial added), January 2016–2026
@@ -99,7 +99,9 @@ The coverage described above matches the published data. The bundled
 snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 \code{line_entries_monthly}, and August 2018 in
-\code{line_transported_monthly}.
+\code{line_transported_monthly}. It also lacks the Line 5 transported
+counts published after the handover: use \code{\link{read_metro_demand}} to
+read them.
 }
 
 \seealso{

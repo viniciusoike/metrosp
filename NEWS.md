@@ -4,6 +4,12 @@
 
 * Added `read_metro_infrastructure()` for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.
 
+* Added Line 5 after the ViaMobilidade handover to `line_transported_monthly` and `station_transported_monthly`, from August 2018. The Insper Dataverse count includes transfers, so it is the transported measure, and the source changes from METRO to the Dataverse on August 4, 2018. May 2019 stays absent because the feed misses Sunday, May 26. The bundled snapshot predates these rows; read them with `read_metro_demand()` (#75, #76).
+
+* Added August 2018 for Line 5 to `line_entries_monthly`. The month adds up METRO's count for August 1-3 and the Dataverse count for August 4-31 (#76).
+
+* `read_metro_demand("station_transported_monthly")` no longer drops Line 5 rows from August 2018 onward when it reads a 1.x vintage (#75).
+
 * Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 and from CPTM. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too. No data changed (#75).
 
 # metrosp 2.1.0
