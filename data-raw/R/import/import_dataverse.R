@@ -160,15 +160,14 @@ clean_entrance_4_5 <- function(dat) {
     entrance_to_long()
 }
 
-# Produces: date, line_number, metric_abb, metric, value, year (Line 4 only)
+# Produces: date, line_number, metric_abb, metric, value, year
 #
-# Transported counts sum both `tipo_embarque` values (Bloqueio turnstile
-# entries plus Integracao transfers) for ViaQuatro, then reuse the entrance
-# monthly-metrics chain. Line 5 stays absent: its Dataverse feed labels every
-# boarding Bloqueio, although the counts include transfers (#75).
-transported_line_daily_4 <- function(dat) {
+# Transported counts sum every `tipo_embarque`, then reuse the entrance
+# monthly-metrics chain. Line 4 splits Bloqueio (turnstile) from Integracao
+# (transfer). Line 5 labels every boarding Bloqueio, although the counts include
+# transfers, so its entries and transported counts are the same (#75).
+transported_line_daily_4_5 <- function(dat) {
   prep_data_4_5(dat, type = "transportado") |>
-    filter(line_number == 4L) |>
     summarise(
       value = sum(value, na.rm = TRUE),
       .by = c(date, line_number)
@@ -177,7 +176,7 @@ transported_line_daily_4 <- function(dat) {
 
 clean_transported_4_5 <- function(dat) {
   dat |>
-    transported_line_daily_4() |>
+    transported_line_daily_4_5() |>
     drop_incomplete_months() |>
     entrance_tag_days() |>
     entrance_monthly_metrics() |>

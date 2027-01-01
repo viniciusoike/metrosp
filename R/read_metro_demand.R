@@ -303,19 +303,6 @@ normalize_published_dataset <- function(dat, dataset) {
     dat <- dat[!dat$line_number %in% 99, , drop = FALSE]
   }
 
-  # The station transported table drops Line 5's post-handover Dataverse rows
-  # (Aug 2018+); a legacy station_averages asset still carries them.
-  if (
-    dataset == "station_transported_monthly" &&
-      all(c("line_number", "date") %in% names(dat))
-  ) {
-    dat <- dat[
-      !(dat$line_number %in% 5L & dat$date >= as.Date("2018-08-01")),
-      ,
-      drop = FALSE
-    ]
-  }
-
   # 1.x published transported counts in thousands; 2.0 counts passengers.
   if (dataset == "line_transported_monthly") {
     dat$value <- dat$value * 1000

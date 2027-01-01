@@ -13,12 +13,111 @@ library(dplyr, warn.conflicts = FALSE)
 # map_metric() and the .cols_* constants live in dims.R, next to the dimension
 # tables they read.
 
+# --- Line 5, August 2018 -------------------------------------------------------
+# ViaMobilidade took over Line 5 on August 4, 2018. METRO's files cover August
+# 1-3, all business days, and the Dataverse covers August 4-31. Neither source
+# has the whole month, so the importers drop it and these functions add it up.
+
+.line5_handover <- as.Date("2018-08-01")
+
+# Station-days of the handover month, tagged with their calendar role.
+line5_handover_days <- function(daily_4_5) {
+  days <- daily_4_5 |>
+    filter(
+      line_number == 5L,
+      lubridate::floor_date(date, "month") == .line5_handover
+    )
+  month <- seq(.line5_handover, by = "day", length.out = 31)
+  if (!setequal(month[!month %in% days$date], month[1:3])) {
+    cli::cli_abort(
+      "The Lines 4/5 feed must cover Line 5 from August 4 to 31, 2018."
+    )
+  }
+  days
+}
+
+# METRO's business days in the month, all before the handover.
+.line5_metro_days <- 3L
+
+#' @param psg_historic Raw historic passengers tibble, in thousands.
+#' @param measure Either "entrance" or "transport".
+#' @param daily_4_5 Lines 4/5 daily tibble (committed CSV).
+line5_handover_month <- function(psg_historic, measure, daily_4_5) {
+  metro <- psg_historic |>
+    filter(
+      .data$measure == .env$measure,
+      line_number == 5L,
+      date == .line5_handover
+    ) |>
+    mutate(metric_abb = map_metric(variable))
+  metro <- stats::setNames(metro$value * 1000, metro$metric_abb)
+
+  daily <- line5_handover_days(daily_4_5) |>
+    summarise(value = sum(passengers), .by = c(date, line_number)) |>
+    entrance_tag_days()
+  business <- daily$value[daily$is_business_day]
+
+  # METRO has no Saturday or Sunday, so those averages come from the Dataverse.
+  daily |>
+    entrance_monthly_metrics() |>
+    mutate(
+      mdu = (metro[["total"]] + sum(business)) /
+        (.line5_metro_days + length(business)),
+      total = metro[["total"]] + total,
+      max = pmax(metro[["max"]], max)
+    ) |>
+    entrance_to_long()
+}
+
+#' @param stations_historic Raw historic station-averages tibble, in thousands.
+line5_handover_stations <- function(stations_historic, daily_4_5) {
+  metro <- stations_historic |>
+    filter(
+      strip_footnotes(line_name_full) == "Linha 5 - Lil\u00e1s",
+      date == .line5_handover
+    ) |>
+    transmute(
+      station_name = strip_footnotes(name_station),
+      metro = value * 1000
+    )
+
+  stations <- line5_handover_days(daily_4_5) |>
+    entrance_tag_days() |>
+    filter(is_business_day) |>
+    summarise(
+      total = sum(passengers),
+      n_days = n(),
+      .by = c(line_number, station_name)
+    )
+  if (!all(metro$station_name %in% stations$station_name)) {
+    cli::cli_abort("METRO and the Dataverse name Line 5 stations differently.")
+  }
+
+  # A station METRO does not list opened later and averages its own days.
+  stations |>
+    left_join(metro, by = join_by(station_name)) |>
+    mutate(
+      metro_days = if_else(is.na(metro), 0L, .line5_metro_days),
+      avg_passenger = (coalesce(metro, 0) * metro_days + total) /
+        (metro_days + n_days),
+      date = .line5_handover,
+      year = 2018
+    ) |>
+    select(date, line_number, station_name, avg_passenger, year)
+}
+
 # --- line_entries_monthly -----------------------------------------------------
 
 #' @param psg_historic Raw historic passengers tibble (entrance + transport).
 #' @param entrance_current Current-era entrance tibble (import builder output).
 #' @param entrance_4_5 Lines 4/5 entrance tibble (committed CSV).
-assemble_entrance <- function(psg_historic, entrance_current, entrance_4_5) {
+#' @param daily_4_5 Lines 4/5 daily tibble (committed CSV), for August 2018.
+assemble_entrance <- function(
+  psg_historic,
+  entrance_current,
+  entrance_4_5,
+  daily_4_5
+) {
   entrance_hist <- psg_historic |>
     filter(measure == "entrance") |>
     mutate(metric_abb = map_metric(variable)) |>
@@ -27,9 +126,8 @@ assemble_entrance <- function(psg_historic, entrance_current, entrance_4_5) {
       by = "metric_abb"
     ) |>
     # METRO's August 2018 row for Line 5 covers only the days before the
-    # ViaMobilidade handover. A partial month is not comparable with the rest,
-    # so Line 5 entries from METRO end in July 2018.
-    filter_out(line_number == 5L & date >= as.Date("2018-08-01"))
+    # handover; line5_handover_month() adds the rest of the month.
+    filter_out(line_number == 5L & date >= .line5_handover)
 
   entrance_20 <- entrance_current |>
     left_join(select(dim_metric, metric_abb, metric_pt), by = "metric_abb") |>
@@ -37,6 +135,7 @@ assemble_entrance <- function(psg_historic, entrance_current, entrance_4_5) {
     left_join(metro_lines, by = join_by(line_number))
 
   entrance_4_5 <- entrance_4_5 |>
+    bind_rows(line5_handover_month(psg_historic, "entrance", daily_4_5)) |>
     left_join(select(dim_metric, metric_abb, metric_pt), by = "metric_abb") |>
     left_join(metro_lines, by = join_by(line_number))
 
@@ -77,11 +176,13 @@ assemble_entrance <- function(psg_historic, entrance_current, entrance_4_5) {
 
 #' @param psg_historic Raw historic passengers tibble (entrance + transport).
 #' @param transported_current Current-era transported tibble (builder output).
-#' @param transported_4_5 Line 4 transported tibble (committed CSV).
+#' @param transported_4_5 Lines 4/5 transported tibble (committed CSV).
+#' @param daily_4_5 Lines 4/5 daily tibble (committed CSV), for August 2018.
 assemble_transported <- function(
   psg_historic,
   transported_current,
-  transported_4_5
+  transported_4_5,
+  daily_4_5
 ) {
   transported_hist <- psg_historic |>
     filter(measure == "transport") |>
@@ -90,10 +191,8 @@ assemble_transported <- function(
       select(dim_metric, metric_abb, metric, metric_pt),
       by = "metric_abb"
     ) |>
-    # METRO's August 2018 row for Line 5 covers only the days before the
-    # ViaMobilidade handover. A partial month is not comparable with the rest,
-    # so Line 5 transported ends in July 2018.
-    filter_out(line_number == 5L & date >= as.Date("2018-08-01"))
+    # As in assemble_entrance(), line5_handover_month() builds August 2018.
+    filter_out(line_number == 5L & date >= .line5_handover)
 
   transported_20 <- transported_current |>
     left_join(select(dim_metric, metric_abb, metric_pt), by = "metric_abb") |>
@@ -101,6 +200,7 @@ assemble_transported <- function(
     left_join(metro_lines, by = join_by(line_number))
 
   transported_4_5 <- transported_4_5 |>
+    bind_rows(line5_handover_month(psg_historic, "transport", daily_4_5)) |>
     left_join(select(dim_metric, metric_abb, metric_pt), by = "metric_abb") |>
     left_join(metro_lines, by = join_by(line_number))
 
@@ -200,10 +300,12 @@ assemble_infrastructure <- function(infrastructure_monthly) {
 #' @param stations_historic Raw historic station-averages tibble (committed CSV).
 #' @param averages_current Current-era averages tibble (builder output).
 #' @param averages_4_5 Lines 4/5 averages tibble (committed CSV).
+#' @param daily_4_5 Lines 4/5 daily tibble (committed CSV), for August 2018.
 assemble_averages <- function(
   stations_historic,
   averages_current,
   averages_4_5,
+  daily_4_5,
   dim_station,
   dim_station_alias
 ) {
@@ -218,10 +320,8 @@ assemble_averages <- function(
     mutate(station_name = strip_footnotes(name_station)) |>
     rename(avg_passenger = value) |>
     select(all_of(.cols_stn_avg_in)) |>
-    # Line 5 was handed over to ViaMobilidade in Aug 2018: the Dataverse
-    # source covers it from 2018-08-01, so drop the overlapping historic
-    # month (mirrors assemble_entrance). Keeps one series per station.
-    filter_out(line_number == 5L & date >= as.Date("2018-08-01")) |>
+    # line5_handover_stations() builds August 2018 from both sources.
+    filter_out(line_number == 5L & date >= .line5_handover) |>
     resolve_stations("metro_historic", dim_station, dim_station_alias)
 
   averages_current <- resolve_stations(
@@ -231,19 +331,12 @@ assemble_averages <- function(
     dim_station_alias
   )
 
-  averages_4_5 <- resolve_stations(
-    averages_4_5,
-    "dataverse_averages",
-    dim_station,
-    dim_station_alias
-  ) |>
-    # The station monthly table measures transported passengers (boardings
-    # plus transfers). Line 4's Dataverse feed records both Bloqueio and
-    # Integracao, so it belongs here. Line 5's labels every boarding Bloqueio,
-    # although its counts include transfers (#75). Its rows are dropped for
-    # now: station data for Line 5 from Aug 2018 lives in
-    # station_entries_daily. METRO-era Line 5 (2016 to Jul 2018) stays.
-    filter_out(line_number == 5L & date >= as.Date("2018-08-01"))
+  # The station monthly table measures transported passengers (boardings plus
+  # transfers). Line 4 sums Bloqueio and Integracao, and Line 5's single count
+  # already includes transfers (#75).
+  averages_4_5 <- averages_4_5 |>
+    bind_rows(line5_handover_stations(stations_historic, daily_4_5)) |>
+    resolve_stations("dataverse_averages", dim_station, dim_station_alias)
 
   station_transported_monthly <- bind_rows(stations_hist, averages_current) |>
     mutate(avg_passenger = avg_passenger * 1000)
@@ -288,11 +381,7 @@ assemble_averages <- function(
         date,
         line_number,
         station_name
-      )),
-    "station_transported_monthly holds Line 5 rows from Aug 2018" = !any(
-      station_transported_monthly$line_number == 5L &
-        station_transported_monthly$date >= as.Date("2018-08-01")
-    )
+      ))
   )
 
   station_transported_monthly

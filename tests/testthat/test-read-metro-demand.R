@@ -253,7 +253,7 @@ test_that("station lookup ignores geometry when sf is attached", {
   expect_identical(station_ids_from_names("Faria Lima"), "faria-lima")
 })
 
-test_that("a legacy station asset drops post-handover Line 5 rows", {
+test_that("a legacy station asset keeps post-handover Line 5 rows", {
   payload <- data.frame(
     date = as.Date(c("2018-07-01", "2018-08-01")),
     year = c(2026, 2026),
@@ -272,8 +272,8 @@ test_that("a legacy station asset drops post-handover Line 5 rows", {
     quiet = TRUE
   )
 
-  expect_equal(nrow(out), 1L)
-  expect_equal(out$date, as.Date("2018-07-01"))
+  expect_equal(out$date, as.Date(c("2018-07-01", "2018-08-01")))
+  expect_equal(out$value, c(10, 12))
 })
 
 test_that("a warm cache serves the asset without downloading again", {

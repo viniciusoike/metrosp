@@ -109,35 +109,6 @@ test_that("station_transported_monthly satisfies its structural invariants", {
   )
 })
 
-test_that("station_transported_monthly holds no post-handover Line 5 rows", {
-  transported <- metrosp::station_transported_monthly
-  expect_false(any(
-    transported$line_number == 5L & transported$date >= as.Date("2018-08-01")
-  ))
-
-  bad <- transported
-  bad <- rbind(
-    bad,
-    data.frame(
-      date = as.Date("2020-01-01"),
-      year = 2020L,
-      line_number = 5L,
-      station_id = "chacara-klabin",
-      station_name = "Chácara Klabin",
-      line_name = "Lilac",
-      line_name_pt = "Lilás",
-      metric = "mdu",
-      metric_name = "Average on Business Days",
-      metric_name_pt = "Média dos Dias Úteis",
-      value = 1000
-    )
-  )
-  expect_match(
-    check_station_transported_monthly(bad)[[1]],
-    "Line 5"
-  )
-})
-
 test_that("station transported sums approximate line transported mdu", {
   expect_equal(
     check_station_transported_agreement(
@@ -171,9 +142,9 @@ test_that("station identities are stable across demand grains", {
   daily <- metrosp::station_entries_daily |>
     dplyr::distinct(station_id, station_name)
 
-  # Every daily station appears in the monthly table, except Line 5's
-  # post-handover stations: the monthly transported table drops Line 5 from
-  # Aug 2018 onward while the daily table starts there.
+  # Every daily station appears in the monthly table, except Line 5 stations
+  # opened after the handover: the snapshot predates the release that carries
+  # their transported averages.
   missing <- setdiff(daily$station_id, monthly$station_id)
   missing_lines <- metrosp::station_entries_daily |>
     dplyr::filter(station_id %in% missing) |>

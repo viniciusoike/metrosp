@@ -226,31 +226,7 @@ test_that("a demand dataset missing from the baseline fails validation", {
   expect_true(any(grepl("absent from the baseline", result$failures)))
 })
 
-test_that("the baseline adapter drops post-handover Line 5 station rows", {
-  pipeline_dir <- test_path("..", "..", "data-raw", "R")
-  skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")
-
-  env <- new.env(parent = globalenv())
-  suppressWarnings(
-    sys.source(file.path(pipeline_dir, "publish", "validate_refresh.R"), env)
-  )
-
-  baseline <- list(
-    station_averages = data.frame(
-      date = as.Date(c("2018-07-01", "2018-08-01")),
-      line_number = c(5L, 5L),
-      avg_passenger = c(10, 12)
-    )
-  )
-
-  out <- env$normalize_baseline_schema(baseline)
-
-  expect_true("station_transported_monthly" %in% names(out))
-  expect_equal(nrow(out$station_transported_monthly), 1L)
-  expect_equal(out$station_transported_monthly$date, as.Date("2018-07-01"))
-})
-
-test_that("clean_transported_4_5 sums both boarding types for Line 4 only", {
+test_that("clean_transported_4_5 sums every boarding type on both lines", {
   pipeline_dir <- test_path("..", "..", "data-raw", "R")
   skip_if_not(dir.exists(pipeline_dir), "data-raw pipeline code not available")
   skip_if_not_installed("dplyr")
@@ -280,19 +256,21 @@ test_that("clean_transported_4_5 sums both boarding types for Line 4 only", {
     data = rep(days, times = 3)
   )
 
-  daily <- env$transported_line_daily_4(raw)
-
-  # ViaQuatro Bloqueio + Integracao summed; Line 5 excluded entirely.
-  expect_equal(nrow(daily), 30L)
-  expect_true(all(daily$line_number == 4L))
-  expect_true(all(daily$value == 150))
-
   monthly <- env$clean_transported_4_5(raw)
+  value <- function(line, metric) {
+    monthly$value[monthly$line_number == line & monthly$metric_abb == metric]
+  }
+
   expect_setequal(
     unique(monthly$metric_abb),
     c("total", "mdu", "msa", "mdo", "max")
   )
-  expect_true(all(monthly$line_number == 4L))
+  # Line 4 splits transfers from turnstile entries. Line 5 labels every
+  # boarding Bloqueio, transfers included, so its one count is the measure.
+  expect_equal(value(4L, "mdu"), 150)
+  expect_equal(value(4L, "total"), 150 * 30)
+  expect_equal(value(5L, "mdu"), 999)
+  expect_equal(value(5L, "total"), 999 * 30)
 })
 
 local_dataverse_env <- function() {
@@ -366,31 +344,97 @@ test_that("Lines 4/5 station averages drop months with missing days", {
   )
 })
 
-test_that("Line 5 transported ends before the partial handover month", {
+# Line 5 from the committed inputs ---------------------------------------------
+
+build_line_5 <- function() {
   pipeline_dir <- test_path("..", "..", "data-raw", "R")
   processed <- test_path("..", "..", "data-raw", "outputs", "processed")
+  inputs <- test_path("..", "..", "data-raw", "inputs")
   skip_if_not(dir.exists(processed), "processed pipeline inputs not available")
-  skip_if_not_installed("dplyr")
   skip_if_not_installed("readr")
 
-  env <- new.env(parent = globalenv())
-  suppressWarnings(sys.source(file.path(pipeline_dir, "build", "dims.R"), env))
-  suppressWarnings(sys.source(file.path(pipeline_dir, "helpers.R"), env))
-  suppressWarnings(
-    sys.source(file.path(pipeline_dir, "build", "assemble.R"), env)
-  )
+  env <- local_dataverse_env()
+  for (file in c("station_identity.R", "assemble.R")) {
+    suppressWarnings(sys.source(file.path(pipeline_dir, "build", file), env))
+  }
   read <- function(file) {
     readr::read_csv(file.path(processed, file), show_col_types = FALSE)
   }
-
-  transported <- env$assemble_transported(
-    read("metro_sp_passengers_historic.csv"),
-    read("metro_sp_passengers_transported_current.csv"),
-    read("metro_sp_passengers_transported_lines_4_5.csv")
+  station <- env$read_station_dimension(file.path(inputs, "dim_station.csv"))
+  alias <- env$read_station_dimension(
+    file.path(inputs, "dim_station_alias.csv")
   )
-  line_5 <- transported[transported$line_number == 5L, ]
+  historic <- read("metro_sp_passengers_historic.csv")
+  daily <- read("metro_sp_station_daily_lines_4_5.csv")
 
-  expect_equal(max(line_5$date), as.Date("2018-07-01"))
+  tables <- list(
+    entries = env$assemble_entrance(
+      historic,
+      read("metro_sp_passengers_entrance_current.csv"),
+      read("metro_sp_passengers_entrance_lines_4_5.csv"),
+      daily
+    ),
+    transported = env$assemble_transported(
+      historic,
+      read("metro_sp_passengers_transported_current.csv"),
+      read("metro_sp_passengers_transported_lines_4_5.csv"),
+      daily
+    ),
+    stations = env$assemble_averages(
+      read("metro_sp_station_averages_historic.csv"),
+      read("metro_sp_station_averages_current.csv"),
+      read("metro_sp_station_averages_lines_4_5.csv"),
+      daily,
+      station,
+      alias
+    )
+  )
+  lapply(tables, \(x) x[x$line_number == 5L, ])
+}
+
+test_that("Line 5 transported continues after the handover", {
+  line_5 <- build_line_5()
+
+  # May 2019 misses a Sunday in the feed, so no table has the month.
+  for (name in c("transported", "stations")) {
+    dates <- unique(line_5[[name]]$date)
+    months <- seq(as.Date("2016-01-01"), max(dates), by = "month")
+    expect_equal(months[!months %in% dates], as.Date("2019-05-01"))
+  }
+
+  # Entries already include the transfers, so both measures are the same.
+  both <- merge(
+    line_5$entries,
+    line_5$transported,
+    by = c("date", "metric")
+  )
+  expect_equal(nrow(both), nrow(line_5$entries))
+  expect_equal(both$value.x, both$value.y)
+})
+
+test_that("Line 5 in August 2018 adds up METRO and the Dataverse", {
+  line_5 <- build_line_5()
+  handover <- as.Date("2018-08-01")
+
+  for (name in c("entries", "transported")) {
+    august <- line_5[[name]][line_5[[name]]$date == handover, ]
+    value <- stats::setNames(august$value, august$metric)
+    expect_equal(nrow(august), 5L)
+    # METRO: 876 thousand over three business days. Dataverse: 7,219,670 from
+    # August 4 to 31, with 20 business days.
+    expect_equal(value[["total"]], 876000 + 7219670)
+    expect_equal(value[["mdu"]], 306584.3, tolerance = 1e-6)
+    expect_equal(value[["msa"]], 175560.5)
+    expect_equal(value[["mdo"]], 85497, tolerance = 1e-5)
+    expect_equal(value[["max"]], 321822)
+  }
+
+  stations <- line_5$stations[line_5$stations$date == handover, ]
+  value <- stats::setNames(stations$value, stations$station_name)
+  expect_length(value, 13L)
+  expect_equal(value[["Santo Amaro"]], (3 * 86000 + 1810922) / 23)
+  # Opened on August 18, so only the Dataverse counts it.
+  expect_equal(value[["Moema"]], 2424.5)
 })
 
 # Baseline retrieval -----------------------------------------------------------
