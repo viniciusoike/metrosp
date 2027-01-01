@@ -53,6 +53,11 @@
 #' therefore carry no value for that month; Line 4 comes from the Dataverse
 #' and is unaffected.
 #'
+#' Line 15 did not operate from March to May 2020: METRO reports that the
+#' fleet was under inspection after a tire burst on one train. Those months
+#' have a \code{total} of zero. The averages and the daily peak are \code{NA}
+#' because there were no operating days.
+#'
 #' Entries on the METRO lines and on Line 5 include transfers arriving from
 #' other operators. Line 4 entries count turnstiles only. The Dataverse feed
 #' does not label Line 5 transfers, but its counts at Santa Cruz and Chácara
@@ -96,7 +101,8 @@
 #' snapshot predates the rule that drops incomplete Lines 4/5 months, so it
 #' still has partial Line 5 months: August 2018, May 2019, and April 2026 in
 #' \code{line_entries_monthly}, and August 2018 in
-#' \code{line_transported_monthly}.
+#' \code{line_transported_monthly}. It also predates the zero totals of
+#' Line 15 from March to May 2020, which are \code{NA} in the snapshot.
 #'
 #' @source Companhia do Metropolitano de São Paulo (METRO SP).
 #'   \url{https://transparencia.metrosp.com.br/dataset/demanda}
@@ -158,6 +164,10 @@
 #' Dataverse feed gives one Line 5 count, which does not separate transfers
 #' from turnstile entries. The package publishes it only as entries, in
 #' \code{\link{line_entries_monthly}}, and it already includes the transfers.
+#'
+#' Line 15 did not operate from March to May 2020, while its fleet was under
+#' inspection. Those months have a \code{total} of zero, and the averages and
+#' the daily peak are \code{NA}. See \code{\link{line_entries_monthly}}.
 #'
 #' METRO SP publishes these counts in thousands of passengers. They are
 #' multiplied by 1000 here, so \code{value} counts individual passengers like
@@ -251,7 +261,8 @@
 #'   \item Line 15 (Prata/Silver): 2 stations in 2016–2017 (assisted
 #'     operation: Vila Prudente and Oratório), 10 stations in 2020, 11 from
 #'     January 2021 onward (Jardim Colonial added), January 2016–2026
-#'     (METRO SP portal).
+#'     (METRO SP portal). No rows from March to May 2020, when the line did
+#'     not operate.
 #' }
 #'
 #' METRO published January–September 2017 only as PDFs, with no
@@ -327,6 +338,9 @@
 #' Some stations appear on multiple lines (e.g., Ana Rosa on Lines 1 and 2,
 #' Paraíso on Lines 1 and 2, Sé on Lines 1 and 3). These are recorded
 #' separately for each line.
+#'
+#' Line 15 has no rows from February 29 to May 31, 2020. METRO reports a
+#' control system test on the first day and no operation from March to May.
 #'
 #' Days beyond the last published data point for each line are trimmed
 #' during assembly; interior \code{NA}s (e.g. operational outages) are

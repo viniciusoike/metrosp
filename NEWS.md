@@ -4,6 +4,8 @@
 
 * Added `read_metro_infrastructure()` for the published dataset, using the existing release and cache client. Older vintages without the asset return an error.
 
+* Line 15 now has a `total` of zero from March to May 2020 in the published `line_entries_monthly` and `line_transported_monthly`, instead of `NA`. METRO reports that the line did not operate in those months. The averages and the daily peak stay `NA`, and the bundled snapshot keeps `NA` in all metrics until the next refreeze (#76).
+
 * Corrected the definition of Line 5 entries. The documentation said they count turnstiles only, but they include transfers arriving from Lines 1 and 2 from September 28, 2018, when those interchanges opened. A journey between Line 5 and Line 1 or 2 therefore counts twice when entries are summed across lines, in either direction. The 2.0.0 entries below are corrected too. No data changed (#75).
 
 # metrosp 2.1.0
