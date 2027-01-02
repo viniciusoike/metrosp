@@ -13,20 +13,23 @@ A data frame with one row per day and the following columns:
 2 = Monday, \ldots, 7 = Saturday (integer).}
 \item{is_weekend}{\code{TRUE} for Saturdays and Sundays (logical).}
 \item{is_holiday}{\code{TRUE} when the date is a gazetted holiday
-at any scope (logical).}
-\item{is_business_day}{\code{TRUE} when the date is neither a weekend
-nor a holiday (logical).}
-\item{holiday_name}{Name of the holiday in Portuguese (character).
-\code{NA} on non-holiday dates.}
-\item{holiday_scope}{Scope of the holiday (character).
+at any scope; \code{FALSE} for optional days such as Carnaval (logical).}
+\item{is_business_day}{\code{TRUE} when the date is neither a weekend,
+a gazetted holiday, nor an optional day
+(\code{!is_weekend & !is_holiday & !is_optional_holiday}) (logical).
+Excluding optional days is an explicit convention aligned with transit
+and financial calendars and does not imply legal holiday status.}
+\item{holiday_name}{Name of the holiday or optional day in Portuguese
+(character). \code{NA} on regular dates.}
+\item{holiday_scope}{Scope of the gazetted holiday (character).
 One of \code{"national"}, \code{"state"}, or \code{"municipal"};
-\code{NA} on non-holiday dates.}
-\item{is_optional_holiday}{\code{TRUE} for holidays that are technically
-optional at the federal level (Carnaval, Corpus Christi) but observed
-as holidays in São Paulo (logical).}
-\item{is_long_weekend}{\code{TRUE} when a holiday falls on Monday, Tuesday,
-Thursday, or Friday, creating a potential extended weekend with the
-adjacent Saturday/Sunday (logical).}
+\code{NA} on non-holiday dates, including optional days.}
+\item{is_optional_holiday}{\code{TRUE} for recurring optional work days
+(\emph{pontos facultativos}) in São Paulo (Carnaval Monday and Tuesday);
+\code{FALSE} for gazetted holidays including Corpus Christi (logical).}
+\item{is_long_weekend}{\code{TRUE} when a gazetted holiday falls on Monday,
+Tuesday, Thursday, or Friday, creating a potential extended weekend with
+the adjacent Saturday/Sunday (logical).}
 }
 }
 \usage{
@@ -34,8 +37,8 @@ calendar_spo
 }
 \description{
 A daily calendar for São Paulo (city) covering 2012–2030, classifying each
-date as a holiday or business day. Includes national, state, and municipal
-holidays in São Paulo, with flags for optional work days
+date as a gazetted holiday, optional day, or business day. Includes national,
+state, and municipal holidays in São Paulo, with flags for optional work days
 (\code{is_optional_holiday}) and extended holiday weekends
 (\code{is_long_weekend}).
 }
@@ -43,6 +46,21 @@ holidays in São Paulo, with flags for optional work days
 The calendar covers the full date range of the
 \code{\link{station_entries_daily}} dataset (Lines 4/5 from January 2012) and
 extends through 2030 for forecasting use.
+
+Holiday classifications follow São Paulo municipal and Brazilian federal
+legislation across 2012–2030: Corpus Christi is a gazetted municipal holiday
+under Municipal Law 14.485/2007 (Art. 10) and annual municipal calendars
+(such as Decrees 63.111/2023 and 64.862/2025); Dia da Consciência Negra
+(November 20) is municipal through 2023 and national from 2024 onward under
+Federal Law 14.759/2023; Carnaval Monday and Tuesday are recurring optional
+days (\code{is_holiday = FALSE}, \code{is_optional_holiday = TRUE}) rather
+than statutory holidays.
+
+One-off pandemic decrees in 2020–2022 (suspending 2021 Carnaval optional
+days under Decree 60.060/2021 and advancing municipal or state holidays under
+Decrees 59.450/2020 and 60.131/2021 and State Law 17.264/2020) and annual
+administrative \emph{suspensão de expediente} bridge days are not modeled in
+this standing algorithmic calendar.
 }
 \seealso{
 \code{\link{station_entries_daily}} for daily passenger data that can be

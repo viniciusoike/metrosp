@@ -2,7 +2,13 @@
 # -----------------------------------------------------------------------------
 # Builds a São Paulo holiday/business-day calendar (2012–2030).
 # Holidays are defined algorithmically: fixed-date holidays from legislation,
-# moveable holidays computed from Easter. No external API dependency.
+# moveable holidays and recurring optional days computed from Easter.
+# No external API dependency.
+#
+# One-off COVID-19 emergency decrees (2020–2022 holiday anticipations under
+# Decretos 59.450/2020 and 60.131/2021 and Lei Estadual 17.264/2020, and the
+# 2021 Carnaval optional-day suspension under Decreto 60.060/2021) and annual
+# administrative bridge days (suspensão de expediente) are not modeled.
 # -----------------------------------------------------------------------------
 
 library(dplyr, warn.conflicts = FALSE)
@@ -84,7 +90,13 @@ holidays_for_year <- function(yr) {
     is_ponto_facultativo = FALSE
   )
 
-  # Easter-relative holidays
+  # Easter-relative holidays and recurring optional days (pontos facultativos).
+  # Across 2012-2030 in Sao Paulo:
+  # - Carnaval Monday/Tuesday are optional days by annual decree, not gazetted
+  #   holidays (e.g. Decreto 63.111/2023 and Decreto 64.862/2025).
+  # - Sexta-Feira Santa is listed as a national holiday in municipal decrees.
+  # - Corpus Christi is a gazetted municipal holiday throughout 2012-2030
+  #   (Lei Municipal 14.485/2007, Art. 10).
   moveable <- tibble::tibble(
     date = as.Date(c(
       easter - 48,
@@ -98,8 +110,8 @@ holidays_for_year <- function(yr) {
       "Sexta-Feira Santa",
       "Corpus Christi"
     ),
-    holiday_scope = c("national", "national", "national", "national"),
-    is_ponto_facultativo = c(TRUE, TRUE, FALSE, TRUE)
+    holiday_scope = c(NA_character_, NA_character_, "national", "municipal"),
+    is_ponto_facultativo = c(TRUE, TRUE, FALSE, FALSE)
   )
 
   bind_rows(national_fixed, consciencia_negra, municipal, state, moveable)
@@ -124,12 +136,16 @@ build_calendar_spo <- function(
       # Pin Sunday = 1 so lubridate.week.start cannot shift the numbering.
       weekday = wday(date, week_start = 7),
       is_weekend = weekday %in% c(1L, 7L),
-      is_holiday = !is.na(holiday_name),
       is_ponto_facultativo = tidyr::replace_na(is_ponto_facultativo, FALSE),
-      is_business_day = !is_weekend & !is_holiday
+      is_holiday = !is.na(holiday_name) & !is_ponto_facultativo,
+      # Convention: optional days (Carnaval) are excluded from business days
+      # to match transit and financial calendars without conflating them with
+      # gazetted holidays (is_holiday remains FALSE).
+      is_business_day = !is_weekend & !is_holiday & !is_ponto_facultativo
     )
 
-  # Feriadão: holiday on Mon/Tue/Thu/Fri creates potential extended weekend
+  # Feriadão: gazetted holiday on Mon/Tue/Thu/Fri creates potential extended
+  # weekend; optional days stay FALSE to match is_holiday.
   # wday: 1=Sun, 2=Mon, 3=Tue, 4=Wed, 5=Thu, 6=Fri, 7=Sat
   calendar <- calendar |>
     mutate(
