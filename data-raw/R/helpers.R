@@ -37,6 +37,14 @@ with_retry <- function(expr, tries = 3L, base_wait = 2, what = "request") {
   }
 }
 
+# --- Messages ------------------------------------------------------------------
+
+#' Double the braces of a text so cli prints it as is. cli_abort() and
+#' cli_bullets() read every element as a glue template.
+cli_escape <- function(x) {
+  gsub("([{}])", "\\1\\1", x)
+}
+
 # --- Footnote markers --------------------------------------------------------
 
 # Footnote markers leaking from the source spreadsheets: digits, superscripts,

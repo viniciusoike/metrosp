@@ -25,6 +25,7 @@ problems <- refresh_problems(
   stale,
   dataverse_failed = Sys.getenv("METROSP_DATAVERSE_FAILED") == "true",
   metro_failed = Sys.getenv("METROSP_METRO_FAILED") == "true",
+  metro_blocked = Sys.getenv("METROSP_METRO_BLOCKED"),
   infrastructure_failed = Sys.getenv("METROSP_INFRASTRUCTURE_FAILED") == "true",
   job_failed = Sys.getenv("JOB_STATUS") == "failure"
 )
@@ -34,7 +35,7 @@ if (length(problems) == 0) {
 } else {
   cli::cli_alert_warning("Found {length(problems)} problem{?s}.")
   cli::cli_bullets(stats::setNames(
-    gsub("([{}])", "\\1\\1", problems),
+    cli_escape(problems),
     rep("*", length(problems))
   ))
 }

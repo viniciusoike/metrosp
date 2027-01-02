@@ -20,8 +20,18 @@ else
 fi
 
 metro_failed=false
+metro_blocked=""
+metro_report=data-raw/outputs/metro-blocked.txt
+rm -f "$metro_report"
 if METROSP_DOWNLOAD=true Rscript -e 'targets::tar_make(names = "metro_current_refresh")'; then
-  echo "METRO source refresh succeeded."
+  # One line per table that kept its checked-in data, joined into one value.
+  if [[ -s "$metro_report" ]]; then
+    metro_blocked=$(tr -d '\r' < "$metro_report" | paste -s -d ';' - | sed 's/;/; /g')
+    echo "METROSP_METRO_BLOCKED=$metro_blocked" >> "$GITHUB_ENV"
+    echo "::warning::Some METRO tables keep the checked-in data. $metro_blocked"
+  else
+    echo "METRO source refresh succeeded."
+  fi
 else
   metro_failed=true
   echo "METROSP_METRO_FAILED=true" >> "$GITHUB_ENV"
@@ -53,12 +63,15 @@ if ! Rscript -e 'targets::tar_make()'; then
 fi
 
 partial="The METRO source refresh succeeded."
+if [[ -n "$metro_blocked" ]]; then
+  partial="These METRO tables could not be refreshed, so their METRO lines come from the last checked-in batch: $metro_blocked. The other METRO tables were refreshed."
+fi
 if [[ "$dataverse_failed" == true ]]; then
   partial+=" The Insper Dataverse refresh failed, so the Lines 4/5 source files come from the last checked-in batch."
 fi
 if [[ "$infrastructure_failed" == true ]]; then
   partial+=" The METRO infrastructure refresh failed, so that source file comes from the last checked-in batch."
 fi
-if [[ "$dataverse_failed" == true || "$infrastructure_failed" == true ]]; then
+if [[ -n "$metro_blocked" || "$dataverse_failed" == true || "$infrastructure_failed" == true ]]; then
   echo "METROSP_PARTIAL_REFRESH=$partial" >> "$GITHUB_ENV"
 fi

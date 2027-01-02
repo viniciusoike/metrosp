@@ -386,6 +386,13 @@ test_that("a source failure or an outdated line becomes a problem", {
     env$refresh_problems(character(0), infrastructure_failed = TRUE),
     "infrastructure"
   )
+  blocked <- env$refresh_problems(
+    character(0),
+    metro_blocked = "line_transported_monthly: wrong link"
+  )
+  expect_length(blocked, 1L)
+  expect_match(blocked, "last committed data.*line_transported_monthly: wrong")
+  expect_length(env$refresh_problems(character(0), metro_blocked = ""), 0L)
   # A METRO failure fails the job, so it is reported once.
   expect_match(
     env$refresh_problems(character(0), metro_failed = TRUE, job_failed = TRUE),

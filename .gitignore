@@ -19,6 +19,9 @@ data-raw/inputs/pdf2017/img/
 # CI validation report (regenerated every run; surfaced as the refresh PR body)
 data-raw/outputs/validation-report.md
 
+# METRO tables the last refresh could not update (read by ci_refresh.sh)
+data-raw/outputs/metro-blocked.txt
+
 # targets object store (rebuildable via tar_make())
 data-raw/_targets/
 

@@ -4,12 +4,13 @@
 # raw files into data-raw/metro_sp/metro/ (gitignored, ~46MB). It re-downloads
 # the latest year in place (the portal updates it as new months are published)
 # and skips already-present older files; force_all = TRUE re-fetches every year.
-# Side-effecting; gated by METROSP_DOWNLOAD in _targets.R. Returns the raw csv
-# directory path.
+# Side-effecting; gated by METROSP_DOWNLOAD in _targets.R. Returns the tables
+# that must not be rebuilt, with the reason for each.
 #
 # Hardened for unattended use: the scrape aborts if the portal yields
-# implausibly few links (a layout change must fail the run, not quietly serve
-# stale data), and every network call retries with backoff.
+# implausibly few links (a layout change must fail, not quietly serve stale
+# data), and every network call retries with backoff. A bad link or a failed
+# download blocks only the table it feeds.
 #
 # Refactored from the former standalone downloader.
 # -----------------------------------------------------------------------------
@@ -30,8 +31,46 @@ str_simplify <- function(x) {
 # deleted its data.
 .min_expected_links <- c(demanda = 20L, oferta = 10L)
 
-# The portal serves one title and download per resource, plus a bulk download.
-# `html` is anything read_html() accepts: an httr response or literal markup.
+#' Comparable form of a resource title or file name: no accents, punctuation,
+#' extension or "_9" version suffix.
+resource_key <- function(x) {
+  x |>
+    str_remove("\\.[A-Za-z]{3}$") |>
+    str_remove("_\\d+$") |>
+    str_simplify() |>
+    str_replace_all("[^a-z0-9]+", "_")
+}
+
+#' Table a resource feeds, as a name of .csv_var_pattern, or NA.
+resource_table <- function(key) {
+  table <- rep(NA_character_, length(key))
+  for (variable in names(.csv_var_pattern)) {
+    table[str_detect(key, .csv_var_pattern[[variable]])] <- variable
+  }
+  return(table)
+}
+
+fetch_portal_page <- function(url) {
+  # httr keeps the HTTP status in the error; read_html(url) reports every
+  # failure as "cannot open the connection".
+  with_retry(
+    httr::stop_for_status(httr::GET(url)),
+    what = paste("METRO portal fetch for", url)
+  )
+}
+
+#' List the resources of a portal page, one row each.
+#'
+#' The portal serves one title and download per resource, plus a bulk download.
+#' `problem` says why a resource cannot be used and is NA for a good one.
+#' `table` is the table the resource feeds, NA for the PDF and zip files.
+#'
+#' The portal has linked one table's CSV under another table's title. Such a
+#' file belongs to the resource whose title matches the file name, whatever the
+#' listing order. check_metro_file() then has to agree when the file is read, so
+#' a file whose name and content disagree feeds no table.
+#'
+#' @param html Anything read_html() accepts: an httr response or literal markup.
 metro_resource_links <- function(html, url, dataset) {
   resources <- rvest::html_elements(
     rvest::read_html(html),
@@ -46,18 +85,15 @@ metro_resource_links <- function(html, url, dataset) {
 
   bulk <- grepl("/node/[0-9]+/dataset/download/?$", links) & is.na(titles)
   links <- links[!bulk]
-  titles <- titles[!bulk]
+  titles <- str_squish(titles[!bulk])
   urls <- xml2::url_absolute(links, url)
-  if (
-    any(is.na(titles) | !nzchar(trimws(titles))) ||
-      any(is.na(links) | !nzchar(trimws(links)) | !startsWith(urls, "https://"))
-  ) {
-    cli::cli_abort(
-      "METRO portal at {.url {url}} has a resource without a title or HTTPS download URL."
-    )
-  }
+  # url_absolute() resolves a missing link to the page itself.
+  has_url <- !is.na(links) &
+    nzchar(trimws(links)) &
+    startsWith(urls, "https://") %in% TRUE
+  has_title <- !is.na(titles) & nzchar(titles)
 
-  n_links <- length(urls)
+  n_links <- sum(has_url)
   min_links <- .min_expected_links[[dataset]]
   if (n_links < min_links) {
     cli::cli_abort(c(
@@ -66,18 +102,54 @@ metro_resource_links <- function(html, url, dataset) {
       "i" = "Check the resource listing at {.url {url}}."
     ))
   }
-
-  shared <- endsWith(urls, ".csv") &
-    (duplicated(urls) | duplicated(urls, fromLast = TRUE))
-  if (any(shared)) {
-    conflicting_titles <- paste(titles[shared], collapse = "; ")
-    cli::cli_abort(c(
-      "METRO portal at {.url {url}} lists the same CSV for multiple resources.",
-      "x" = "{conflicting_titles}"
-    ))
+  if (any(!has_url & !has_title)) {
+    cli::cli_abort(
+      "METRO portal at {.url {url}} has a resource without a title or HTTPS download URL."
+    )
   }
 
-  return(tibble(url = urls, title = titles))
+  file <- rep(NA_character_, length(urls))
+  file[has_url] <- vapply(
+    basename(urls[has_url]),
+    utils::URLdecode,
+    character(1),
+    USE.NAMES = FALSE
+  )
+  out <- tibble(
+    url = if_else(has_url, urls, NA_character_),
+    title = if_else(has_title, titles, file),
+    file = str_squish(file),
+    problem = case_when(
+      !has_url ~ "has no HTTPS download link",
+      !has_title ~ "has no title"
+    )
+  ) |>
+    distinct() |>
+    mutate(
+      key = resource_key(title),
+      # Anything that is not clearly a PDF or a zip may be a table.
+      is_csv = is.na(url) | !str_detect(url, "\\.(pdf|zip)$"),
+      table = if_else(is_csv, resource_table(key), NA_character_)
+    ) |>
+    mutate(
+      n_titles = n_distinct(key),
+      .by = url
+    ) |>
+    mutate(
+      n_files = n_distinct(url),
+      .by = c(key, is_csv)
+    ) |>
+    mutate(
+      problem = case_when(
+        !is.na(problem) | !is_csv ~ problem,
+        n_files > 1 ~ "links to more than one CSV",
+        n_titles > 1 & key != resource_key(file) ~
+          paste0("links to another resource's file, \"", file, "\"")
+      )
+    ) |>
+    select(url, title, table, problem)
+
+  return(out)
 }
 
 #' @param dataset Portal dataset slug: `"demanda"` or `"oferta"`. Both pages
@@ -87,9 +159,12 @@ metro_resource_links <- function(html, url, dataset) {
 #'   "Demanda - 2016"), and the default incremental logic below would never
 #'   notice. CI starts from an empty gitignored raw dir so it always fetches
 #'   everything; set this to get the same guarantee locally.
+#' @return Invisibly, the reason each blocked table cannot be rebuilt, named by
+#'   table as in `.csv_var_pattern`. Empty when every file arrived.
 download_metro <- function(
   dataset = c("demanda", "oferta"),
-  force_all = FALSE
+  force_all = FALSE,
+  raw_dir = here::here("data-raw/metro_sp/metro")
 ) {
   dataset <- match.arg(dataset)
   url <- paste0("https://transparencia.metrosp.com.br/dataset/", dataset)
@@ -99,15 +174,16 @@ download_metro <- function(
   options(timeout = max(600, old_timeout))
   on.exit(options(timeout = old_timeout), add = TRUE)
 
-  # httr keeps the HTTP status in the error; read_html(url) reports every
-  # failure as "cannot open the connection".
-  response <- with_retry(
-    httr::stop_for_status(httr::GET(url)),
-    what = paste("METRO portal fetch for", url)
-  )
-  params <- metro_resource_links(response, url, dataset)
+  resources <- metro_resource_links(fetch_portal_page(url), url, dataset)
+  refused <- filter(resources, !is.na(problem))
+  blocked <- character(0)
+  for (i in seq_len(nrow(refused))) {
+    reason <- paste0("\"", refused$title[[i]], "\" ", refused$problem[[i]])
+    cli::cli_alert_warning("METRO portal: {reason}.")
+    blocked <- block_table(blocked, refused$table[[i]], reason)
+  }
 
-  fld <- here::here("data-raw/metro_sp/metro")
+  params <- filter(resources, is.na(problem))
 
   params <- params |>
     mutate(
@@ -122,14 +198,22 @@ download_metro <- function(
         year
       ),
       dest_path = case_when(
-        type_file == ".zip" ~ here::here(fld, paste0(name_file, ".zip")),
-        type_file == ".csv" ~ here::here(fld, "csv", paste0(name_file, ".csv")),
-        type_file == ".pdf" ~ here::here(fld, "pdf", paste0(name_file, ".pdf")),
+        type_file == ".zip" ~ file.path(raw_dir, paste0(name_file, ".zip")),
+        type_file == ".csv" ~ file.path(
+          raw_dir,
+          "csv",
+          paste0(name_file, ".csv")
+        ),
+        type_file == ".pdf" ~ file.path(
+          raw_dir,
+          "pdf",
+          paste0(name_file, ".pdf")
+        ),
         .default = NA_character_
       )
     )
 
-  fs::dir_create(c(fld, here::here(fld, "csv"), here::here(fld, "pdf")))
+  fs::dir_create(file.path(raw_dir, c("csv", "pdf")))
 
   # Always re-download files from the most recent year (updated in-place);
   # force_all extends that to every year, for restatements of older data.
@@ -150,24 +234,64 @@ download_metro <- function(
 
   if (nrow(to_download) > 0) {
     cli::cli_progress_bar("Downloading", total = nrow(to_download))
+    n_done <- 0L
+    other_failed <- FALSE
     for (i in seq_len(nrow(to_download))) {
-      with_retry(
-        download.file(
-          to_download$url[[i]],
-          destfile = to_download$dest_path[[i]],
-          quiet = TRUE
-        ),
-        what = "Download of {.file {basename(to_download$dest_path[[i]])}}"
+      table <- to_download$table[[i]]
+      # Each failure can take minutes of retries, so do not ask for more files
+      # of a blocked table, or for more PDF and zip files, which no table reads.
+      if (table %in% names(blocked) || (is.na(table) && other_failed)) {
+        next
+      }
+      failure <- tryCatch(
+        {
+          with_retry(
+            download.file(
+              to_download$url[[i]],
+              destfile = to_download$dest_path[[i]],
+              quiet = TRUE
+            ),
+            what = "Download of {.file {basename(to_download$dest_path[[i]])}}"
+          )
+          NULL
+        },
+        error = error_text
       )
+      if (is.null(failure)) {
+        n_done <- n_done + 1L
+      } else {
+        reason <- paste0("\"", to_download$title[[i]], "\": ", failure)
+        cli::cli_alert_warning("METRO download failed: {reason}")
+        blocked <- block_table(blocked, table, reason)
+        other_failed <- other_failed || is.na(table)
+      }
       # Politeness delay between requests to the transparency portal.
       Sys.sleep(2)
       cli::cli_progress_update()
     }
     cli::cli_progress_done()
-    cli::cli_alert_success("Downloaded {nrow(to_download)} file{?s}.")
+    cli::cli_alert_success("Downloaded {n_done} file{?s}.")
   } else {
     cli::cli_alert_success("All files are up to date.")
   }
 
-  invisible(here::here(fld, "csv"))
+  return(invisible(blocked))
+}
+
+#' Record why a table cannot be rebuilt, keeping the first reason. Resources
+#' that feed no table (NA) block nothing.
+block_table <- function(blocked, table, reason) {
+  if (!is.na(table) && !table %in% names(blocked)) {
+    blocked[[table]] <- reason
+  }
+  return(blocked)
+}
+
+#' One-line text of the error at the root of a condition.
+error_text <- function(e) {
+  while (inherits(e$parent, "condition")) {
+    e <- e$parent
+  }
+  text <- str_squish(cli::ansi_strip(conditionMessage(e)))
+  return(str_remove(text, "\\.$"))
 }
