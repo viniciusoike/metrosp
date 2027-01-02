@@ -37,6 +37,14 @@ with_retry <- function(expr, tries = 3L, base_wait = 2, what = "request") {
   }
 }
 
+# --- Messages ------------------------------------------------------------------
+
+#' Double the braces of a text so cli prints it as is. cli_abort() and
+#' cli_bullets() read every element as a glue template.
+cli_escape <- function(x) {
+  gsub("([{}])", "\\1\\1", x)
+}
+
 # --- Footnote markers --------------------------------------------------------
 
 # Footnote markers leaking from the source spreadsheets: digits, superscripts,
@@ -204,6 +212,7 @@ n_days_in_month <- function(year, month) {
 #' Check that a raw annual file holds the table and year its name promises.
 #' The portal has linked one table's file under another table's title, and the
 #' demand tables share one layout, so a swapped file parses without errors.
+#' A header that names a second table as well is refused too.
 check_metro_file <- function(path, variable, year) {
   header <- readLines(path, n = 10L, encoding = "latin1") |>
     stringi::stri_trans_general("Latin-ASCII") |>
@@ -215,7 +224,13 @@ check_metro_file <- function(path, variable, year) {
   years <- years[!is.na(years)]
 
   expected <- .csv_title[[variable]]
-  if (!any(startsWith(titles, expected))) {
+  # A second title counts wherever it is, even in another cell of the same row.
+  stated <- purrr::keep(.csv_title, \(title) {
+    any(grepl(title, titles, fixed = TRUE))
+  })
+  if (
+    !identical(unname(stated), expected) || !any(startsWith(titles, expected))
+  ) {
     found <- utils::head(titles[nzchar(titles)], 3)
     cli::cli_abort(c(
       "File {.path {path}} does not hold the expected table.",

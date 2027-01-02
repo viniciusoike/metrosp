@@ -92,9 +92,7 @@ list(
     metro_current_refresh,
     {
       if (refresh_flag("METROSP_DOWNLOAD")) {
-        download_metro("demanda")
-        download_metro("oferta")
-        refresh_metro_current()
+        refresh_metro()
       }
       TRUE
     },

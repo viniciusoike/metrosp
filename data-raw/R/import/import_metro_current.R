@@ -4,10 +4,11 @@
 # 15), read from the raw transparency-portal CSVs in
 # data-raw/metro_sp/metro/csv/ (gitignored).
 #
-# Each build_*_current() returns an in-memory tibble. refresh_metro_current() is
-# the gated side-effecting step that writes them to the committed processed CSVs
-# (data-raw/outputs/processed/metro_sp_*_current.csv), which the assemble_*() functions
-# then read -- mirroring refresh_historic_*() and refresh_dataverse(). This is
+# Each build_*_current() returns an in-memory tibble. refresh_metro() is the
+# gated side-effecting step that downloads the files and writes the tables to
+# the committed processed CSVs
+# (data-raw/outputs/processed/metro_sp_*_current.csv), which the assemble_*()
+# functions then read -- mirroring refresh_historic_*() and refresh_dataverse(). This is
 # what makes the graph rebuildable offline and gives every upstream change a
 # reviewable text diff.
 #
@@ -315,40 +316,168 @@ build_service_current <- function(years = get_available_years("service")) {
 # Filenames carry no year range: the current era is open-ended, and a hardcoded
 # range would need renaming every January in an unattended pipeline. This also
 # matches the `import_{dataset}` (no period suffix) script convention.
+# Both vectors are keyed by the variables of .csv_var_pattern.
 .current_csv_names <- c(
   entrance = "metro_sp_passengers_entrance_current.csv",
-  transported = "metro_sp_passengers_transported_current.csv",
-  averages = "metro_sp_station_averages_current.csv",
-  daily = "metro_sp_station_daily_current.csv",
+  transport = "metro_sp_passengers_transported_current.csv",
+  stations = "metro_sp_station_averages_current.csv",
+  stations_daily = "metro_sp_station_daily_current.csv",
   service = "metro_sp_service_current.csv"
 )
 
-#' Rebuild the five current-era processed CSVs from the raw portal files.
-#' Returns the path of the directory written (so a target can depend on it).
+# The published dataset each table ends up in, to name it in reports.
+.current_datasets <- c(
+  entrance = "line_entries_monthly",
+  transport = "line_transported_monthly",
+  stations = "station_transported_monthly",
+  stations_daily = "station_entries_daily",
+  service = "line_service_monthly"
+)
+
+# Name each station table goes by in dim_station_alias.csv.
+.current_station_sources <- c(
+  stations = "metro_current_averages",
+  stations_daily = "metro_current_daily"
+)
+
+#' Stop when a rebuilt table cannot replace the committed one.
+#'
+#' A file that vanished from the portal, went back to an older version or lost a
+#' station parses without errors, so every committed value must still be there.
+#' An approved removal passes, as in validate_refresh(). Stations are compared by
+#' ID, because METRO renames them. A name without an alias or a station listed
+#' twice fails here instead of stopping the build of every dataset.
+check_rebuilt_table <- function(new, path, table) {
+  committed <- if (file.exists(path)) {
+    readr::read_csv(path, show_col_types = FALSE)
+  }
+  if (table %in% names(.current_station_sources)) {
+    inputs <- here::here("data-raw/inputs")
+    dim_station <- read_station_dimension(file.path(inputs, "dim_station.csv"))
+    dim_station_alias <- read_station_dimension(
+      file.path(inputs, "dim_station_alias.csv")
+    )
+    resolve <- \(dat) {
+      resolve_stations(
+        dat,
+        .current_station_sources[[table]],
+        dim_station,
+        dim_station_alias
+      )
+    }
+    new <- resolve(new)
+    committed <- if (!is.null(committed)) resolve(committed)
+  }
+
+  keys <- intersect(
+    c("date", "line_number", "metric", "station_id"),
+    names(new)
+  )
+  if (anyDuplicated(new[keys]) > 0) {
+    cli::cli_abort(
+      "The rebuilt table has more than one value per {.field {keys}}."
+    )
+  }
+  if (is.null(committed) || Sys.getenv("METROSP_ALLOW_REMOVALS") == "true") {
+    return(invisible(TRUE))
+  }
+
+  lost <- missing_rows(
+    new,
+    committed,
+    .current_datasets[[table]],
+    keys = intersect(keys, names(committed)),
+    value = intersect(c("value", "avg_passenger", "passengers"), names(new))
+  )
+  if (length(lost) > 0) {
+    cli::cli_abort("The rebuilt table drops committed data. {lost}")
+  }
+  return(invisible(TRUE))
+}
+
+#' Rebuild the current-era processed CSVs from the raw portal files.
+#'
+#' A table that cannot be rebuilt keeps its committed CSV, and the others are
+#' still written.
+#'
+#' @param blocked Tables not to rebuild, as returned by download_metro().
+#' @return Invisibly, `blocked` plus the tables that failed here.
 refresh_metro_current <- function(
+  blocked = character(0),
   proc_dir = here::here("data-raw/outputs/processed")
 ) {
-  readr::write_csv(
-    build_entrance_current(),
-    file.path(proc_dir, .current_csv_names[["entrance"]])
-  )
-  readr::write_csv(
-    build_transported_current(),
-    file.path(proc_dir, .current_csv_names[["transported"]])
-  )
-  readr::write_csv(
-    build_stn_avg_current(),
-    file.path(proc_dir, .current_csv_names[["averages"]])
-  )
-  readr::write_csv(
-    build_stn_daily_current(),
-    file.path(proc_dir, .current_csv_names[["daily"]])
-  )
-  readr::write_csv(
-    build_service_current(),
-    file.path(proc_dir, .current_csv_names[["service"]])
+  builders <- list(
+    entrance = build_entrance_current,
+    transport = build_transported_current,
+    stations = build_stn_avg_current,
+    stations_daily = build_stn_daily_current,
+    service = build_service_current
   )
 
-  cli::cli_alert_success("Current-era CSVs refreshed in {.path {proc_dir}}.")
-  invisible(proc_dir)
+  for (table in setdiff(names(builders), names(blocked))) {
+    path <- file.path(proc_dir, .current_csv_names[[table]])
+    failure <- tryCatch(
+      {
+        dat <- builders[[table]]()
+        check_rebuilt_table(dat, path, table)
+        readr::write_csv(dat, path)
+        NULL
+      },
+      error = error_text
+    )
+    if (!is.null(failure)) {
+      blocked <- block_table(blocked, table, failure)
+    }
+  }
+
+  for (reason in blocked_lines(blocked)) {
+    cli::cli_alert_warning("Kept the committed data of {reason}")
+  }
+  n_done <- length(builders) - length(blocked)
+  cli::cli_alert_success(
+    "{n_done} current-era CSV{?s} refreshed in {.path {proc_dir}}."
+  )
+  return(invisible(blocked))
+}
+
+#' One "dataset: reason" line per blocked table.
+blocked_lines <- function(blocked) {
+  sprintf("%s: %s", .current_datasets[names(blocked)], blocked)
+}
+
+#' Refresh every METRO table from the portal and report the blocked ones.
+#' Aborts, after writing the report, when no table could be refreshed.
+#'
+#' ci_refresh.sh passes the lines of `report_path` on to the refresh PR and the
+#' tracking issue. The file does not exist after a full refresh.
+refresh_metro <- function(
+  proc_dir = here::here("data-raw/outputs/processed"),
+  report_path = here::here("data-raw/outputs/metro-blocked.txt")
+) {
+  unlink(report_path)
+  # A page that cannot be read blocks all the tables it feeds.
+  download <- function(dataset, tables) {
+    tryCatch(download_metro(dataset), error = \(e) {
+      reason <- sprintf("portal page \"%s\": %s", dataset, error_text(e))
+      cli::cli_alert_warning("METRO {reason}")
+      stats::setNames(rep(reason, length(tables)), tables)
+    })
+  }
+  blocked <- c(
+    download("demanda", setdiff(names(.current_csv_names), "service")),
+    download("oferta", "service")
+  )
+  blocked <- refresh_metro_current(blocked, proc_dir)
+
+  if (length(blocked) > 0) {
+    writeLines(blocked_lines(blocked), report_path)
+  }
+  if (length(blocked) == length(.current_csv_names)) {
+    reasons <- cli_escape(blocked_lines(blocked))
+    cli::cli_abort(c(
+      "No METRO table could be refreshed.",
+      stats::setNames(reasons, rep("x", length(reasons)))
+    ))
+  }
+  return(invisible(blocked))
 }

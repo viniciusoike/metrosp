@@ -219,6 +219,14 @@ test_that("each METRO file has to state its own table and year", {
     expect_error(env$check_metro_file(path, variable, 2025), "2026")
   }
 
+  # A header that names two tables does not say which one the file holds.
+  pair <- titles[c("transport", "entrance")]
+  for (both in list(pair, paste(pair, collapse = ";"))) {
+    write_latin1(c(metro_header(both[[1]]), both[-1]), path)
+    expect_error(env$check_metro_file(path, "entrance", 2026), "table")
+    expect_error(env$check_metro_file(path, "transport", 2026), "table")
+  }
+
   # The separator before the year is not a reason to refuse a file.
   tight <- sub("DEMANDA - 2026", "DEMANDA-2026", metro_header(titles[[1]]))
   write_latin1(tight, path)
@@ -386,6 +394,13 @@ test_that("a source failure or an outdated line becomes a problem", {
     env$refresh_problems(character(0), infrastructure_failed = TRUE),
     "infrastructure"
   )
+  blocked <- env$refresh_problems(
+    character(0),
+    metro_blocked = "line_transported_monthly: wrong link"
+  )
+  expect_length(blocked, 1L)
+  expect_match(blocked, "last committed data.*line_transported_monthly: wrong")
+  expect_length(env$refresh_problems(character(0), metro_blocked = ""), 0L)
   # A METRO failure fails the job, so it is reported once.
   expect_match(
     env$refresh_problems(character(0), metro_failed = TRUE, job_failed = TRUE),
@@ -395,6 +410,14 @@ test_that("a source failure or an outdated line becomes a problem", {
     env$refresh_problems(character(0), metro_failed = TRUE, job_failed = TRUE),
     1L
   )
+  failed <- env$refresh_problems(
+    character(0),
+    metro_failed = TRUE,
+    metro_blocked = "line_service_monthly: HTTP 503",
+    job_failed = TRUE
+  )
+  expect_length(failed, 1L)
+  expect_match(failed, "no table was updated.*HTTP 503")
   expect_match(
     env$refresh_problems(character(0), job_failed = TRUE),
     "run log"
