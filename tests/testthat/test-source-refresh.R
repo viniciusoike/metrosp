@@ -14,6 +14,7 @@ local_metro_import <- function(page = NULL, broken = "^$") {
   env <- new.env(parent = globalenv())
   for (file in c(
     "build/dims.R",
+    "build/station_identity.R",
     "helpers.R",
     "import/download_metro.R",
     "import/import_metro_current.R",
@@ -144,6 +145,14 @@ test_that("a resource without a title or a download link is refused alone", {
 
   unlinked <- link_problems(c(links[[1]], NA), c(.entries, .transported))
   expect_identical(is.na(unname(unlinked)), c(TRUE, FALSE))
+
+  # The PDF and the CSV share a title, so a missing PDF link blocks no table.
+  page <- portal_page(c(NA, links), c(.entries, .entries, .transported))
+  env <- local_metro_import(page)
+  expect_length(
+    env$download_metro("demanda", raw_dir = withr::local_tempdir()),
+    0L
+  )
 })
 
 # METRO downloads --------------------------------------------------------------
@@ -240,6 +249,7 @@ local_metro_tables <- function(frame = parent.frame()) {
   committed <- data.frame(
     date = as.Date("2026-01-01"),
     line_number = 1L,
+    station_name = "Jabaquara",
     value = 1
   )
   for (file in env$.current_csv_names) {
@@ -343,18 +353,50 @@ test_that("a table that would lose committed values is blocked", {
   expect_length(env$refresh_metro_current(proc_dir = env$proc_dir), 0L)
 })
 
+test_that("losing one station blocks its table, and a renamed station does not", {
+  env <- local_metro_tables()
+  stations <- data.frame(
+    date = as.Date("2026-01-01"),
+    line_number = 1L,
+    station_name = c("Jabaquara", "Penha"),
+    avg_passenger = 1
+  )
+  path <- file.path(env$proc_dir, env$.current_csv_names[["stations"]])
+  readr::write_csv(stations, path)
+
+  env$build_stn_avg_current <- \() stations[2, ]
+  blocked <- env$refresh_metro_current(proc_dir = env$proc_dir)
+  expect_named(blocked, "stations")
+  expect_match(blocked, "drops committed data")
+
+  # A name the dimension does not know would stop the build of every table.
+  env$build_stn_avg_current <- \() {
+    transform(stations, station_name = c("Jabaquara", "Nova"))
+  }
+  blocked <- env$refresh_metro_current(proc_dir = env$proc_dir)
+  expect_named(blocked, "stations")
+  expect_match(blocked, "Nova")
+
+  env$build_stn_avg_current <- \() {
+    transform(stations, station_name = c("Jabaquara", "Penha-Lojas Besni"))
+  }
+  expect_length(env$refresh_metro_current(proc_dir = env$proc_dir), 0L)
+})
+
 test_that("the refresh fails when no METRO table can be updated", {
   env <- local_metro_tables()
-  blocked <- env$.current_csv_names
-  blocked[] <- "bad {link}"
+  env$download_metro <- function(dataset) stop("bad {page}")
+  report <- file.path(env$proc_dir, "blocked.txt")
   changed <- rewritten(env, \() {
     expect_error(
-      env$refresh_metro_current(blocked, proc_dir = env$proc_dir),
-      "bad {link}",
+      env$refresh_metro(proc_dir = env$proc_dir, report_path = report),
+      "bad {page}",
       fixed = TRUE
     )
   })
   expect_length(changed, 0L)
+  # The tracking issue still gets the reasons.
+  expect_length(readLines(report), length(env$.current_csv_names))
 })
 
 test_that("one portal page failing blocks the tables it feeds", {
@@ -369,12 +411,6 @@ test_that("one portal page failing blocks the tables it feeds", {
   expect_setequal(changed, setdiff(names(env$.current_csv_names), "service"))
   # The run reports tables under the names users read them by.
   expect_match(readLines(report), "^line_service_monthly: .*HTTP 503")
-
-  env$download_metro <- function(dataset) stop("HTTP 503")
-  expect_error(
-    env$refresh_metro(proc_dir = env$proc_dir, report_path = report),
-    "HTTP 503"
-  )
 })
 
 test_that("a clean refresh leaves no report of blocked tables", {
@@ -463,7 +499,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
         'elif [[ "$METROSP_DOWNLOAD" == true ]]; then',
         "  [[ $2 == 'targets::tar_make(names = \"metro_current_refresh\")' ]]",
         sprintf("  echo candidate > %s", metro),
-        '  if [[ "$SCENARIO" == *metro-partial ]]; then',
+        '  if [[ "$SCENARIO" == *metro-partial || "$SCENARIO" == metro-down ]]; then',
         sprintf("    echo 'line_transported_monthly: wrong link' > %s", report),
         "  fi",
         '  [[ "$SCENARIO" != metro-down && "$SCENARIO" != both-down ]]',
@@ -563,7 +599,7 @@ test_that("refresh builds only after METRO succeeds and keeps the Dataverse base
     )
     expect_identical(
       "METROSP_METRO_BLOCKED=line_transported_monthly: wrong link" %in% flags,
-      grepl("metro-partial", scenario)
+      grepl("metro-partial|^metro-down", scenario)
     )
     if (grepl("metro-partial", scenario)) {
       expect_match(

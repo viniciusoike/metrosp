@@ -334,21 +334,50 @@ build_service_current <- function(years = get_available_years("service")) {
   service = "line_service_monthly"
 )
 
-#' Stop when a rebuilt table lacks a line-month the committed one has.
-#' A file that vanished from the portal or went back to an older version parses
-#' without errors. Individual stations are left to validate_refresh(), which
-#' knows their aliases. An approved removal passes, as it does there.
-check_no_committed_loss <- function(new, path, dataset) {
-  if (!file.exists(path) || Sys.getenv("METROSP_ALLOW_REMOVALS") == "true") {
+# Name each station table goes by in dim_station_alias.csv.
+.current_station_sources <- c(
+  stations = "metro_current_averages",
+  stations_daily = "metro_current_daily"
+)
+
+#' Stop when a rebuilt table cannot replace the committed one.
+#'
+#' A file that vanished from the portal, went back to an older version or lost a
+#' station parses without errors, so every committed value must still be there.
+#' An approved removal passes, as in validate_refresh(). Stations are compared by
+#' ID, because METRO renames them, and a name without an alias fails here instead
+#' of stopping the build of every dataset.
+check_rebuilt_table <- function(new, path, table) {
+  committed <- if (file.exists(path)) {
+    readr::read_csv(path, show_col_types = FALSE)
+  }
+  if (table %in% names(.current_station_sources)) {
+    inputs <- here::here("data-raw/inputs")
+    dim_station <- read_station_dimension(file.path(inputs, "dim_station.csv"))
+    dim_station_alias <- read_station_dimension(
+      file.path(inputs, "dim_station_alias.csv")
+    )
+    resolve <- \(dat) {
+      resolve_stations(
+        dat,
+        .current_station_sources[[table]],
+        dim_station,
+        dim_station_alias
+      )
+    }
+    new <- resolve(new)
+    committed <- if (!is.null(committed)) resolve(committed)
+  }
+  if (is.null(committed) || Sys.getenv("METROSP_ALLOW_REMOVALS") == "true") {
     return(invisible(TRUE))
   }
-  committed <- readr::read_csv(path, show_col_types = FALSE)
+
   shared <- intersect(names(new), names(committed))
   lost <- missing_rows(
     new,
     committed,
-    dataset,
-    keys = intersect(c("date", "line_number", "metric"), shared),
+    .current_datasets[[table]],
+    keys = intersect(c("date", "line_number", "metric", "station_id"), shared),
     value = intersect(c("value", "avg_passenger", "passengers"), shared)
   )
   if (length(lost) > 0) {
@@ -360,7 +389,7 @@ check_no_committed_loss <- function(new, path, dataset) {
 #' Rebuild the current-era processed CSVs from the raw portal files.
 #'
 #' A table that cannot be rebuilt keeps its committed CSV, and the others are
-#' still written. Aborts when no table can be rebuilt.
+#' still written.
 #'
 #' @param blocked Tables not to rebuild, as returned by download_metro().
 #' @return Invisibly, `blocked` plus the tables that failed here.
@@ -381,7 +410,7 @@ refresh_metro_current <- function(
     failure <- tryCatch(
       {
         dat <- builders[[table]]()
-        check_no_committed_loss(dat, path, .current_datasets[[table]])
+        check_rebuilt_table(dat, path, table)
         readr::write_csv(dat, path)
         NULL
       },
@@ -392,14 +421,7 @@ refresh_metro_current <- function(
     }
   }
 
-  reasons <- sprintf("%s: %s", .current_datasets[names(blocked)], blocked)
-  if (length(blocked) == length(builders)) {
-    cli::cli_abort(c(
-      "No METRO table could be refreshed.",
-      stats::setNames(cli_escape(reasons), rep("x", length(reasons)))
-    ))
-  }
-  for (reason in reasons) {
+  for (reason in blocked_lines(blocked)) {
     cli::cli_alert_warning("Kept the committed data of {reason}")
   }
   n_done <- length(builders) - length(blocked)
@@ -409,11 +431,16 @@ refresh_metro_current <- function(
   return(invisible(blocked))
 }
 
+#' One "dataset: reason" line per blocked table.
+blocked_lines <- function(blocked) {
+  sprintf("%s: %s", .current_datasets[names(blocked)], blocked)
+}
+
 #' Refresh every METRO table from the portal and report the blocked ones.
+#' Aborts, after writing the report, when no table could be refreshed.
 #'
-#' `report_path` gets one "dataset: reason" line per blocked table, for
-#' ci_refresh.sh to pass on to the refresh PR and the tracking issue. It does
-#' not exist after a full refresh.
+#' ci_refresh.sh passes the lines of `report_path` on to the refresh PR and the
+#' tracking issue. The file does not exist after a full refresh.
 refresh_metro <- function(
   proc_dir = here::here("data-raw/outputs/processed"),
   report_path = here::here("data-raw/outputs/metro-blocked.txt")
@@ -434,10 +461,14 @@ refresh_metro <- function(
   blocked <- refresh_metro_current(blocked, proc_dir)
 
   if (length(blocked) > 0) {
-    writeLines(
-      sprintf("%s: %s", .current_datasets[names(blocked)], blocked),
-      report_path
-    )
+    writeLines(blocked_lines(blocked), report_path)
+  }
+  if (length(blocked) == length(.current_csv_names)) {
+    reasons <- cli_escape(blocked_lines(blocked))
+    cli::cli_abort(c(
+      "No METRO table could be refreshed.",
+      stats::setNames(reasons, rep("x", length(reasons)))
+    ))
   }
   return(invisible(blocked))
 }

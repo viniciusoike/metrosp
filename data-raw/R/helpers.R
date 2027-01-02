@@ -212,6 +212,7 @@ n_days_in_month <- function(year, month) {
 #' Check that a raw annual file holds the table and year its name promises.
 #' The portal has linked one table's file under another table's title, and the
 #' demand tables share one layout, so a swapped file parses without errors.
+#' A header that names a second table as well is refused too.
 check_metro_file <- function(path, variable, year) {
   header <- readLines(path, n = 10L, encoding = "latin1") |>
     stringi::stri_trans_general("Latin-ASCII") |>
@@ -223,7 +224,8 @@ check_metro_file <- function(path, variable, year) {
   years <- years[!is.na(years)]
 
   expected <- .csv_title[[variable]]
-  if (!any(startsWith(titles, expected))) {
+  stated <- purrr::keep(.csv_title, \(title) any(startsWith(titles, title)))
+  if (!identical(unname(stated), expected)) {
     found <- utils::head(titles[nzchar(titles)], 3)
     cli::cli_abort(c(
       "File {.path {path}} does not hold the expected table.",

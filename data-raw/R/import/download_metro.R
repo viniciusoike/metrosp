@@ -136,7 +136,7 @@ metro_resource_links <- function(html, url, dataset) {
       .by = url
     ) |>
     mutate(
-      n_files = n_distinct(url),
+      n_files = n_distinct(url, na.rm = TRUE),
       .by = c(key, is_csv)
     ) |>
     mutate(
@@ -145,7 +145,10 @@ metro_resource_links <- function(html, url, dataset) {
         n_files > 1 ~ "links to more than one CSV",
         n_titles > 1 & key != resource_key(file) ~
           paste0("links to another resource's file, \"", file, "\"")
-      )
+      ),
+      # The CSV and the PDF share a title. If the CSV has a link, the resource
+      # without one is the PDF.
+      table = if_else(is.na(url) & n_files > 0, NA_character_, table)
     ) |>
     select(url, title, table, problem)
 

@@ -24,18 +24,18 @@ metro_blocked=""
 metro_report=data-raw/outputs/metro-blocked.txt
 rm -f "$metro_report"
 if METROSP_DOWNLOAD=true Rscript -e 'targets::tar_make(names = "metro_current_refresh")'; then
-  # One line per table that kept its checked-in data, joined into one value.
-  if [[ -s "$metro_report" ]]; then
-    metro_blocked=$(tr -d '\r' < "$metro_report" | paste -s -d ';' - | sed 's/;/; /g')
-    echo "METROSP_METRO_BLOCKED=$metro_blocked" >> "$GITHUB_ENV"
-    echo "::warning::Some METRO tables keep the checked-in data. $metro_blocked"
-  else
-    echo "METRO source refresh succeeded."
-  fi
+  echo "METRO source refresh succeeded."
 else
   metro_failed=true
   echo "METROSP_METRO_FAILED=true" >> "$GITHUB_ENV"
   echo "::error::METRO source refresh failed. Stopping before change detection and publication."
+fi
+
+# One line per table that kept its checked-in data, joined into one value.
+if [[ -s "$metro_report" ]]; then
+  metro_blocked=$(tr -d '\r' < "$metro_report" | paste -s -d ';' - | sed 's/;/; /g')
+  echo "METROSP_METRO_BLOCKED=$metro_blocked" >> "$GITHUB_ENV"
+  echo "::warning::METRO tables that keep the checked-in data: $metro_blocked"
 fi
 
 # The workflow starts from a clean checkout. Discard any partial source writes.

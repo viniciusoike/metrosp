@@ -15,8 +15,8 @@ STATUS_ISSUE_TITLE <- "Weekly data refresh needs attention"
 #' @param stale Output of check_freshness() for the published datasets.
 #' @param dataverse_failed,metro_failed,infrastructure_failed Whether each
 #'   source refresh failed.
-#' @param metro_blocked The METRO tables that kept their committed data while
-#'   the others were refreshed, with the reasons. Empty when there are none.
+#' @param metro_blocked The METRO tables that kept their committed data, with
+#'   the reasons. Empty when there are none.
 #' @param job_failed Whether any earlier step of the job failed.
 refresh_problems <- function(
   stale,
@@ -28,9 +28,17 @@ refresh_problems <- function(
 ) {
   return(c(
     if (metro_failed) {
-      "The METRO files could not be downloaded or read, so no table was updated. The run log has the reason."
+      paste0(
+        "The METRO files could not be downloaded or read, so no table was updated. ",
+        if (nzchar(metro_blocked)) {
+          metro_blocked
+        } else {
+          "The run log has the reason"
+        },
+        "."
+      )
     },
-    if (nzchar(metro_blocked)) {
+    if (nzchar(metro_blocked) && !metro_failed) {
       paste0(
         "These METRO tables could not be refreshed and keep the last committed data: ",
         metro_blocked,
