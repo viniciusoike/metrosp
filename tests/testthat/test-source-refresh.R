@@ -369,6 +369,17 @@ test_that("losing one station blocks its table, and a renamed station does not",
   expect_named(blocked, "stations")
   expect_match(blocked, "drops committed data")
 
+  # Two names of one station would stop the build of every table.
+  env$build_stn_avg_current <- \() {
+    rbind(
+      stations,
+      transform(stations[2, ], station_name = "Penha-Lojas Besni")
+    )
+  }
+  blocked <- env$refresh_metro_current(proc_dir = env$proc_dir)
+  expect_named(blocked, "stations")
+  expect_match(blocked, "more than one value")
+
   # A name the dimension does not know would stop the build of every table.
   env$build_stn_avg_current <- \() {
     transform(stations, station_name = c("Jabaquara", "Nova"))

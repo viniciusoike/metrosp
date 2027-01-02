@@ -224,8 +224,13 @@ check_metro_file <- function(path, variable, year) {
   years <- years[!is.na(years)]
 
   expected <- .csv_title[[variable]]
-  stated <- purrr::keep(.csv_title, \(title) any(startsWith(titles, title)))
-  if (!identical(unname(stated), expected)) {
+  # A second title counts wherever it is, even in another cell of the same row.
+  stated <- purrr::keep(.csv_title, \(title) {
+    any(grepl(title, titles, fixed = TRUE))
+  })
+  if (
+    !identical(unname(stated), expected) || !any(startsWith(titles, expected))
+  ) {
     found <- utils::head(titles[nzchar(titles)], 3)
     cli::cli_abort(c(
       "File {.path {path}} does not hold the expected table.",

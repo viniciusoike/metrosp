@@ -345,8 +345,8 @@ build_service_current <- function(years = get_available_years("service")) {
 #' A file that vanished from the portal, went back to an older version or lost a
 #' station parses without errors, so every committed value must still be there.
 #' An approved removal passes, as in validate_refresh(). Stations are compared by
-#' ID, because METRO renames them, and a name without an alias fails here instead
-#' of stopping the build of every dataset.
+#' ID, because METRO renames them. A name without an alias or a station listed
+#' twice fails here instead of stopping the build of every dataset.
 check_rebuilt_table <- function(new, path, table) {
   committed <- if (file.exists(path)) {
     readr::read_csv(path, show_col_types = FALSE)
@@ -368,17 +368,26 @@ check_rebuilt_table <- function(new, path, table) {
     new <- resolve(new)
     committed <- if (!is.null(committed)) resolve(committed)
   }
+
+  keys <- intersect(
+    c("date", "line_number", "metric", "station_id"),
+    names(new)
+  )
+  if (anyDuplicated(new[keys]) > 0) {
+    cli::cli_abort(
+      "The rebuilt table has more than one value per {.field {keys}}."
+    )
+  }
   if (is.null(committed) || Sys.getenv("METROSP_ALLOW_REMOVALS") == "true") {
     return(invisible(TRUE))
   }
 
-  shared <- intersect(names(new), names(committed))
   lost <- missing_rows(
     new,
     committed,
     .current_datasets[[table]],
-    keys = intersect(c("date", "line_number", "metric", "station_id"), shared),
-    value = intersect(c("value", "avg_passenger", "passengers"), shared)
+    keys = intersect(keys, names(committed)),
+    value = intersect(c("value", "avg_passenger", "passengers"), names(new))
   )
   if (length(lost) > 0) {
     cli::cli_abort("The rebuilt table drops committed data. {lost}")

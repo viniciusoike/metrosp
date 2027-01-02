@@ -220,10 +220,12 @@ test_that("each METRO file has to state its own table and year", {
   }
 
   # A header that names two tables does not say which one the file holds.
-  both <- c(metro_header(titles[["entrance"]]), titles[["transport"]])
-  write_latin1(both, path)
-  expect_error(env$check_metro_file(path, "entrance", 2026), "table")
-  expect_error(env$check_metro_file(path, "transport", 2026), "table")
+  pair <- titles[c("transport", "entrance")]
+  for (both in list(pair, paste(pair, collapse = ";"))) {
+    write_latin1(c(metro_header(both[[1]]), both[-1]), path)
+    expect_error(env$check_metro_file(path, "entrance", 2026), "table")
+    expect_error(env$check_metro_file(path, "transport", 2026), "table")
+  }
 
   # The separator before the year is not a reason to refuse a file.
   tight <- sub("DEMANDA - 2026", "DEMANDA-2026", metro_header(titles[[1]]))
